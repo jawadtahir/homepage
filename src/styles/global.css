@@ -99,7 +99,8 @@ section h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; 
 .contact p { margin: 0; color: var(--soft); }
 
 /* --- legal pages ----------------------------------------------------------- */
-.legal { padding: 3rem 0 4rem; max-width: 70ch; overflow-wrap: break-word; hyphens: auto; }
+/* Only vertical padding: the horizontal padding is .wrap's side gutter. */
+.legal { padding-top: 3rem; padding-bottom: 4rem; max-width: 70ch; overflow-wrap: break-word; hyphens: auto; }
 .legal h1 { font-family: var(--serif); color: var(--white); font-size: clamp(1.6rem, 6vw, 2.2rem); margin: 0 0 1.5rem; }
 .legal h2 { font-size: 1.1rem; color: var(--white); text-transform: none; letter-spacing: 0; margin: 2rem 0 .5rem; }
 .legal p, .legal li { color: var(--soft); }

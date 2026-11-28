@@ -39,6 +39,18 @@ for (const path of PAGES) {
     });
   }
 
+  test(`${path} keeps its text off the screen edges on a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(path);
+    const boxes = await page.locator("main :is(h1, h2, p, address)").evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect()).map(({ left, right }) => ({ left, right })),
+    );
+    for (const box of boxes) {
+      expect(box.left).toBeGreaterThanOrEqual(16);
+      expect(box.right).toBeLessThanOrEqual(375 - 16);
+    }
+  });
+
   test(`${path} links to the legal notice and the privacy policy`, async ({ page }) => {
     await page.goto(path);
     const footer = page.getByRole("contentinfo");
