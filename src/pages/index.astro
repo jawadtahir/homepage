@@ -1,0 +1,110 @@
+---
+import { existsSync } from "node:fs";
+import Base from "../layouts/Base.astro";
+import { publications, site } from "../lib/data";
+import { latestPosts } from "../lib/feed";
+
+// A portrait is used once public/portrait.jpg exists; until then, the initials.
+const hasPortrait = existsSync(new URL("../../public/portrait.jpg", import.meta.url));
+const posts = await latestPosts(3);
+const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "short" });
+---
+<Base>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>{site.headline} <em>{site.headline_emphasis}</em></h1>
+        <p class="lead">{site.lead}</p>
+        <div class="actions">
+          <a class="btn primary" href={site.links.cv}>View CV</a>
+          <a class="btn accent" href={site.links.match}>Check my fit for your job</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      {hasPortrait
+        ? <img class="portrait" src="/portrait.jpg" alt={`Portrait of ${site.name}`} width="200" height="200" data-testid="portrait" />
+        : <div class="portrait" role="img" aria-label={`${site.name} (initials)`} data-testid="portrait">{site.initials}</div>}
+    </header>
+    <ul class="stats" aria-label="At a glance">
+      {site.stats.map((stat) => <li data-testid="stat"><b>{stat.value}</b><span>{stat.label}</span></li>)}
+    </ul>
+  </div>
+
+  <section id="about" aria-labelledby="about-title"><div class="wrap">
+    <h2 id="about-title">About</h2>
+    <p class="about">{site.about}</p>
+  </div></section>
+
+  <section id="work" aria-labelledby="work-title"><div class="wrap">
+    <h2 id="work-title">Experience</h2>
+    <ol class="timeline">
+      {site.experience.map((role) => (
+        <li data-testid="role">
+          <span class="when">{role.when}</span>
+          <div><h3>{role.title}</h3><span class="org">{role.org}</span><p>{role.text}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div></section>
+
+  <section id="projects" aria-labelledby="projects-title"><div class="wrap">
+    <h2 id="projects-title">Selected projects</h2>
+    <ul class="cards">
+      {site.projects.map((project) => (
+        <li class="card" data-testid="project">
+          <h3><a href={project.url}>{project.name}</a></h3>
+          <p>{project.text}</p>
+          <ul class="tags" aria-label="Technologies">
+            {project.tags.map((tag) => <li data-testid="tag">{tag}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </div></section>
+
+  <section id="publications" aria-labelledby="publications-title"><div class="wrap">
+    <h2 id="publications-title">Publications</h2>
+    <ol class="pubs">
+      {publications.map((pub) => (
+        <li data-testid="publication">
+          <span class="year">{pub.year}</span>
+          <div><a href={pub.url}>{pub.title}</a><span class="venue">{pub.venue}</span></div>
+        </li>
+      ))}
+    </ol>
+    <p class="more"><a href={site.links.scholar}>All publications on Google Scholar →</a></p>
+  </div></section>
+
+  {posts.length > 0 && (
+    <section id="writing" aria-labelledby="writing-title"><div class="wrap">
+      <h2 id="writing-title">Latest writing</h2>
+      <ul class="posts">
+        {posts.map((post) => (
+          <li data-testid="post">
+            <time datetime={post.date.toISOString().slice(0, 10)}>{monthFormat.format(post.date)}</time>
+            <a href={post.url}>{post.title}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="more"><a href={site.links.blog}>All posts on the blog →</a></p>
+    </div></section>
+  )}
+
+  <section id="contact" class="contact" aria-labelledby="contact-title"><div class="wrap">
+    <h2 id="contact-title">Contact</h2>
+    <p>
+      {site.availability}{" "}
+      <a href="#contact" data-email-user={site.email_user} data-email-domain={site.email_domain}>Email me</a> ·
+      <a href={site.links.github}>GitHub</a> ·
+      <a href={site.links.linkedin}>LinkedIn</a> ·
+      <a href={site.links.scholar}>Google Scholar</a>
+    </p>
+  </div></section>
+</Base>
+
+<script>
+  // The address is put together here, so it is not in the page for scrapers.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-email-user]")) {
+    link.href = `mailto:${link.dataset.emailUser}@${link.dataset.emailDomain}`;
+  }
+</script>

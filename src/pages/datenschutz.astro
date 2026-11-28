@@ -1,0 +1,45 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../lib/data";
+
+const email = `${site.email_user}@${site.email_domain}`;
+// Change this date whenever the policy's content changes.
+const updated = "28 November 2026";
+---
+<Base title="Privacy policy (Datenschutzerklärung)" description="Privacy policy of jawadtahir.de">
+  <div class="wrap legal">
+    <h1>Privacy policy (Datenschutzerklärung)</h1>
+    <p>Last updated: {updated}</p>
+
+    <h2>1. Who is responsible</h2>
+    <p>{site.name}, {site.operator.street}, {site.operator.postal_code} {site.operator.city}, {site.operator.country}.
+      Email: <a href={`mailto:${email}`}>{email}</a>. See also the <a href="/impressum/">legal notice</a>.</p>
+
+    <h2>2. Hosting</h2>
+    <p>This site runs on servers operated by {site.name} in Germany. Requests from the internet enter through a
+      virtual server at Oracle Cloud Infrastructure in Frankfurt am Main, Germany, which forwards them over an encrypted
+      connection. Oracle processes this traffic on our behalf (Art. 28 GDPR).</p>
+
+    <h2>3. Server logs</h2>
+    <p>For every request, the entry server records your IP address, the time, the requested address, the response
+      status and your browser's user agent. These logs are needed to run the site and to detect and stop attacks
+      (legal basis: Art. 6 (1) (f) GDPR, our interest in a secure, working site). They are overwritten automatically as
+      they rotate, usually within about two weeks.</p>
+
+    <h2>4. Cookies, tracking and external content</h2>
+    <p>This site sets no cookies, uses no analytics or tracking, and loads no fonts, scripts or images from other
+      servers. The list of blog posts is read from the blog when the site is built, not when you visit it, so your visit
+      is not reported to the blog.</p>
+
+    <h2>5. Links to other sites</h2>
+    <p>Links lead to other services (for example GitHub, LinkedIn, Google Scholar, publishers, the blog and AIRel).
+      When you follow one, that service's own privacy policy applies.</p>
+
+    <h2>6. Your rights</h2>
+    <p>You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of
+      processing (Art. 18) and data portability (Art. 20), and you may object at any time to processing based on
+      Art. 6 (1) (f) GDPR (Art. 21). Write to <a href={`mailto:${email}`}>{email}</a>. You can also complain to a data
+      protection supervisory authority, for example the one responsible for us: Bayerisches Landesamt für
+      Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach, Germany.</p>
+  </div>
+</Base>

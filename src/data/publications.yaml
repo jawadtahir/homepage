@@ -1,0 +1,43 @@
+# From Google Scholar (scholar.google.com/citations?user=7bbJS58AAAAJ) and the
+# DOIs in the CV, newest first. Datasets, course pages and preprints of
+# published papers are left out.
+- title: "Resilient Stream Processing: A Journey Through Benchmarking, Containerized Deployments, and Academic Tooling"
+  venue: PhD thesis, Technical University of Munich
+  year: 2025
+  url: https://scholar.google.com/citations?user=7bbJS58AAAAJ
+- title: "The DEBS 2025 Grand Challenge: Real-Time Monitoring of Defects in Laser Powder Bed Fusion (L-PBF) Manufacturing"
+  venue: ACM DEBS
+  year: 2025
+  url: https://dl.acm.org/doi/10.1145/3701717.3735578
+- title: "How reliable are streams? End-to-end processing-guarantee validation and performance benchmarking of stream processing systems"
+  venue: Proceedings of the VLDB Endowment 18(3)
+  year: 2024
+  url: https://www.vldb.org/pvldb/vol18/p585-tahir.pdf
+- title: "Challenger 2.0: A Step Towards Automated Deployments and Resilient Solutions for the DEBS Grand Challenge"
+  venue: ACM DEBS
+  year: 2024
+  url: https://doi.org/10.1145/3629104.3666027
+- title: "The DEBS 2024 Grand Challenge: Telemetry Data for Hard Drive Failure Prediction"
+  venue: ACM DEBS
+  year: 2024
+  url: https://doi.org/10.1145/3629104.3672538
+- title: "pTA: A Programmable Teaching Assistant for Lab Courses"
+  venue: ACM DataEd Workshop
+  year: 2023
+  url: https://doi.org/10.1145/3596673.3596975
+- title: "Detecting Trading Trends in Financial Tick Data: The DEBS 2022 Grand Challenge"
+  venue: ACM DEBS
+  year: 2022
+  url: https://doi.org/10.1145/3524860.3539645
+- title: "Benchmarking Apache Kafka under Network Faults"
+  venue: ACM Middleware Demos and Posters
+  year: 2021
+  url: https://scholar.google.com/citations?user=7bbJS58AAAAJ
+- title: "Config 2.0: Towards Reinforcement Learning Based Configuration of Stream Processing Systems"
+  venue: ACM Middleware Doctoral Symposium
+  year: 2021
+  url: https://scholar.google.com/citations?user=7bbJS58AAAAJ
+- title: "The DEBS 2021 Grand Challenge: Analyzing Environmental Impact of Worldwide Lockdowns"
+  venue: ACM DEBS
+  year: 2021
+  url: https://doi.org/10.1145/3465480.3467836

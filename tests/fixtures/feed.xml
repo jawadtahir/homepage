@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Blog</title>
+<item><title>Third post</title><link>https://jawadtahir.de/third/</link><pubDate>Mon, 23 Nov 2026 10:00:00 GMT</pubDate></item>
+<item><title><![CDATA[Second post & more]]></title><link>https://jawadtahir.de/second/</link><pubDate>Mon, 12 Oct 2026 10:00:00 GMT</pubDate></item>
+<item><title>First post</title><link>https://jawadtahir.de/first/</link><pubDate>Tue, 01 Sep 2026 10:00:00 GMT</pubDate></item>
+<item><title>Oldest post</title><link>https://jawadtahir.de/oldest/</link><pubDate>Sat, 01 Aug 2026 10:00:00 GMT</pubDate></item>
+</channel></rss>

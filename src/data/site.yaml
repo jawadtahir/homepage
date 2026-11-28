@@ -1,0 +1,90 @@
+# Everything the homepage says, in one place. Edit and push to main: the
+# site is rebuilt and deployed to staging (see README.md).
+name: Dr. Jawad Tahir
+short_name: Jawad Tahir
+initials: JT
+location: Munich, Germany
+headline: "Distributed systems,"
+headline_emphasis: "made reliable."
+lead: >-
+  I'm Dr. Jawad Tahir, an engineer and researcher in Munich. I build and
+  benchmark stream-processing and cloud systems, and the open-source tools to
+  test them.
+about: >-
+  Engineer and researcher specialising in distributed systems, fault tolerance
+  and cloud technologies. I develop open-source tools, benchmark complex
+  systems, and have worked in academic and industrial research, from firmware
+  tooling at Intel to Kubernetes scheduling at IBM Research.
+availability: Open to engineering and research roles in Munich or remote.
+
+# Shown as a mailto link; the address is assembled in the browser.
+email_user: ranajawadtahir
+email_domain: gmail.com
+
+links:
+  cv: https://airel.jawadtahir.de/p/jawad/profile
+  match: https://airel.jawadtahir.de/p/jawad/match
+  github: https://github.com/jawadtahir
+  linkedin: https://linkedin.com/in/jawadtahir
+  scholar: https://scholar.google.com/citations?user=7bbJS58AAAAJ
+  blog: https://jawadtahir.de/
+
+stats:
+  - value: "10+"
+    label: years engineering
+  - value: "8+"
+    label: papers (VLDB, Middleware, DEBS)
+  - value: "5"
+    label: DEBS Grand Challenges chaired
+  - value: PhD
+    label: Computer Science, TUM
+
+experience:
+  - title: Scientific Researcher
+    org: Technical University of Munich
+    when: 2020 – 2026
+    text: >-
+      Built PGVal to benchmark fault tolerance of Kafka Streams, Apache Storm
+      and Apache Flink (VLDB '25). Chaired the ACM DEBS Grand Challenge; taught
+      Cloud Databases for five semesters.
+  - title: Visiting Researcher
+    org: IBM T.J. Watson Research Centre
+    when: "2024"
+    text: >-
+      Benchmarked Kubernetes schedulers and dispatchers for gang-scheduling
+      distributed ML workloads.
+  - title: Software Engineer
+    org: Intel
+    when: 2018 – 2019
+    text: >-
+      Designed a transpiler and patcher so 5G modem firmware could be written
+      in Python and updated over the air. Intel Invention Discovery award.
+  - title: Software Engineer
+    org: NETSOL Technologies
+    when: 2013 – 2017
+    text: Enterprise insurance management system in Java, J2EE, Hibernate and Spring.
+
+projects:
+  - name: PGVal
+    url: https://github.com/jawadtahir/DSPF-BM
+    text: Fault-tolerance, correctness and performance benchmarking for stream processing systems.
+    tags: [flink, storm, kafka-streams, terraform]
+  - name: Challenger 2.0
+    url: https://github.com/jawadtahir/bandency
+    text: The DEBS Grand Challenge benchmarking platform on a multi-tenant Kubernetes cluster.
+    tags: [kubernetes, chaos-mesh, grpc, prometheus]
+  - name: ADGLV
+    url: https://github.com/jawadtahir/ADGLV
+    text: Validates and predicts the geographic location of cloud resources with machine learning.
+    tags: [python, tensorflow, rabbitmq, mongodb]
+  - name: AIRel
+    url: https://airel.jawadtahir.de/
+    text: An evidence-based job-application assistant with explainable matching and grounded CVs.
+    tags: [rag, llm, fastapi, next.js]
+
+# The operator, for the legal notice (§ 5 DDG) and the privacy policy.
+operator:
+  street: Dachauer Str. 161
+  postal_code: "80636"
+  city: München
+  country: Germany

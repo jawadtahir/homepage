@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../lib/data";
+
+const email = `${site.email_user}@${site.email_domain}`;
+---
+<Base title="Legal notice (Impressum)" description="Legal notice of jawadtahir.de">
+  <div class="wrap legal">
+    <h1>Legal notice (Impressum)</h1>
+    <h2>Operator (§ 5 DDG)</h2>
+    <address>
+      {site.name}<br />
+      {site.operator.street}<br />
+      {site.operator.postal_code} {site.operator.city}<br />
+      {site.operator.country}
+    </address>
+    <h2>Contact</h2>
+    <p>Email: <a href={`mailto:${email}`}>{email}</a></p>
+    <h2>Responsible for the content (§ 18 (2) MStV)</h2>
+    <p>{site.name}, {site.operator.street}, {site.operator.postal_code} {site.operator.city}</p>
+    <h2>Liability for links</h2>
+    <p>This site links to external websites, such as code repositories, publishers and the blog. Their operators
+      are responsible for their content. If a linked page is unlawful, the link is removed as soon as it comes to the
+      operator's attention.</p>
+  </div>
+</Base>
