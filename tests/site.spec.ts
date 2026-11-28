@@ -51,6 +51,16 @@ for (const path of PAGES) {
     }
   });
 
+  test(`${path} marks the German words as German, so screen readers pronounce them right`, async ({ page }) => {
+    await page.goto(path);
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Impressum" })).toHaveAttribute("lang", "de");
+    await expect(footer.getByRole("link", { name: "Datenschutz" })).toHaveAttribute("lang", "de");
+    const h1 = page.getByRole("heading", { level: 1 });
+    if (path === "/impressum/") await expect(h1.locator('[lang="de"]')).toHaveText("Impressum");
+    if (path === "/datenschutz/") await expect(h1.locator('[lang="de"]')).toHaveText("Datenschutzerklärung");
+  });
+
   test(`${path} links to the legal notice and the privacy policy`, async ({ page }) => {
     await page.goto(path);
     const footer = page.getByRole("contentinfo");
@@ -199,6 +209,12 @@ test("publications are listed newest first, each linked", async ({ page }) => {
   await expect(pubs.first()).toContainText("Resilient Stream Processing");
   await expect(pubs.nth(2).getByRole("link")).toHaveAttribute("href", "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf");
   await expect(pubs.last()).toContainText("2021");
+});
+
+test("the \"more\" links are named without the decorative arrow", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "All publications on Google Scholar", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "All posts on the blog", exact: true })).toBeVisible();
 });
 
 test("the three newest blog posts come from the feed", async ({ page }) => {

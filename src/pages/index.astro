@@ -82,7 +82,7 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
         </li>
       ))}
     </ol>
-    <p class="more"><a href={site.links.scholar}>All publications on Google Scholar →</a></p>
+    <p class="more"><a href={site.links.scholar}>All publications on Google Scholar <span aria-hidden="true">→</span></a></p>
   </div></section>
 
   {posts.length > 0 && (
@@ -96,7 +96,7 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
           </li>
         ))}
       </ul>
-      <p class="more"><a href={site.links.blog}>All posts on the blog →</a></p>
+      <p class="more"><a href={site.links.blog}>All posts on the blog <span aria-hidden="true">→</span></a></p>
     </div></section>
   )}
 
