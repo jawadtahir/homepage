@@ -319,4 +319,11 @@ for (const path of PAGES) {
       .filter((attributes) => !/type="application\/ld\+json"/.test(attributes));
     expect(inline).toEqual([]);
   });
+
+  // style-src 'self' also blocks <style> elements and style="" attributes (Astro adds
+  // them for instance for responsive images with `layout`, or with inlineStylesheets).
+  test(`${path} has no inline styles that a strict CSP would block`, async ({ request }) => {
+    const html = await (await request.get(path)).text();
+    expect(html.match(/<style[\s>]|\sstyle=/g) ?? []).toEqual([]);
+  });
 }
