@@ -1,15 +1,22 @@
 ---
+import { getImage } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
 import "../styles/global.css";
 import { site } from "../lib/data";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
 
-const { title, description = site.about } = Astro.props;
+const { title, description = site.about, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.headline} ${site.headline_emphasis}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// The portrait as link-preview image: a JPEG, which every preview crawler reads.
+const preview = await getImage({ src: portrait, width: 400, height: 400, format: "jpg" });
+const previewUrl = new URL(preview.src, Astro.site);
 const isHome = Astro.url.pathname === "/";
 const nav = [
   ["Work", "#work"],
@@ -25,18 +32,28 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0e1319" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.short_name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={previewUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="400" />
+    <meta property="og:image:height" content="400" />
+    <meta property="og:image:alt" content={site.portrait_alt} />
+    <meta name="twitter:card" content="summary" />
     {isHome && (
       <script type="application/ld+json" set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Person",
         name: site.name,
+        image: previewUrl.toString(),
         jobTitle: "Engineer and researcher, distributed systems",
         address: { "@type": "PostalAddress", addressLocality: "Munich", addressCountry: "DE" },
         url: Astro.site?.toString(),

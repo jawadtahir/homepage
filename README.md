@@ -22,7 +22,11 @@ To change it, keep the original out of git (`source/` is ignored) and crop it:
 node scripts/crop-portrait.mjs source/portrait-original.jpg <left> <top> <size>
 ```
 
-Its alt text is `portrait_alt` in `src/data/site.yaml`. Latest blog posts are read from the blog's RSS feed
+Its alt text is `portrait_alt` in `src/data/site.yaml`; the 400 px JPEG is
+also the link-preview image (`og:image`). The icon is `public/favicon.svg`;
+after changing it, run `node scripts/make-icons.mjs` to redraw `favicon.ico`
+and `apple-touch-icon.png`. `/sitemap.xml` and `/robots.txt` are generated
+from the pages in `src/pages/`. Latest blog posts are read from the blog's RSS feed
 when the site is built (`BLOG_FEED_URL`, default `https://jawadtahir.de/rss/`);
 if the feed is unreachable the section is left out.
 
@@ -44,8 +48,10 @@ npm run check                     # type check
 
 The tests build the site against `tests/fixtures/feed.xml` and check content,
 links, WCAG 2.1 AA (axe), layout at 375/768/1280 px (screenshots in
-`test-results/`), that nothing is loaded from other sites, and that no inline
-script would be blocked by the Content-Security-Policy in `nginx.conf`.
+`test-results/`), the portrait (sizes, formats, no metadata), link previews,
+sitemap, robots.txt and icons, that nothing is loaded from other sites, and
+that no inline script would be blocked by the Content-Security-Policy in
+`nginx.conf`.
 
 ## Deploy
 

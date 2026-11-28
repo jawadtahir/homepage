@@ -216,6 +216,66 @@ test("the email address is assembled in the browser, not written into the page",
   await expect(page.getByRole("link", { name: "Email me" })).toHaveAttribute("href", "mailto:ranajawadtahir@gmail.com");
 });
 
+// --- search engines, link previews and icons ------------------------------------------
+
+const SITE = "https://jawadtahir.de";
+
+for (const path of PAGES) {
+  test(`${path} has a canonical URL and a link preview with the portrait`, async ({ page, request }) => {
+    await page.goto(path);
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", `${SITE}${path}`);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `${SITE}${path}`);
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "Jawad Tahir");
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(image).toMatch(new RegExp(`^${SITE}/_astro/[^/]+\\.jpg$`));
+    expect((await request.get(new URL(image!).pathname)).status()).toBe(200);
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "400");
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "400");
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /Jawad Tahir/);
+  });
+}
+
+test("robots.txt allows crawling and points to the sitemap", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+  expect(response.status()).toBe(200);
+  const robots = await response.text();
+  expect(robots).toContain("User-agent: *");
+  expect(robots).not.toMatch(/^Disallow: \/\s*$/m);
+  expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+});
+
+test("the sitemap lists every page by its canonical URL", async ({ request }) => {
+  const response = await request.get("/sitemap.xml");
+  expect(response.status()).toBe(200);
+  const xml = await response.text();
+  expect(xml).toMatch(/^<\?xml /);
+  const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  expect(locations.sort()).toEqual(PAGES.map((path) => `${SITE}${path}`).sort());
+});
+
+test("the not-found page answers 404 and is kept out of search results", async ({ page }) => {
+  const response = await page.goto("/no-such-page/");
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  await expect(page.locator("link[rel=canonical]")).toHaveCount(0);
+});
+
+test("browsers, feed readers and phones find an icon", async ({ page, request }) => {
+  for (const [url, type] of [
+    ["/favicon.ico", /^image\/(x-icon|vnd\.microsoft\.icon)/],
+    ["/favicon.svg", /^image\/svg\+xml/],
+    ["/apple-touch-icon.png", /^image\/png/],
+  ] as const) {
+    const response = await request.get(url);
+    expect(response.status(), url).toBe(200);
+    expect(response.headers()["content-type"], url).toMatch(type);
+  }
+  await page.goto("/");
+  await expect(page.locator('link[rel=icon][type="image/svg+xml"]')).toHaveAttribute("href", "/favicon.svg");
+  await expect(page.locator("link[rel=apple-touch-icon]")).toHaveAttribute("href", "/apple-touch-icon.png");
+});
+
 // --- legal pages ----------------------------------------------------------------------
 
 test("the legal notice names the operator and an address", async ({ page }) => {
