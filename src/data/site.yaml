@@ -2,8 +2,10 @@
 # site is rebuilt and deployed to staging (see README.md).
 name: Dr. Jawad Tahir
 short_name: Jawad Tahir
-initials: JT
 location: Munich, Germany
+# The photo is src/assets/portrait.jpg (see README.md); this describes it for
+# screen readers. The name is already in the text next to it.
+portrait_alt: Jawad Tahir smiling, in sunglasses and a blue rain jacket, against a cloudy sky
 headline: "Distributed systems,"
 headline_emphasis: "made reliable."
 lead: >-

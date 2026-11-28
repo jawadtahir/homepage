@@ -43,8 +43,8 @@ a:hover { color: var(--amber); }
 .hero h1 { font-family: var(--serif); font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.05; margin: 0 0 1.2rem; font-weight: 600; letter-spacing: -.02em; color: var(--white); }
 .hero h1 em { font-style: normal; color: var(--amber); }
 .hero .lead { font-size: 1.2rem; color: #a8b3c0; max-width: 40ch; margin: 0 0 2.2rem; }
-.portrait { width: 200px; height: 200px; border-radius: 50%; background: #18202b; border: 1px solid #253040; object-fit: cover;
-            display: grid; place-items: center; font: 600 3rem/1 var(--serif); color: var(--muted); }
+.portrait-frame { display: block; }
+.portrait { display: block; width: 200px; height: 200px; border-radius: 50%; background: #18202b; border: 1px solid #253040; object-fit: cover; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; font-size: 15px; }
 .btn { padding: .75rem 1.2rem; border-radius: 8px; text-decoration: none; border: 1px solid #2c3746; color: var(--text); }
 .btn:hover { border-color: var(--amber); color: var(--white); }
@@ -112,7 +112,8 @@ section h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; 
 
 @media (max-width: 720px) {
   .hero { grid-template-columns: 1fr; padding-top: 2.5rem; gap: 1.5rem; }
-  .portrait { width: 120px; height: 120px; order: -1; font-size: 2rem; }
+  .portrait-frame { order: -1; }
+  .portrait { width: 120px; height: 120px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .timeline li, .pubs li { grid-template-columns: 1fr; gap: .2rem; }
   .cards, .posts { grid-template-columns: 1fr; }

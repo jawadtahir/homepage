@@ -1,11 +1,10 @@
 ---
-import { existsSync } from "node:fs";
+import { Picture } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
 import Base from "../layouts/Base.astro";
 import { publications, site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
 
-// A portrait is used once public/portrait.jpg exists; until then, the initials.
-const hasPortrait = existsSync(new URL("../../public/portrait.jpg", import.meta.url));
 const posts = await latestPosts(3);
 const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "short" });
 ---
@@ -21,9 +20,20 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
           <a class="btn" href="#contact">Get in touch</a>
         </div>
       </div>
-      {hasPortrait
-        ? <img class="portrait" src="/portrait.jpg" alt={`Portrait of ${site.name}`} width="200" height="200" data-testid="portrait" />
-        : <div class="portrait" role="img" aria-label={`${site.name} (initials)`} data-testid="portrait">{site.initials}</div>}
+      {/* 200 px across (120 px on phones), at 1x and 2x pixel density. Above the fold, so not lazy. */}
+      <Picture
+        src={portrait}
+        alt={site.portrait_alt}
+        width={200}
+        height={200}
+        densities={[1, 2]}
+        formats={["avif", "webp"]}
+        fallbackFormat="jpg"
+        loading="eager"
+        class="portrait"
+        pictureAttributes={{ class: "portrait-frame" }}
+        data-testid="portrait"
+      />
     </header>
     <ul class="stats" aria-label="At a glance">
       {site.stats.map((stat) => <li data-testid="stat"><b>{stat.value}</b><span>{stat.label}</span></li>)}

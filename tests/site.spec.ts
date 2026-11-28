@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const PAGES = ["/", "/impressum/", "/datenschutz/"];
 const WIDTHS = [375, 768, 1280];
@@ -58,9 +58,101 @@ test("the hero has the headline, the lead and the three actions", async ({ page 
   await expect(page.getByRole("link", { name: "Get in touch" })).toHaveAttribute("href", "#contact");
 });
 
-test("without a photo, the portrait shows the initials", async ({ page }) => {
+/** Every file a <picture> can load: its <source> and <img> srcset candidates and the img src. */
+async function portraitUrls(page: Page): Promise<string[]> {
+  const picture = page.locator("picture:has([data-testid=portrait])");
+  const srcsets = await picture.locator("source, img").evaluateAll((elements) =>
+    elements.flatMap((element) => [element.getAttribute("srcset") ?? "", element.getAttribute("src") ?? ""]),
+  );
+  const urls = srcsets.flatMap((srcset) => srcset.split(",")).map((candidate) => candidate.trim().split(/\s+/)[0]);
+  return [...new Set(urls.filter(Boolean))];
+}
+
+/**
+ * Metadata blocks (EXIF, XMP, ICC profiles, comments) left in a JPEG, WebP or AVIF
+ * file, e.g. ["JPEG APP1"]. Empty when the file is clean.
+ */
+function metadataBlocks(bytes: Buffer): string[] {
+  const found: string[] = [];
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    // JPEG: walk the segments up to the image data. APP0 (JFIF) is fine; APP1 to
+    // APP15 hold EXIF, XMP, ICC and vendor data, 0xFE holds comments.
+    for (let i = 2; i + 4 <= bytes.length && bytes[i] === 0xff; i += 2 + bytes.readUInt16BE(i + 2)) {
+      const marker = bytes[i + 1];
+      if (marker === 0xda) break;
+      if (marker === 0xfe || (marker >= 0xe1 && marker <= 0xef)) found.push(`JPEG ${marker === 0xfe ? "COM" : `APP${marker - 0xe0}`}`);
+    }
+  } else if (bytes.toString("latin1", 0, 4) === "RIFF") {
+    // WebP: a list of chunks; metadata lives in EXIF, XMP and ICCP chunks.
+    for (let i = 12; i + 8 <= bytes.length; ) {
+      const id = bytes.toString("latin1", i, i + 4);
+      const size = bytes.readUInt32LE(i + 4);
+      if (["EXIF", "XMP ", "ICCP"].includes(id)) found.push(`WebP ${id}`);
+      i += 8 + size + (size % 2);
+    }
+  }
+  // Any format (AVIF stores metadata as items named Exif and XMP packets).
+  const text = bytes.toString("latin1");
+  for (const marker of ["Exif", "xmpmeta", "Picasa", "colrprof", "colrrICC"]) {
+    if (text.includes(marker)) found.push(marker);
+  }
+  return found;
+}
+
+test("the portrait is shown at a fixed size, with alt text that adds to the name", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("portrait")).toHaveText("JT");
+  const portrait = page.getByTestId("portrait");
+  await expect(portrait).toHaveJSProperty("tagName", "IMG");
+  // Width and height up front, so the page does not jump when the image arrives.
+  await expect(portrait).toHaveAttribute("width", "200");
+  await expect(portrait).toHaveAttribute("height", "200");
+  await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  expect(await portrait.boundingBox()).toMatchObject({ width: 200, height: 200 });
+
+  const alt = (await portrait.getAttribute("alt")) ?? "";
+  const h1 = await page.getByRole("heading", { level: 1 }).textContent();
+  expect(alt).toContain("Jawad Tahir");
+  // More than "Portrait of <name>": the name is already in the lead next to it.
+  expect(alt).not.toMatch(/^(portrait|photo|picture|image)?( of)? ?(Dr\. )?Jawad Tahir\.?$/i);
+  expect(alt).not.toBe(h1);
+});
+
+test("on a phone, the portrait is smaller and above the headline", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  const portrait = await page.getByTestId("portrait").boundingBox();
+  const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
+  expect(portrait).toMatchObject({ width: 120, height: 120 });
+  expect(portrait!.y + portrait!.height).toBeLessThanOrEqual(h1!.y);
+});
+
+test("the portrait comes from this site, as AVIF and WebP with a JPEG fallback", async ({ page, baseURL }) => {
+  await page.goto("/");
+  const types = await page.locator("picture:has([data-testid=portrait]) source").evaluateAll((sources) =>
+    sources.map((source) => source.getAttribute("type")),
+  );
+  expect(types).toEqual(["image/avif", "image/webp"]);
+  await expect(page.getByTestId("portrait")).toHaveAttribute("src", /\.jpe?g$/);
+  const urls = await portraitUrls(page);
+  expect(urls.length).toBeGreaterThanOrEqual(6); // 1x and 2x of each format
+  for (const url of urls) expect(new URL(url, baseURL).origin).toBe(new URL(baseURL!).origin);
+});
+
+test("the served portrait files are small and carry no EXIF, GPS or other metadata", async ({ page, request }) => {
+  await page.goto("/");
+  const urls = await portraitUrls(page);
+  expect(urls).not.toEqual([]);
+  for (const url of urls) {
+    const response = await request.get(url);
+    expect(response.status(), url).toBe(200);
+    const bytes = await response.body();
+    expect(bytes.length, url).toBeLessThan(40_000);
+    expect(metadataBlocks(bytes), url).toEqual([]);
+  }
+});
+
+test("the original photo is not published", async ({ request }) => {
+  expect((await request.get("/portrait.jpg")).status()).toBe(404);
 });
 
 test("the four headline numbers are shown", async ({ page }) => {

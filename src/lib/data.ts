@@ -6,7 +6,7 @@ import siteYaml from "../data/site.yaml?raw";
 export interface Site {
   name: string;
   short_name: string;
-  initials: string;
+  portrait_alt: string;
   location: string;
   headline: string;
   headline_emphasis: string;

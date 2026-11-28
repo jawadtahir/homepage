@@ -3,3 +3,5 @@ dist/
 .astro/
 test-results/
 playwright-report/
+# Original photos (with their metadata); only the cropped src/assets/ copies are published.
+source/
