@@ -182,15 +182,6 @@ test("the original photo is not published", async ({ request }) => {
   expect((await request.get("/portrait.jpg")).status()).toBe(404);
 });
 
-test("publications are listed newest first, each linked", async ({ page }) => {
-  await page.goto("/");
-  const pubs = page.getByTestId("publication");
-  await expect(pubs).toHaveCount(10);
-  await expect(pubs.first()).toContainText("Resilient Stream Processing");
-  await expect(pubs.nth(2).getByRole("link")).toHaveAttribute("href", "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf");
-  await expect(pubs.last()).toContainText("2021");
-});
-
 test("the \"more\" links are named without the decorative arrow", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "All publications on Google Scholar", exact: true })).toBeVisible();

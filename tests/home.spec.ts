@@ -173,3 +173,26 @@ test("§4 shows four chapters, newest first, work and study together", async ({ 
   const ys = await chapters.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
   for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeGreaterThan(ys[i - 1]);
 });
+
+// --- §5 Research and teaching -------------------------------------------------------------
+
+test("§5 features three papers and folds the rest", async ({ page }) => {
+  await page.goto("/");
+  const research = page.locator("#research");
+  const featured = research.getByTestId("featured");
+  await expect(featured).toHaveCount(3);
+  await expect(featured.first().getByRole("link")).toHaveAttribute("href", "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf");
+
+  const details = research.locator("details");
+  await expect(details).not.toHaveAttribute("open", /.*/);
+  const rest = details.getByTestId("publication");
+  await expect(rest).toHaveCount(7);
+  await expect(rest.first()).toContainText("Resilient Stream Processing");
+  await expect(rest.last()).toContainText("2021");
+  await expect(rest.first()).toBeHidden();
+  await details.locator("summary").click();
+  for (const pub of await rest.all()) await expect(pub).toBeVisible();
+
+  for (const subject of ["Cloud Databases", "Distributed Systems"]) await expect(research.getByTestId("teaching")).toContainText([subject]);
+  await expect(research.getByRole("link", { name: "All publications on Google Scholar", exact: true })).toBeVisible();
+});

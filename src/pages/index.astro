@@ -3,9 +3,10 @@ import Hero from "../components/Hero.astro";
 import Journey from "../components/Journey.astro";
 import Now from "../components/Now.astro";
 import Platform from "../components/Platform.astro";
+import Research from "../components/Research.astro";
 import Roots from "../components/Roots.astro";
 import Base from "../layouts/Base.astro";
-import { publications, site } from "../lib/data";
+import { site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
 
 const posts = await latestPosts(3);
@@ -20,19 +21,7 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
   <Platform />
   <Roots />
   <Journey />
-
-  <section id="publications" aria-labelledby="publications-title"><div class="wrap">
-    <h2 id="publications-title">Publications</h2>
-    <ol class="pubs">
-      {publications.map((pub) => (
-        <li data-testid="publication">
-          <span class="year">{pub.year}</span>
-          <div><a href={pub.url}>{pub.title}</a><span class="venue">{pub.venue}</span></div>
-        </li>
-      ))}
-    </ol>
-    <p class="more"><a href={site.links.scholar}>All publications on Google Scholar <span aria-hidden="true">→</span></a></p>
-  </div></section>
+  <Research />
 
   {posts.length > 0 && (
     <section id="writing" aria-labelledby="writing-title"><div class="wrap">
