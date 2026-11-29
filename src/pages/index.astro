@@ -1,6 +1,5 @@
 ---
-import { Picture } from "astro:assets";
-import portrait from "../assets/portrait.jpg";
+import Hero from "../components/Hero.astro";
 import Base from "../layouts/Base.astro";
 import { publications, site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
@@ -10,40 +9,8 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
 ---
 <Base>
   <div class="wrap">
-    <header class="hero">
-      <div>
-        <h1>{site.headline} <em>{site.headline_emphasis}</em></h1>
-        <p class="lead">{site.lead}</p>
-        <div class="actions">
-          <a class="btn primary" href={site.links.cv}>View CV</a>
-          <a class="btn accent" href={site.links.match}>Check my fit for your job</a>
-          <a class="btn" href="#contact">Get in touch</a>
-        </div>
-      </div>
-      {/* 200 px across (120 px on phones), at 1x and 2x pixel density. Above the fold, so not lazy. */}
-      <Picture
-        src={portrait}
-        alt={site.portrait_alt}
-        width={200}
-        height={200}
-        densities={[1, 2]}
-        formats={["avif", "webp"]}
-        fallbackFormat="jpg"
-        loading="eager"
-        class="portrait"
-        pictureAttributes={{ class: "portrait-frame" }}
-        data-testid="portrait"
-      />
-    </header>
-    <ul class="stats" aria-label="At a glance">
-      {site.stats.map((stat) => <li data-testid="stat"><b>{stat.value}</b><span>{stat.label}</span></li>)}
-    </ul>
+    <Hero />
   </div>
-
-  <section id="about" aria-labelledby="about-title"><div class="wrap">
-    <h2 id="about-title">About</h2>
-    <p class="about">{site.about}</p>
-  </div></section>
 
   <section id="work" aria-labelledby="work-title"><div class="wrap">
     <h2 id="work-title">Experience</h2>

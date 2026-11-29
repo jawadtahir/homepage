@@ -36,20 +36,8 @@ a:hover { color: var(--pencil); }
 section { padding: 3.5rem 0; }
 
 /* --- legacy homepage sections (replaced section by section, removed in the cleanup) --- */
-.hero { padding: 4rem 0 3rem; display: grid; grid-template-columns: 1fr auto; gap: 3.5rem; align-items: center; }
-.hero h1 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.08; margin: 0 0 1.2rem; font-weight: 700; }
-.hero h1 em { font-style: normal; color: var(--pencil); }
-.hero .lead { font-size: 1.2rem; color: var(--ink-soft); max-width: 40ch; margin: 0 0 2rem; }
-.portrait-frame { display: block; }
-.portrait { display: block; width: 200px; height: 200px; border-radius: 50%; object-fit: cover; }
-.actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
 .btn.primary, .btn.accent { background: var(--ink); color: var(--on-ink); }
-.stats { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
-.stats li { padding: 1rem 1rem 0 0; }
-.stats b { display: block; font-size: 1.6rem; }
-.stats span { font: 13px var(--mono); color: var(--muted); }
 section h2 { font: 600 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pencil); margin: 0 0 1.5rem; }
-.about { max-width: 62ch; margin: 0; color: var(--ink-soft); }
 .timeline, .pubs, .posts, .cards { list-style: none; margin: 0; padding: 0; }
 .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; padding: 1.2rem 0; border-top: 1px solid var(--rule-soft); }
 .timeline .when, .pubs .year, .posts time { font: 14px var(--mono); color: var(--muted); }
@@ -83,10 +71,6 @@ section h2 { font: 600 13px var(--mono); letter-spacing: .12em; text-transform: 
 
 @media (max-width: 720px) {
   body { font-size: 17px; }
-  .hero { grid-template-columns: 1fr; padding-top: 2rem; gap: 1.5rem; }
-  .portrait-frame { order: -1; }
-  .portrait { width: 120px; height: 120px; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
   .timeline li, .pubs li { grid-template-columns: 1fr; gap: .2rem; }
   .cards, .posts { grid-template-columns: 1fr; }
   /* A compact row of the section links under the name: no menu script needed. */

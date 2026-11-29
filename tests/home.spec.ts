@@ -1,0 +1,85 @@
+// The homepage's sections, top to bottom. Content is read from the same YAML the site is built from.
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { parse } from "yaml";
+import type { Site } from "../src/lib/data";
+
+const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
+
+// --- hero -------------------------------------------------------------------------------
+
+test("the hero introduces Jawad before any work", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.getByTestId("hero");
+  await expect(hero.getByTestId("greeting")).toHaveText("Hi, I'm Jawad.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    'Engineer, researcher, and the person who asks "but does it actually work?"',
+  );
+  await expect(hero.getByTestId("fact")).toHaveText([
+    /^13\s*years building software$/,
+    /^4\s*countries$/,
+    /^PhD\s*TU Munich$/,
+    /^1\s*Intel invention award$/,
+  ]);
+  await expect(hero.getByText("Today I work on AI and LLM infrastructure, in the cloud and on hardware I can touch.")).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Start reading" })).toHaveAttribute("href", "#now");
+  await expect(hero.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
+  // No work (figures, diagrams) before the introduction.
+  const figureBeforeH1 = await page.evaluate(() => {
+    const h1 = document.querySelector("h1")!;
+    return [...document.querySelectorAll("figure")].some(
+      (figure) => figure.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+  expect(figureBeforeH1).toBe(false);
+});
+
+test("the hook fits above the fold on a laptop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const hero = page.getByTestId("hero");
+  const boxes = [
+    await page.getByRole("heading", { level: 1 }).boundingBox(),
+    ...(await Promise.all((await hero.getByTestId("fact").all()).map((fact) => fact.boundingBox()))),
+    await hero.getByRole("link", { name: "Start reading" }).boundingBox(),
+    await hero.getByRole("link", { name: "Check my fit for your job" }).boundingBox(),
+  ];
+  for (const box of boxes) expect(box!.y + box!.height).toBeLessThanOrEqual(800);
+});
+
+test("the contents list links to the first four sections", async ({ page }) => {
+  await page.goto("/");
+  const contents = page.getByRole("navigation", { name: "In this report" });
+  for (const { id, title } of site.contents) {
+    await expect(contents.getByRole("link", { name: title })).toHaveAttribute("href", `#${id}`);
+  }
+  expect(site.contents.map((c) => c.id)).toEqual(["now", "platform", "roots", "journey"]);
+});
+
+test("the portrait is a 240px polaroid with a caption, 160px on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const portrait = page.getByTestId("portrait");
+  await expect(portrait).toHaveJSProperty("tagName", "IMG");
+  // Width and height up front, so the page does not jump when the image arrives.
+  await expect(portrait).toHaveAttribute("width", "240");
+  await expect(portrait).toHaveAttribute("height", "240");
+  await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  // The layout size: the polaroid's 2° tilt makes the bounding box a little larger.
+  const size = () => portrait.evaluate((img: HTMLImageElement) => ({ width: img.offsetWidth, height: img.offsetHeight }));
+  expect(await size()).toEqual({ width: 240, height: 240 });
+  await expect(page.getByText("Fig. 0: the author, Munich")).toBeVisible();
+
+  const alt = (await portrait.getAttribute("alt")) ?? "";
+  const h1 = await page.getByRole("heading", { level: 1 }).textContent();
+  expect(alt).toContain("Jawad Tahir");
+  // More than "Portrait of <name>".
+  expect(alt).not.toMatch(/^(portrait|photo|picture|image)?( of)? ?(Dr\. )?Jawad Tahir\.?$/i);
+  expect(alt).not.toBe(h1);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await size()).toEqual({ width: 160, height: 160 });
+  const small = await portrait.boundingBox();
+  const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+  expect(small!.y + small!.height).toBeLessThanOrEqual(heading!.y);
+});

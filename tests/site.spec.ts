@@ -112,15 +112,6 @@ for (const path of PAGES) {
 
 // --- the homepage ---------------------------------------------------------------------
 
-test("the hero has the headline, the lead and the three actions", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Distributed systems, made reliable.");
-  await expect(page.getByText("an engineer and researcher in Munich")).toBeVisible();
-  await expect(page.getByRole("link", { name: "View CV" })).toHaveAttribute("href", "https://airel.jawadtahir.de/p/jawad/profile");
-  await expect(page.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", "https://airel.jawadtahir.de/p/jawad/match");
-  await expect(page.getByRole("link", { name: "Get in touch" })).toHaveAttribute("href", "#contact");
-});
-
 /** Every file a <picture> can load: its <source> and <img> srcset candidates and the img src. */
 async function portraitUrls(page: Page): Promise<string[]> {
   const picture = page.locator("picture:has([data-testid=portrait])");
@@ -162,33 +153,6 @@ function metadataBlocks(bytes: Buffer): string[] {
   return found;
 }
 
-test("the portrait is shown at a fixed size, with alt text that adds to the name", async ({ page }) => {
-  await page.goto("/");
-  const portrait = page.getByTestId("portrait");
-  await expect(portrait).toHaveJSProperty("tagName", "IMG");
-  // Width and height up front, so the page does not jump when the image arrives.
-  await expect(portrait).toHaveAttribute("width", "200");
-  await expect(portrait).toHaveAttribute("height", "200");
-  await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
-  expect(await portrait.boundingBox()).toMatchObject({ width: 200, height: 200 });
-
-  const alt = (await portrait.getAttribute("alt")) ?? "";
-  const h1 = await page.getByRole("heading", { level: 1 }).textContent();
-  expect(alt).toContain("Jawad Tahir");
-  // More than "Portrait of <name>": the name is already in the lead next to it.
-  expect(alt).not.toMatch(/^(portrait|photo|picture|image)?( of)? ?(Dr\. )?Jawad Tahir\.?$/i);
-  expect(alt).not.toBe(h1);
-});
-
-test("on a phone, the portrait is smaller and above the headline", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/");
-  const portrait = await page.getByTestId("portrait").boundingBox();
-  const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
-  expect(portrait).toMatchObject({ width: 120, height: 120 });
-  expect(portrait!.y + portrait!.height).toBeLessThanOrEqual(h1!.y);
-});
-
 test("the portrait comes from this site, as AVIF and WebP with a JPEG fallback", async ({ page, baseURL }) => {
   await page.goto("/");
   const types = await page.locator("picture:has([data-testid=portrait]) source").evaluateAll((sources) =>
@@ -216,14 +180,6 @@ test("the served portrait files are small and carry no EXIF, GPS or other metada
 
 test("the original photo is not published", async ({ request }) => {
   expect((await request.get("/portrait.jpg")).status()).toBe(404);
-});
-
-test("the four headline numbers are shown", async ({ page }) => {
-  await page.goto("/");
-  const stats = page.getByTestId("stat");
-  await expect(stats).toHaveCount(4);
-  await expect(stats.first()).toContainText("10+");
-  await expect(stats.last()).toContainText("Computer Science, TUM");
 });
 
 test("experience is a timeline, newest first", async ({ page }) => {
