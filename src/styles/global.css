@@ -118,5 +118,7 @@ section h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; 
   .stats { grid-template-columns: repeat(2, 1fr); }
   .timeline li, .pubs li { grid-template-columns: 1fr; gap: .2rem; }
   .cards, .posts { grid-template-columns: 1fr; }
-  .site-nav ul { display: none; }
+  /* A compact row of the section links under the name: no menu script needed. */
+  .site-nav { flex-wrap: wrap; gap: .5rem 1rem; padding: 1.1rem 0; }
+  .site-nav ul { gap: 1rem; font-size: 14px; flex-wrap: wrap; }
 }

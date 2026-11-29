@@ -327,3 +327,23 @@ for (const path of PAGES) {
     expect(html.match(/<style[\s>]|\sstyle=/g) ?? []).toEqual([]);
   });
 }
+
+// --- phones and privacy ------------------------------------------------------------------
+
+test("on a 375px phone the header still links to every section", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const name of ["Work", "Projects", "Publications", "Contact"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("nginx keeps no access log (visitor IPs are not stored by the site)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const conf = readFileSync("nginx.conf", "utf8");
+  // Server-wide, not only for /healthz: the server block's own access_log line.
+  expect(conf).toMatch(/server \{[^}]*?\n    access_log off;/s);
+});
