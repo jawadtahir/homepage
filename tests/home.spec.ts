@@ -239,11 +239,27 @@ test("revealed content ends fully visible when scrolled to", async ({ page }) =>
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const reveals = page.locator(".reveal");
-  // The animation must actually be in use, or this test proves nothing.
-  expect(await reveals.first().evaluate((el) => getComputedStyle(el).animationName)).not.toBe("none");
+  // The animation must actually run on the scroll timeline, or this test proves nothing.
+  expect(await reveals.first().evaluate((el) => getComputedStyle(el).animationTimeline)).toBe("view()");
+  // Something below the fold starts faded…
+  const last = reveals.last();
+  expect(await last.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(1);
+  // …and everything ends fully visible once scrolled to.
   for (const el of await reveals.all()) {
     await el.scrollIntoViewIfNeeded();
     await page.mouse.wheel(0, 300);
     await expect.poll(() => el.evaluate((node) => Number(getComputedStyle(node).opacity))).toBe(1);
   }
+});
+
+test("a tall section is fully visible soon after it enters, not only once it fits on screen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto("/");
+  const heights = await page.locator(".reveal").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+  const chapter = page.locator(".reveal").nth(heights.indexOf(Math.max(...heights)));
+  expect((await chapter.boundingBox())!.height).toBeGreaterThan(300);
+  // Put the chapter's top 300px above the bottom of the screen: being read, so fully visible.
+  await chapter.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (window.innerHeight - 300)));
+  await expect.poll(() => chapter.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
 });

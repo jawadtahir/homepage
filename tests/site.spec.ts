@@ -31,6 +31,8 @@ for (const path of PAGES) {
 
   for (const width of WIDTHS) {
     test(`${path} fits a ${width}px screen without sideways scrolling`, async ({ page }, info) => {
+      // A full-page screenshot does not scroll, so show the finished page, not the scroll reveal's start.
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -48,7 +50,7 @@ for (const path of PAGES) {
 
   for (const width of WIDTHS) {
     test(`${path} fits a ${width}px screen in dark mode`, async ({ page }, info) => {
-      await page.emulateMedia({ colorScheme: "dark" });
+      await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
