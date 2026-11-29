@@ -150,3 +150,26 @@ test("§3 has the three roots in order", async ({ page }) => {
   await expect(roots.nth(1)).toContainText("2021–2026");
   await expect(roots.nth(1)).toContainText("50%");
 });
+
+// --- §4 Journey -------------------------------------------------------------------------
+
+test("§4 shows four chapters, newest first, work and study together", async ({ page }) => {
+  await page.goto("/");
+  const chapters = page.locator("#journey > .wrap > ol > li");
+  await expect(chapters).toHaveCount(4);
+  await expect(chapters.first()).toContainText("Now");
+  await expect(chapters.last()).toContainText("Lahore");
+  await expect(chapters.first().getByTestId("entry").first()).toContainText("Independent engineer");
+
+  const entries = page.locator("#journey").getByTestId("entry");
+  const kinds = await entries.evaluateAll((els) => els.map((el) => el.querySelector("[data-testid=kind]")?.textContent?.trim()));
+  for (const kind of kinds) expect(["WORK", "STUDY", "VISIT"]).toContain(kind?.toUpperCase());
+  const study = entries.filter({ has: page.getByTestId("kind").getByText("study", { exact: false }) });
+  const orgs = (await study.allTextContents()).join(" | ");
+  for (const org of ["UET Lahore", "LUMS"]) expect(orgs).toContain(org);
+  expect(orgs.match(/TU Munich/g)).toHaveLength(2);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  const ys = await chapters.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
+  for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeGreaterThan(ys[i - 1]);
+});
