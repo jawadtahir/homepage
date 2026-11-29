@@ -196,3 +196,24 @@ test("§5 features three papers and folds the rest", async ({ page }) => {
   for (const subject of ["Cloud Databases", "Distributed Systems"]) await expect(research.getByTestId("teaching")).toContainText([subject]);
   await expect(research.getByRole("link", { name: "All publications on Google Scholar", exact: true })).toBeVisible();
 });
+
+// --- toolbox, writing, contact ------------------------------------------------------------
+
+test("the toolbox has four groups from the CV", async ({ page }) => {
+  await page.goto("/");
+  const groups = page.locator("#toolbox").getByTestId("tool-group");
+  await expect(groups.getByRole("heading")).toHaveText(["AI & LLMs", "Infrastructure", "Data & streaming", "Languages & web"]);
+  await expect(groups.first()).toContainText("vLLM");
+  await expect(groups.first()).toContainText("RAG");
+});
+
+test("contact leads with the fit check", async ({ page }) => {
+  await page.goto("/");
+  const contact = page.locator("#contact");
+  await expect(contact).toContainText(site.contact_line);
+  await expect(contact.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
+  for (const name of ["Email me", "GitHub", "LinkedIn", "Google Scholar"]) {
+    await expect(contact.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  await expect(contact).toContainText(site.availability);
+});

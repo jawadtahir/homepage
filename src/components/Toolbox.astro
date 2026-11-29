@@ -1,0 +1,23 @@
+---
+/** Appendix A: the toolbox, grouped, taken from the CV's skills. A plain list, no tag cloud. */
+import { site } from "../lib/data";
+import SectionHead from "./SectionHead.astro";
+---
+<SectionHead id="toolbox" n="Appendix A" label="Toolbox" title="What I work with">
+  <div class="toolbox">
+    {site.toolbox.map((group) => (
+      <div class="group" data-testid="tool-group">
+        <h3 class="label">{group.group}</h3>
+        <p>{group.items.join(" · ")}</p>
+      </div>
+    ))}
+  </div>
+</SectionHead>
+
+<style>
+  .toolbox { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem 2.5rem; }
+  .group { border-top: 1px solid var(--ink); padding-top: .6rem; }
+  h3 { margin: 0 0 .3rem; color: var(--pencil); }
+  p { margin: 0; font: 15px/1.7 var(--mono); color: var(--ink-soft); }
+  @media (max-width: 720px) { .toolbox { grid-template-columns: 1fr; } }
+</style>
