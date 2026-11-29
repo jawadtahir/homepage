@@ -98,8 +98,9 @@ roots:
     venue: ACM DEBS
     url: https://github.com/jawadtahir/bandency
     text: >-
-      Chaired the ACM DEBS Grand Challenge 2021–2026 and built its benchmarking
-      platform on multi-tenant Kubernetes, raising resource efficiency by 50%.
+      Co-chaired the ACM DEBS Grand Challenge since 2021 and built its
+      benchmarking platform on multi-tenant Kubernetes, raising resource
+      efficiency by 50%.
   - name: IBM T.J. Watson
     venue: "2024"
     text: >-
@@ -119,7 +120,7 @@ chapters:
     years: 2020–26
     title: Breaking things on purpose
     entries:
-      - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: Chaired the ACM DEBS Grand Challenge }
+      - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: Co-chair of the ACM DEBS Grand Challenge since 2021 }
       - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11 }
       - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML }
       - { kind: visit, title: Visiting graduate student, org: University of Toronto, when: "2023", end: 2023-04, note: Auto-grader; TA for Distributed Systems }

@@ -147,7 +147,7 @@ test("§3 has the three roots in order", async ({ page }) => {
   await expect(roots.nth(2)).toContainText("IBM T.J. Watson");
   await expect(roots.nth(0)).toContainText("VLDB '25");
   await expect(roots.nth(0).getByRole("link", { name: "PGVal" })).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
-  await expect(roots.nth(1)).toContainText("2021–2026");
+  await expect(roots.nth(1)).toContainText("Co-chaired the ACM DEBS Grand Challenge since 2021");
   await expect(roots.nth(1)).toContainText("50%");
 });
 

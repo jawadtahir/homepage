@@ -59,8 +59,8 @@ The redesign should:
 - **Facts come from the CV "Jawad Tahir v3.2.1.pdf"** (the user confirmed it is correct where it disagrees with
   LinkedIn or the current site): PhD 09/2020–11/2025; M.S. TUM 10/2017–02/2020; M.S. LUMS 09/2013–06/2016;
   B.Sc. UET 09/2009–08/2013; researcher at TUM 09/2020–03/2026; IBM 03–06/2024; Intel 01/2018–12/2019; NETSOL
-  06/2013–03/2017; Daisytuner (Distributed Systems Engineer) 08/2026–11/2026; DEBS Grand Challenge chair
-  2021–2026. Toronto IVGS: Jan–Apr 2023 (from LinkedIn; the CV gives no dates). AIRel facts come from the AIRel
+  06/2013–03/2017; Daisytuner (Distributed Systems Engineer) 08/2026–11/2026; DEBS Grand Challenge
+  co-chair since 2021 (LinkedIn lists 2021, 2022 and 2024–2026; the page says "since 2021", the user's choice). Toronto IVGS: Jan–Apr 2023 (from LinkedIn; the CV gives no dates). AIRel facts come from the AIRel
   repo (`AIRel/README.md`, workspace `CLAUDE.md`).
 - **LinkedIn data export** (requested 2026-11-29, not yet received) is a second source. It fills gaps the CV
   leaves (for example honours, courses, project details and exact dates). **Where it disagrees with the CV, the
@@ -174,7 +174,7 @@ Mockup: `hero-hook-v3.html`, option 3.
 Short and supporting. Three items:
 - **PGVal · VLDB '25:** an open-source tool that injects infrastructure faults to test whether Kafka Streams,
   Flink and Storm keep their processing guarantees. Deployed with Terraform and Ansible on AWS.
-- **Challenger 2.0 · DEBS:** chaired the ACM DEBS Grand Challenge 2021–2026. Built its benchmarking platform on
+- **Challenger 2.0 · DEBS:** co-chaired the ACM DEBS Grand Challenge since 2021. Built its benchmarking platform on
   multi-tenant Kubernetes and raised resource efficiency by 50% (per the CV).
 - **IBM T.J. Watson · 2024:** benchmarked Kubernetes schedulers for gang-scheduling distributed ML workloads.
 
