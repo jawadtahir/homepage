@@ -217,3 +217,33 @@ test("contact leads with the fit check", async ({ page }) => {
   }
   await expect(contact).toContainText(site.availability);
 });
+
+// --- motion -----------------------------------------------------------------------------
+
+test("there is something to reveal", async ({ page }) => {
+  await page.goto("/");
+  expect(await page.locator(".reveal").count()).toBeGreaterThanOrEqual(6);
+});
+
+test("revealed content is fully visible with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const styles = await page.locator(".reveal").evaluateAll((els) =>
+    els.map((el) => ({ animation: getComputedStyle(el).animationName, opacity: getComputedStyle(el).opacity })),
+  );
+  expect(styles.length).toBeGreaterThanOrEqual(6);
+  for (const style of styles) expect(style).toEqual({ animation: "none", opacity: "1" });
+});
+
+test("revealed content ends fully visible when scrolled to", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const reveals = page.locator(".reveal");
+  // The animation must actually be in use, or this test proves nothing.
+  expect(await reveals.first().evaluate((el) => getComputedStyle(el).animationName)).not.toBe("none");
+  for (const el of await reveals.all()) {
+    await el.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => el.evaluate((node) => Number(getComputedStyle(node).opacity))).toBe(1);
+  }
+});
