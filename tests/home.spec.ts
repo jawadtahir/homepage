@@ -294,3 +294,17 @@ for (const [width, min, max] of [[320, 9, 99], [375, 10, 99], [1280, 0, 18]] as 
     }
   });
 }
+
+test("the folded publications are counted as what they hold", async ({ page }) => {
+  await page.goto("/");
+  const details = page.locator("#research details");
+  const count = await details.getByTestId("publication").count();
+  await expect(details.locator("summary")).toHaveText(`${count} more publications`);
+});
+
+test("the roots introduction claims only the faults the research covered", async ({ page }) => {
+  await page.goto("/");
+  const intro = page.locator("#roots .intro");
+  await expect(intro).toContainText("when the infrastructure underneath them fails");
+  await expect(intro).not.toContainText("disk");
+});

@@ -18,7 +18,7 @@ const rest = publications.filter((pub) => !pub.featured);
         ))}
       </ol>
       <details>
-        <summary>All {publications.length} publications</summary>
+        <summary>{rest.length} more publications</summary>
         <ol class="pubs">
           {rest.map((pub) => (
             <li data-testid="publication">
