@@ -191,14 +191,6 @@ test("experience is a timeline, newest first", async ({ page }) => {
   await expect(roles.nth(3)).toContainText("NETSOL Technologies");
 });
 
-test("projects are cards with links and technology tags", async ({ page }) => {
-  await page.goto("/");
-  const cards = page.getByTestId("project");
-  await expect(cards).toHaveCount(4);
-  await expect(cards.first().getByRole("link", { name: "PGVal" })).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
-  await expect(cards.first().getByTestId("tag")).toHaveText(["flink", "storm", "kafka-streams", "terraform"]);
-});
-
 test("publications are listed newest first, each linked", async ({ page }) => {
   await page.goto("/");
   const pubs = page.getByTestId("publication");

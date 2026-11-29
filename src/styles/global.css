@@ -77,3 +77,14 @@ section h2 { font: 600 13px var(--mono); letter-spacing: .12em; text-transform: 
   .site-nav { flex-wrap: wrap; gap: .5rem 1rem; padding: 1.1rem 0 .7rem; }
   .site-nav ul { gap: .9rem; font-size: 13px; flex-wrap: wrap; }
 }
+
+/* --- figures (inline SVG): colours only through these classes, so they follow the theme --- */
+.fig { margin: 0; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink); padding: .9rem; }
+.fig svg { display: block; width: 100%; height: auto; }
+.fig-text { fill: currentColor; font: 11px var(--mono); }
+.fig-muted { fill: var(--muted); }
+.fig-box { fill: none; stroke: currentColor; stroke-width: 1; }
+.fig-line { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.fig-note { color: var(--pencil); fill: var(--pencil); }
+.fig-box.fig-note, .fig-line.fig-note { fill: none; stroke: var(--pencil-mark); stroke-width: 1.5; }
+.fig-caption { margin-top: .6rem; font-weight: 400; text-transform: none; letter-spacing: .02em; }

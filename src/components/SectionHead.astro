@@ -1,0 +1,32 @@
+---
+/**
+ * A numbered report section: `§n · LABEL · when` above the h2, then the section's content.
+ * Sections without a number (the appendix, writing, contact) pass `n` as a word or leave it out.
+ */
+interface Props {
+  id: string;
+  title: string;
+  label: string;
+  n?: string;
+  when?: string;
+}
+const { id, title, label, n, when } = Astro.props;
+const head = [n && (/^\d+$/.test(n) ? `§${n}` : n), label, when].filter(Boolean);
+---
+<section id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <p class="label section-label reveal">
+      {head.map((part, i) => (i === 0 && n ? <b>{part}</b> : part)).flatMap((part, i) => (i ? [" · ", part] : [part]))}
+    </p>
+    <h2 id={`${id}-title`} class="section-title">{title}</h2>
+    <slot />
+  </div>
+</section>
+
+<style>
+  section { padding: 3.5rem 0 1rem; }
+  .section-label { border-top: 2px solid var(--ink); padding-top: .7rem; margin: 0 0 .6rem; color: var(--ink-soft); }
+  .section-label b { color: var(--pencil); }
+  .section-title { font: 700 clamp(1.6rem, 3.2vw, 2.2rem)/1.15 var(--serif); letter-spacing: -.01em; color: var(--ink);
+                   text-transform: none; margin: 0 0 1.4rem; max-width: 30ch; }
+</style>

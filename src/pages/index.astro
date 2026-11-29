@@ -1,5 +1,6 @@
 ---
 import Hero from "../components/Hero.astro";
+import Now from "../components/Now.astro";
 import Base from "../layouts/Base.astro";
 import { publications, site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
@@ -12,6 +13,8 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
     <Hero />
   </div>
 
+  <Now />
+
   <section id="work" aria-labelledby="work-title"><div class="wrap">
     <h2 id="work-title">Experience</h2>
     <ol class="timeline">
@@ -22,21 +25,6 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
         </li>
       ))}
     </ol>
-  </div></section>
-
-  <section id="projects" aria-labelledby="projects-title"><div class="wrap">
-    <h2 id="projects-title">Selected projects</h2>
-    <ul class="cards">
-      {site.projects.map((project) => (
-        <li class="card" data-testid="project">
-          <h3><a href={project.url}>{project.name}</a></h3>
-          <p>{project.text}</p>
-          <ul class="tags" aria-label="Technologies">
-            {project.tags.map((tag) => <li data-testid="tag">{tag}</li>)}
-          </ul>
-        </li>
-      ))}
-    </ul>
   </div></section>
 
   <section id="publications" aria-labelledby="publications-title"><div class="wrap">

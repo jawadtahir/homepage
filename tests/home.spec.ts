@@ -83,3 +83,33 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
   const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
   expect(small!.y + small!.height).toBeLessThanOrEqual(heading!.y);
 });
+
+// --- §1 Now -----------------------------------------------------------------------------
+
+test("§1 shows AIRel with its three notes and actions", async ({ page }) => {
+  await page.goto("/");
+  const now = page.locator("#now");
+  await expect(now.getByRole("heading", { level: 2 })).toContainText("AIRel");
+  await expect(now.getByTestId("note-label")).toHaveText(["Grounded", "Hybrid", "Shipped"]);
+  await expect(now.getByText(/Daisytuner.*vLLM/)).toBeVisible();
+  await expect(now.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
+  await expect(now.getByRole("link", { name: "View my CV" })).toHaveAttribute("href", site.links.cv);
+});
+
+test("figure 1 has an accessible name and a caption marked as illustration", async ({ page }) => {
+  await page.goto("/");
+  const figure = page.locator("#now figure");
+  await expect(figure.getByRole("img", { name: /AIRel/ })).toBeVisible();
+  await expect(figure.locator("figcaption")).toHaveText(/^Fig\. 1: .*\(illustration\)/);
+});
+
+test("figures switch colours in dark mode", async ({ page }) => {
+  const stroke = () => page.locator(".fig-line").first().evaluate((el) => getComputedStyle(el).stroke);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const light = await stroke();
+  await page.emulateMedia({ colorScheme: "dark" });
+  const dark = await stroke();
+  expect(dark).not.toBe(light);
+  expect(dark).toBe(await page.evaluate(() => getComputedStyle(document.body).color));
+});

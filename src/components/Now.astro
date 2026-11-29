@@ -1,0 +1,43 @@
+---
+/** §1 Now: what Jawad is building today, with AIRel as the featured case. */
+import { site } from "../lib/data";
+import AirelFigure from "./figures/AirelFigure.astro";
+import SectionHead from "./SectionHead.astro";
+
+const { now } = site;
+---
+<SectionHead id="now" n="1" label="Now" when="2026–" title={now.case.title}>
+  <div class="now-intro">
+    <p>{now.intro}</p>
+    <p class="recent">{now.recent}</p>
+  </div>
+  <div class="case">
+    <AirelFigure />
+    <div>
+      <ul class="notes">
+        {now.case.notes.map((note) => (
+          <li><span class="label" data-testid="note-label">{note.label}</span><p>{note.text}</p></li>
+        ))}
+      </ul>
+      <div class="actions">
+        <a class="btn" href={site.links.match}>Check my fit for your job</a>
+        <a class="btn-link" href={site.links.cv}>View my CV</a>
+      </div>
+    </div>
+  </div>
+</SectionHead>
+
+<style>
+  .now-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; color: var(--ink-soft); margin-bottom: 1.6rem; }
+  .now-intro p { margin: 0; }
+  .recent { font-size: .95em; }
+  .case { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.2rem; align-items: start; }
+  .notes { list-style: none; margin: 0 0 1.6rem; padding: 0; }
+  .notes li { border-left: 3px solid var(--pencil-mark); padding: 0 0 0 .9rem; margin-bottom: 1.1rem; }
+  .notes .label { color: var(--pencil); }
+  .notes p { margin: .15rem 0 0; color: var(--ink-soft); font-size: .95em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
+  @media (max-width: 720px) {
+    .now-intro, .case { grid-template-columns: 1fr; gap: 1rem; }
+  }
+</style>
