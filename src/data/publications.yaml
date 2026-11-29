@@ -13,10 +13,12 @@
   venue: Proceedings of the VLDB Endowment 18(3)
   year: 2024
   url: https://www.vldb.org/pvldb/vol18/p585-tahir.pdf
+  featured: true
 - title: "Challenger 2.0: A Step Towards Automated Deployments and Resilient Solutions for the DEBS Grand Challenge"
   venue: ACM DEBS
   year: 2024
   url: https://doi.org/10.1145/3629104.3666027
+  featured: true
 - title: "The DEBS 2024 Grand Challenge: Telemetry Data for Hard Drive Failure Prediction"
   venue: ACM DEBS
   year: 2024
@@ -25,6 +27,7 @@
   venue: ACM DataEd Workshop
   year: 2023
   url: https://doi.org/10.1145/3596673.3596975
+  featured: true
 - title: "Detecting Trading Trends in Financial Tick Data: The DEBS 2022 Grand Challenge"
   venue: ACM DEBS
   year: 2022

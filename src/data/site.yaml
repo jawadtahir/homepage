@@ -17,7 +17,7 @@ about: >-
   and cloud technologies. I develop open-source tools, benchmark complex
   systems, and have worked in academic and industrial research, from firmware
   tooling at Intel to Kubernetes scheduling at IBM Research.
-availability: Open to engineering and research roles in Munich or remote.
+availability: Open to AI and platform engineering roles, in Munich or remote.
 
 # Shown as a mailto link; the address is assembled in the browser.
 email_user: ranajawadtahir
@@ -83,6 +83,140 @@ projects:
     url: https://airel.jawadtahir.de/
     text: An evidence-based job-application assistant with explainable matching and grounded CVs.
     tags: [rag, llm, fastapi, next.js]
+
+# --- The redesign ("Field report"). Facts come from the CV (v3.2.1); see
+# docs/superpowers/specs/2026-11-29-homepage-redesign-design.md. ---------------
+
+description: >-
+  Dr. Jawad Tahir: engineer and researcher in Munich, building AI and LLM
+  applications and the hybrid cloud and local Kubernetes infrastructure they run on.
+
+intro:
+  greeting: Hi, I'm Jawad.
+  headline: Engineer, researcher, and the person who asks "but does it actually work?"
+  # The phrase in the headline that gets the red-pencil underline.
+  headline_mark: '"but does it actually work?"'
+  facts:
+    - { value: "13", label: years building software }
+    - { value: "4", label: countries }
+    - { value: PhD, label: TU Munich }
+    - { value: "1", label: Intel invention award }
+  line: Today I work on AI and LLM infrastructure, in the cloud and on hardware I can touch.
+
+contents:
+  - { id: now, title: What I'm building now }
+  - { id: platform, title: The cluster under my desk }
+  - { id: roots, title: Why I break things on purpose }
+  - { id: journey, title: The road from Lahore }
+
+now:
+  intro: >-
+    Since December 2026 I work independently, building AI that has to show where
+    its answers come from, and the infrastructure it runs on.
+  recent: >-
+    Before that, at Daisytuner, I deployed vLLM on an on-prem Kubernetes cluster
+    for local LLM inference, with GitHub Actions pipelines to run and benchmark ML
+    workloads.
+  case:
+    name: AIRel
+    url: https://airel.jawadtahir.de/
+    title: "AIRel: a job-application assistant that has to show its sources"
+    notes:
+      - label: Grounded
+        text: >-
+          Every name, tool or number in a generated line must appear in its
+          source, or the line is dropped.
+      - label: Hybrid
+        text: >-
+          Gemini first and local Ollama as fallback, with every upload indexed
+          for both.
+      - label: Shipped
+        text: >-
+          FastAPI, Next.js and arq workers; every push is tested and deployed to
+          my cluster.
+
+platform:
+  title: One Kubernetes cluster, from a cloud server to a GPU under my desk
+  intro: >-
+    A small arm64 server in the cloud takes the public traffic and runs the
+    control plane. The work happens at home, on a GPU worker and a second
+    machine, joined to it over WireGuard. Running it myself is how I learn what
+    local inference really costs, and what it takes to keep a small cluster healthy.
+
+# Blog posts about the platform. An entry without a url (an unpublished draft)
+# is not shown; add the url once the post is live.
+field_notes:
+  - { title: Every Megabyte Counts, topic: local LLM }
+  - { title: The Model That Didn't Need Eyes, topic: LLM accuracy }
+  - { title: The Snapshot That Never Arrived, topic: Kubernetes }
+
+roots:
+  - name: PGVal
+    venue: VLDB '25
+    url: https://github.com/jawadtahir/DSPF-BM
+    text: >-
+      An open-source tool that injects infrastructure faults to test whether Kafka
+      Streams, Flink and Storm keep their processing guarantees, deployed with
+      Terraform and Ansible on AWS.
+  - name: Challenger 2.0
+    venue: ACM DEBS
+    url: https://github.com/jawadtahir/bandency
+    text: >-
+      Chaired the ACM DEBS Grand Challenge 2021–2026 and built its benchmarking
+      platform on multi-tenant Kubernetes, raising resource efficiency by 50%.
+  - name: IBM T.J. Watson
+    venue: "2024"
+    text: >-
+      Benchmarked Kubernetes schedulers and dispatchers for gang-scheduling
+      distributed ML workloads.
+
+# Work and study together. The page shows chapters and entries newest first,
+# ordered by `end` ("YYYY-MM" or "present"); `when` is shown as written.
+chapters:
+  - place: Now
+    years: 2026–
+    title: AI on infrastructure I trust
+    entries:
+      - { kind: work, title: Independent engineer, org: AIRel and a hybrid LLM platform, when: from Dec 2026, end: present }
+      - { kind: work, title: Distributed Systems Engineer, org: Daisytuner, when: Aug–Nov 2026, end: 2026-11, note: vLLM on on-prem Kubernetes }
+  - place: Munich · Toronto · New York
+    years: 2020–26
+    title: Breaking things on purpose
+    entries:
+      - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: Chaired the ACM DEBS Grand Challenge }
+      - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11 }
+      - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML }
+      - { kind: visit, title: Visiting graduate student, org: University of Toronto, when: "2023", end: 2023-04, note: Auto-grader; TA for Distributed Systems }
+  - place: Munich
+    years: 2017–20
+    title: Closer to the metal
+    entries:
+      - { kind: study, title: M.S. Computer Science, org: TU Munich, when: 2017–20, end: 2020-02 }
+      - { kind: work, title: Software Engineer, org: Intel, when: 2018–19, end: 2019-12, note: 5G modem firmware tooling; Intel Invention Discovery Award }
+  - place: Lahore
+    years: 2009–17
+    title: Learning to ship
+    entries:
+      - { kind: work, title: Software Engineer, org: NETSOL Technologies, when: 2013–17, end: 2017-03, note: Enterprise Java }
+      - { kind: study, title: M.S. Computer Science, org: LUMS, when: 2013–16, end: 2016-06 }
+      - { kind: study, title: B.Sc. Computer Engineering, org: UET Lahore, when: 2009–13, end: 2013-08 }
+
+teaching:
+  - { title: Cloud Databases, org: TU Munich, when: 5 semesters }
+  - { title: Distributed Systems (teaching assistant), org: University of Toronto, when: "2023" }
+  - { title: An auto-grader for lab courses, org: University of Toronto, when: "2023" }
+
+toolbox:
+  - group: AI & LLMs
+    items: [RAG, vLLM, Ollama, LangChain, Hugging Face, Qdrant, Faiss]
+  - group: Infrastructure
+    items: [Kubernetes, Terraform, Ansible, Docker/Podman, GitHub Actions, Prometheus/Grafana, AWS/GCP/Azure]
+  - group: Data & streaming
+    items: [Kafka, Kafka Streams, Flink, Spark, MongoDB, PostgreSQL]
+  - group: Languages & web
+    items: [Python, Java, TypeScript, Kotlin, Scala, FastAPI, Next.js, Spring]
+
+contact_line: Hiring for AI or platform engineering? Paste your job ad and see how I fit.
 
 # The operator, for the legal notice (§ 5 DDG) and the privacy policy.
 operator:
