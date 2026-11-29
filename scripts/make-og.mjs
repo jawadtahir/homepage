@@ -21,12 +21,13 @@ const pencil = "#b93a24";
 const serif = "Charter, 'Bitstream Charter', Georgia, serif";
 const mono = "'DejaVu Sans Mono', monospace";
 
-// The hook, broken by hand into lines that fit beside the portrait; the last two carry the red phrase.
+// The hook, broken by hand into lines that fit beside the portrait (the guard below checks);
+// each line is a list of [text, isMark, dx?] runs, the mark being the red-pencil phrase.
 const lines = [
-  { text: "Engineer, researcher,", mark: false },
-  { text: "and the person who asks", mark: false },
-  { text: "“but does it actually", mark: true },
-  { text: "work?”", mark: true },
+  [["Engineer, researcher,", false]],
+  [["and the person who", false]],
+  [["asks", false], ["“but does it", true, 16]], // librsvg drops spaces between runs: dx instead
+  [["actually work?”", true]],
 ];
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
@@ -37,14 +38,33 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <text x="80" y="150" font-family="${mono}" font-size="26" font-weight="700" fill="${pencil}">${escape(site.intro.greeting)}</text>
   ${lines
     .map(
-      ({ text, mark }, i) =>
-        `<text x="80" y="${220 + i * 66}" font-family="${serif}" font-size="56" font-weight="700" fill="${mark ? pencil : ink}">${escape(text)}</text>`,
+      (runs, i) =>
+        `<text x="80" y="${220 + i * 66}" font-family="${serif}" font-size="56" font-weight="700">${runs
+          .map(([text, mark, dx]) => `<tspan${dx ? ` dx="${dx}"` : ""} fill="${mark ? pencil : ink}">${escape(text)}</tspan>`)
+          .join("")}</text>`,
     )
     .join("\n  ")}
   <text x="80" y="510" font-family="${mono}" font-size="22" fill="${ink}">AI &amp; LLM infrastructure · Kubernetes · RAG</text>
   <rect x="80" y="550" width="1040" height="2" fill="${ink}"/>
   <text x="80" y="590" font-family="${mono}" font-size="20" fill="${ink}">jawadtahir.de</text>
 </svg>`;
+
+// The text must stay clear of the polaroid: render the text layer alone and find its
+// rightmost inked pixel. Fail rather than publish a card whose hook runs under the photo.
+const polaroidLeft = 770;
+{
+  const { data, info } = await sharp(Buffer.from(svg)).raw().toBuffer({ resolveWithObject: true });
+  let rightmost = 0;
+  for (let y = 100; y < 540; y++) {
+    for (let x = 0; x < info.width; x++) {
+      const i = (y * info.width + x) * info.channels;
+      if (data[i] < 200 || data[i + 2] < 200) rightmost = Math.max(rightmost, x); // ink or pencil, not paper
+    }
+  }
+  if (rightmost >= polaroidLeft - 10) {
+    throw new Error(`the hook text reaches x=${rightmost}, under the polaroid at x=${polaroidLeft}; break the lines differently`);
+  }
+}
 
 // The polaroid: the portrait on a white card with a caption strip, tilted 2°.
 const photo = await sharp(new URL("src/assets/portrait.jpg", root).pathname).resize(300, 300).toBuffer();
@@ -57,7 +77,7 @@ const tape = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="90" hei
 
 await sharp(Buffer.from(svg))
   .composite([
-    { input: tilted, left: 770, top: 130 },
+    { input: tilted, left: polaroidLeft, top: 130 },
     { input: tape, left: 885, top: 116 },
   ])
   .png({ compressionLevel: 9 })
