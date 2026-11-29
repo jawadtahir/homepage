@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { title, description = site.description, noindex = false } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.headline} ${site.headline_emphasis}`;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — AI and distributed-systems engineer in Munich`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // The portrait for structured data: a JPEG, which every crawler reads.
 const portraitJpg = await getImage({ src: portrait, width: 400, height: 400, format: "jpg" });
@@ -28,9 +28,11 @@ const portraitUrl = new URL(portraitJpg.src, Astro.site);
 const cardUrl = new URL("/og.png", Astro.site);
 const isHome = Astro.url.pathname === "/";
 const nav = [
-  ["Work", "#work"],
-  ["Projects", "#projects"],
-  ["Publications", "#publications"],
+  ["Now", "#now"],
+  ["Platform", "#platform"],
+  ["Roots", "#roots"],
+  ["Journey", "#journey"],
+  ["Research", "#research"],
   ["Contact", "#contact"],
 ];
 ---
@@ -65,7 +67,13 @@ const nav = [
         "@type": "Person",
         name: site.name,
         image: portraitUrl.toString(),
-        jobTitle: "Engineer and researcher, distributed systems",
+        jobTitle: "AI and distributed-systems engineer",
+        alumniOf: [
+          "Technical University of Munich",
+          "Lahore University of Management Sciences",
+          "University of Engineering and Technology, Lahore",
+        ].map((name) => ({ "@type": "EducationalOrganization", name })),
+        knowsAbout: ["Large language models", "Retrieval-augmented generation", "Kubernetes", "Distributed systems", "Stream processing", "Fault tolerance"],
         address: { "@type": "PostalAddress", addressLocality: "Munich", addressCountry: "DE" },
         url: Astro.site?.toString(),
         sameAs: [site.links.github, site.links.linkedin, site.links.scholar],

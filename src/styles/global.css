@@ -35,26 +35,6 @@ a:hover { color: var(--pencil); }
 /* --- sections -------------------------------------------------------------- */
 section { padding: 3.5rem 0; }
 
-/* --- legacy homepage sections (replaced section by section, removed in the cleanup) --- */
-.btn.primary, .btn.accent { background: var(--ink); color: var(--on-ink); }
-section h2 { font: 600 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pencil); margin: 0 0 1.5rem; }
-.timeline, .pubs, .posts, .cards { list-style: none; margin: 0; padding: 0; }
-.timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; padding: 1.2rem 0; border-top: 1px solid var(--rule-soft); }
-.timeline .when, .pubs .year, .posts time { font: 14px var(--mono); color: var(--muted); }
-.timeline h3, .card h3 { margin: 0; font-size: 1.2rem; }
-.timeline .org, .pubs .venue { display: block; color: var(--muted); font-size: 15px; }
-.timeline p, .card p { margin: .4rem 0 0; color: var(--ink-soft); }
-.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
-.card { background: var(--sheet); border: 1px solid var(--ink); padding: 1.4rem; }
-.tags { list-style: none; margin: .8rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
-.tags li { font: 12px var(--mono); color: var(--ink-soft); }
-.pubs li { display: grid; grid-template-columns: 4rem 1fr; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--rule-soft); }
-.more { margin: 1.5rem 0 0; }
-.posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-.posts li { border-top: 2px solid var(--pencil-mark); padding-top: .8rem; }
-.posts a { display: block; margin-top: .3rem; font-size: 1.15rem; font-weight: 600; }
-.contact p { margin: 0; color: var(--ink-soft); }
-
 /* --- legal pages ----------------------------------------------------------- */
 /* Only vertical padding: the horizontal padding is .wrap's side gutter. */
 .legal { padding-top: 3rem; padding-bottom: 4rem; max-width: 70ch; overflow-wrap: break-word; hyphens: auto; }
@@ -71,8 +51,6 @@ section h2 { font: 600 13px var(--mono); letter-spacing: .12em; text-transform: 
 
 @media (max-width: 720px) {
   body { font-size: 17px; }
-  .timeline li, .pubs li { grid-template-columns: 1fr; gap: .2rem; }
-  .cards, .posts { grid-template-columns: 1fr; }
   /* A compact row of the section links under the name: no menu script needed. */
   .site-nav { flex-wrap: wrap; gap: .5rem 1rem; padding: 1.1rem 0 .7rem; }
   .site-nav ul { gap: .9rem; font-size: 13px; flex-wrap: wrap; }

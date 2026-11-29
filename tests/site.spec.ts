@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 const PAGES = ["/", "/impressum/", "/datenschutz/"];
-const WIDTHS = [375, 768, 1280];
+const WIDTHS = [320, 375, 768, 1280];
 
 // --- every page --------------------------------------------------------------------
 
@@ -318,11 +318,33 @@ test("on a 375px phone the header still links to every section", async ({ page }
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const name of ["Work", "Projects", "Publications", "Contact"]) {
+  for (const name of ["Now", "Platform", "Roots", "Journey", "Research", "Contact"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", `#${name.toLowerCase()}`);
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("the homepage title names Jawad and the work, with nothing missing", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Dr. Jawad Tahir — AI and distributed-systems engineer in Munich");
+});
+
+test("sections appear in the agreed order", async ({ page }) => {
+  await page.goto("/");
+  const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id));
+  expect(ids).toEqual(["now", "platform", "roots", "journey", "research", "toolbox", "writing", "contact"]);
+});
+
+test("structured data names the schools", async ({ page }) => {
+  await page.goto("/");
+  const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(person.jobTitle).toBe("AI and distributed-systems engineer");
+  const schools = person.alumniOf.map((school: { "@type": string; name: string }) => school.name);
+  expect(schools).toEqual(["Technical University of Munich", "Lahore University of Management Sciences", "University of Engineering and Technology, Lahore"]);
+  for (const school of person.alumniOf) expect(school["@type"]).toBe("EducationalOrganization");
+  expect(person.knowsAbout).toContain("Kubernetes");
 });
 
 test("nginx keeps no access log (visitor IPs are not stored by the site)", async () => {
