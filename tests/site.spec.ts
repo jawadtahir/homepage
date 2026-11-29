@@ -182,15 +182,6 @@ test("the original photo is not published", async ({ request }) => {
   expect((await request.get("/portrait.jpg")).status()).toBe(404);
 });
 
-test("experience is a timeline, newest first", async ({ page }) => {
-  await page.goto("/");
-  const roles = page.getByTestId("role");
-  await expect(roles).toHaveCount(4);
-  await expect(roles.nth(0)).toContainText("Scientific Researcher");
-  await expect(roles.nth(0)).toContainText("Technical University of Munich");
-  await expect(roles.nth(3)).toContainText("NETSOL Technologies");
-});
-
 test("publications are listed newest first, each linked", async ({ page }) => {
   await page.goto("/");
   const pubs = page.getByTestId("publication");

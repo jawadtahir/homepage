@@ -135,3 +135,18 @@ test("field notes only show entries that have a URL", async ({ page }) => {
     await expect(notes.nth(i).getByRole("link", { name: note.title })).toHaveAttribute("href", note.url!);
   }
 });
+
+// --- §3 Roots ---------------------------------------------------------------------------
+
+test("§3 has the three roots in order", async ({ page }) => {
+  await page.goto("/");
+  const roots = page.locator("#roots").getByTestId("root");
+  await expect(roots).toHaveCount(3);
+  await expect(roots.nth(0)).toContainText("PGVal");
+  await expect(roots.nth(1)).toContainText("Challenger 2.0");
+  await expect(roots.nth(2)).toContainText("IBM T.J. Watson");
+  await expect(roots.nth(0)).toContainText("VLDB '25");
+  await expect(roots.nth(0).getByRole("link", { name: "PGVal" })).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
+  await expect(roots.nth(1)).toContainText("2021–2026");
+  await expect(roots.nth(1)).toContainText("50%");
+});

@@ -2,6 +2,7 @@
 import Hero from "../components/Hero.astro";
 import Now from "../components/Now.astro";
 import Platform from "../components/Platform.astro";
+import Roots from "../components/Roots.astro";
 import Base from "../layouts/Base.astro";
 import { publications, site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
@@ -16,18 +17,7 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
 
   <Now />
   <Platform />
-
-  <section id="work" aria-labelledby="work-title"><div class="wrap">
-    <h2 id="work-title">Experience</h2>
-    <ol class="timeline">
-      {site.experience.map((role) => (
-        <li data-testid="role">
-          <span class="when">{role.when}</span>
-          <div><h3>{role.title}</h3><span class="org">{role.org}</span><p>{role.text}</p></div>
-        </li>
-      ))}
-    </ol>
-  </div></section>
+  <Roots />
 
   <section id="publications" aria-labelledby="publications-title"><div class="wrap">
     <h2 id="publications-title">Publications</h2>
