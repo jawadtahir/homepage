@@ -263,3 +263,34 @@ test("a tall section is fully visible soon after it enters, not only once it fit
   await chapter.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (window.innerHeight - 300)));
   await expect.poll(() => chapter.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
 });
+
+test("the AI story matches production: Qwen, then Gemini, then Ollama on the CPU", async ({ page }) => {
+  await page.goto("/");
+  const hybrid = page.locator("#now li", { has: page.getByTestId("note-label").getByText("Hybrid") });
+  await expect(hybrid).toContainText("Qwen, then Gemini");
+  await expect(hybrid).toContainText("Ollama");
+  await expect(page.locator("#now svg")).toContainText("Qwen");
+  const cluster = page.locator("#platform svg");
+  await expect(cluster).toContainText("Ollama · 32 CPU cores");
+  await expect(cluster).not.toContainText("4 GB card");
+  // Longhorn keeps a replica on each home worker.
+  expect(((await cluster.textContent()) ?? "").match(/Longhorn/g)).toHaveLength(2);
+});
+
+for (const [width, min, max] of [[320, 9, 99], [375, 10, 99], [1280, 0, 18]] as const) {
+  test(`figure text is ${min ? `at least ${min}px` : `at most ${max}px`} on screen at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const sizes = await page.locator(".fig svg").evaluateAll((svgs) =>
+      svgs.flatMap((svg) => {
+        const scale = svg.getBoundingClientRect().width / (svg as SVGSVGElement).viewBox.baseVal.width;
+        return [...svg.querySelectorAll("text")].map((text) => parseFloat(getComputedStyle(text).fontSize) * scale);
+      }),
+    );
+    expect(sizes.length).toBeGreaterThan(10);
+    for (const size of sizes) {
+      expect(size).toBeGreaterThanOrEqual(min);
+      expect(size).toBeLessThanOrEqual(max);
+    }
+  });
+}

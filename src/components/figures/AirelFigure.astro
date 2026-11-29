@@ -1,33 +1,34 @@
 ---
 /**
- * Fig. 1: how AIRel writes a line. Retrieval, the LLM with its local fallback, and the
+ * Fig. 1: how AIRel writes a line. Retrieval, the cloud LLMs with a local fallback, and the
  * grounding check dropping a line whose facts are in no source. The dropped line is an
  * example, so the caption says "(illustration)". Colours come from the .fig-* classes.
+ * Drawn 320 units wide (a 2×2 loop) so its text stays legible on a phone.
  */
 ---
 <figure class="fig reveal">
-  <svg viewBox="0 0 360 168" role="img" aria-labelledby="fig-airel-title">
-    <title id="fig-airel-title">AIRel pipeline: a job ad, evidence retrieval, an LLM with a local fallback, and a grounding check that drops unsupported lines</title>
+  <svg viewBox="0 0 320 146" role="img" aria-labelledby="fig-airel-title">
+    <title id="fig-airel-title">AIRel pipeline: a job ad, evidence retrieval, cloud LLMs with a local fallback, and a grounding check that drops unsupported lines</title>
     <g class="fig-text">
-      <rect class="fig-box" x="2" y="64" width="66" height="36" /><text x="10" y="86">job ad</text>
-      <rect class="fig-box" x="90" y="64" width="78" height="36" /><text x="98" y="80">retrieve</text>
-      <text class="fig-muted" x="98" y="93">Qdrant</text>
-      <rect class="fig-box" x="190" y="64" width="72" height="36" /><text x="198" y="80">LLM</text>
-      <text class="fig-muted" x="198" y="93">Gemini</text>
-      <rect class="fig-box fig-note" x="284" y="64" width="74" height="36" />
-      <text class="fig-note" x="291" y="80">grounding</text><text class="fig-note" x="291" y="93">check</text>
+      <rect class="fig-box" x="2" y="4" width="140" height="36" /><text x="10" y="26">job ad</text>
+      <rect class="fig-box" x="178" y="4" width="140" height="36" /><text x="186" y="19">retrieve</text>
+      <text class="fig-muted" x="186" y="33">Qdrant</text>
+      <line class="fig-line" x1="142" y1="22" x2="178" y2="22" />
+      <line class="fig-line" x1="248" y1="40" x2="248" y2="62" />
 
-      <line class="fig-line" x1="68" y1="82" x2="90" y2="82" />
-      <line class="fig-line" x1="168" y1="82" x2="190" y2="82" />
-      <line class="fig-line" x1="262" y1="82" x2="284" y2="82" />
+      <rect class="fig-box" x="178" y="62" width="140" height="36" /><text x="186" y="77">LLM</text>
+      <text class="fig-muted" x="186" y="91">Qwen · Gemini</text>
+      <rect class="fig-box fig-note" x="2" y="62" width="140" height="36" />
+      <text class="fig-note" x="10" y="77">grounding</text><text class="fig-note" x="10" y="91">check</text>
+      <line class="fig-line" x1="178" y1="80" x2="142" y2="80" />
 
-      <path class="fig-line fig-note" d="M226 64 C 226 46, 214 36, 190 33" />
-      <text class="fig-note" x="16" y="18">cloud down? fall back to local Ollama</text>
-      <text class="fig-note" x="16" y="31">on the GPU under my desk</text>
+      <line class="fig-line fig-note" x1="248" y1="98" x2="248" y2="110" />
+      <text class="fig-note" x="186" y="124">cloud down?</text>
+      <text class="fig-note" x="186" y="139">→ local Ollama</text>
 
-      <path class="fig-line fig-note" d="M321 100 C 321 128, 280 138, 246 140" />
-      <text class="fig-note" x="16" y="140">"led a team of 12": in no source</text>
-      <text class="fig-note" x="16" y="154">→ the line is dropped</text>
+      <line class="fig-line fig-note" x1="72" y1="98" x2="72" y2="110" />
+      <text class="fig-note" x="2" y="124">"led a team of 12":</text>
+      <text class="fig-note" x="2" y="139">in no source → dropped</text>
     </g>
   </svg>
   <figcaption class="label fig-caption">Fig. 1: every name, tool and number must appear in its source (illustration)</figcaption>

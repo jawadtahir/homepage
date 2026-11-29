@@ -64,8 +64,8 @@ now:
           source, or the line is dropped.
       - label: Hybrid
         text: >-
-          Gemini first and local Ollama as fallback, with every upload indexed
-          for both.
+          Qwen, then Gemini in the cloud, then local Ollama as the last
+          fallback; every upload is indexed for both embedding tiers.
       - label: Shipped
         text: >-
           FastAPI, Next.js and arq workers; every push is tested and deployed to
