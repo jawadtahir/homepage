@@ -1,6 +1,13 @@
 ---
 import { getImage } from "astro:assets";
 import portrait from "../assets/portrait.jpg";
+// Self-hosted fonts, bundled into /_astro/: nothing is loaded from other servers.
+// The serif's CSS lists every subset with a unicode-range, so browsers fetch only the Latin file.
+import "@fontsource-variable/source-serif-4/wght.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
+import serifLatin from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
+import "../styles/tokens.css";
 import "../styles/global.css";
 import { site } from "../lib/data";
 
@@ -36,7 +43,9 @@ const nav = [
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#0e1319" />
+    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.short_name} />
     <meta property="og:title" content={pageTitle} />

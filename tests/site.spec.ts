@@ -39,6 +39,47 @@ for (const path of PAGES) {
     });
   }
 
+  test(`${path} has no accessibility violations in dark mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto(path);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+
+  for (const width of WIDTHS) {
+    test(`${path} fits a ${width}px screen in dark mode`, async ({ page }, info) => {
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      await page.screenshot({ path: info.outputPath(`dark-${width}.png`), fullPage: true });
+    });
+  }
+
+  test(`${path} uses the self-hosted serif and mono fonts`, async ({ page, baseURL }) => {
+    const fonts: { url: string; bytes: Promise<number> }[] = [];
+    page.on("response", (response) => {
+      if (response.url().endsWith(".woff2")) fonts.push({ url: response.url(), bytes: response.body().then((b) => b.length) });
+    });
+    await page.goto(path, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain("Source Serif 4");
+    expect(fonts.length).toBeGreaterThan(0);
+    for (const font of fonts) expect(new URL(font.url).origin).toBe(new URL(baseURL!).origin);
+    const total = (await Promise.all(fonts.map((font) => font.bytes))).reduce((a, b) => a + b, 0);
+    expect(total).toBeLessThan(150_000);
+  });
+
+  test(`${path} switches its colours with the system setting`, async ({ page }) => {
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto(path);
+    expect(await background()).toBe("rgb(244, 241, 234)");
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await background()).not.toBe("rgb(244, 241, 234)");
+  });
+
   test(`${path} keeps its text off the screen edges on a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(path);
