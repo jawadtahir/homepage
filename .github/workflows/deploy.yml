@@ -1,7 +1,7 @@
 # Test, build and deploy the homepage to the home cluster.
-#   push to main -> staging, admin VPN only (https://homepage-staging.jawadtahir.de)
-# Production (jawadtahir.de) is switched on separately when the site is
-# approved (self-hosting-blog: k8s/base/homepage, Phase 7b).
+#   push to main -> https://about.jawadtahir.de (public, not indexed: Envoy
+#   sends X-Robots-Tag: noindex). It becomes the landing page jawadtahir.de
+#   at the cutover (self-hosting-blog: k8s/base/homepage, Phase 7b).
 #
 # Runs on the `homepage-deploy` ARC runner scale set (a fresh pod per job; see
 # k8s/cluster/ci in jawadtahir/self-hosting-blog). Build, tag and deploy logic
@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-homepage-staging
+  group: deploy-homepage
   cancel-in-progress: false
 
 permissions:
@@ -61,14 +61,14 @@ jobs:
         env:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          scripts/bump-homepage-tag.sh "$TAG" k8s/overlays/homepage-staging/images.yaml
+          scripts/bump-homepage-tag.sh "$TAG" k8s/base/homepage/homepage.yaml
           if git diff --quiet; then
             echo "Tag $TAG already recorded."
             exit 0
           fi
           git config user.name "homepage-deploy[bot]"
           git config user.email "homepage-deploy@users.noreply.github.com"
-          git commit -am "homepage-staging: deploy $TAG" -m "From jawadtahir/homepage@$GITHUB_SHA"
+          git commit -am "homepage: deploy $TAG" -m "From jawadtahir/homepage@$GITHUB_SHA"
           for attempt in 1 2 3; do
             git pull --rebase origin master && git push origin HEAD:master && exit 0
             echo "Push attempt $attempt failed; retrying."
@@ -78,4 +78,4 @@ jobs:
 
       - name: Deploy to the cluster
         working-directory: self-hosting
-        run: scripts/deploy-homepage.sh staging
+        run: scripts/deploy-homepage.sh
