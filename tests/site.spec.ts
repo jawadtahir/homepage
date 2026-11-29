@@ -208,20 +208,33 @@ test("the email address is assembled in the browser, not written into the page",
 const SITE = "https://jawadtahir.de";
 
 for (const path of PAGES) {
-  test(`${path} has a canonical URL and a link preview with the portrait`, async ({ page, request }) => {
+  test(`${path} has a canonical URL and a 1200×630 link-preview card`, async ({ page, request }) => {
     await page.goto(path);
     await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", `${SITE}${path}`);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `${SITE}${path}`);
     await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "Jawad Tahir");
-    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
-    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
-    expect(image).toMatch(new RegExp(`^${SITE}/_astro/[^/]+\\.jpg$`));
-    expect((await request.get(new URL(image!).pathname)).status()).toBe(200);
-    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "400");
-    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "400");
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${SITE}/og.png`);
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /Jawad Tahir/);
+    const card = await request.get("/og.png");
+    expect(card.status()).toBe(200);
+    expect(card.headers()["content-type"]).toMatch(/^image\/png/);
+    const bytes = await card.body();
+    // The PNG header's IHDR chunk holds width and height at bytes 16–23.
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 }
+
+test("the homepage describes itself with the site description", async ({ page }) => {
+  const { parse } = await import("yaml");
+  const { readFileSync } = await import("node:fs");
+  const { description } = parse(readFileSync("src/data/site.yaml", "utf8")) as { description: string };
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
+});
 
 test("robots.txt allows crawling and points to the sitemap", async ({ request }) => {
   const response = await request.get("/robots.txt");

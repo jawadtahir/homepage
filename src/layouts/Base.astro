@@ -18,12 +18,14 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description = site.about, noindex = false } = Astro.props;
+const { title, description = site.description, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.headline} ${site.headline_emphasis}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// The portrait as link-preview image: a JPEG, which every preview crawler reads.
-const preview = await getImage({ src: portrait, width: 400, height: 400, format: "jpg" });
-const previewUrl = new URL(preview.src, Astro.site);
+// The portrait for structured data: a JPEG, which every crawler reads.
+const portraitJpg = await getImage({ src: portrait, width: 400, height: 400, format: "jpg" });
+const portraitUrl = new URL(portraitJpg.src, Astro.site);
+// The link-preview card, rendered by scripts/make-og.mjs.
+const cardUrl = new URL("/og.png", Astro.site);
 const isHome = Astro.url.pathname === "/";
 const nav = [
   ["Work", "#work"],
@@ -51,18 +53,18 @@ const nav = [
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
-    <meta property="og:image" content={previewUrl} />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="400" />
-    <meta property="og:image:height" content="400" />
-    <meta property="og:image:alt" content={site.portrait_alt} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={cardUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}: ${site.intro.headline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
     {isHome && (
       <script type="application/ld+json" set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Person",
         name: site.name,
-        image: previewUrl.toString(),
+        image: portraitUrl.toString(),
         jobTitle: "Engineer and researcher, distributed systems",
         address: { "@type": "PostalAddress", addressLocality: "Munich", addressCountry: "DE" },
         url: Astro.site?.toString(),
