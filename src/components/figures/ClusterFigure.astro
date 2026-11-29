@@ -1,0 +1,36 @@
+---
+/**
+ * Fig. 2: the cluster behind this site. A cloud edge (public traffic, TLS, control plane)
+ * joined over WireGuard to two machines at home that run the apps. Facts from
+ * self-hosting-blog's README. Drawn tall rather than wide, so it stays legible on phones.
+ */
+---
+<figure class="fig reveal">
+  <svg viewBox="0 0 380 186" role="img" aria-labelledby="fig-cluster-title">
+    <title id="fig-cluster-title">The cluster: a cloud edge server joined over WireGuard to a GPU worker and a second worker at home</title>
+    <g class="fig-text">
+      <text x="4" y="32">internet</text>
+      <line class="fig-line" x1="62" y1="28" x2="96" y2="28" />
+      <rect class="fig-box" x="96" y="8" width="200" height="40" />
+      <text x="104" y="24">cloud edge · arm64 server</text>
+      <text class="fig-muted" x="104" y="39">Envoy · TLS · control plane</text>
+
+      <line class="fig-line fig-note" x1="196" y1="48" x2="196" y2="82" stroke-dasharray="4 3" />
+      <text class="fig-note" x="204" y="70">WireGuard</text>
+      <line class="fig-line" x1="96" y1="82" x2="290" y2="82" />
+      <line class="fig-line" x1="96" y1="82" x2="96" y2="94" />
+      <line class="fig-line" x1="290" y1="82" x2="290" y2="94" />
+
+      <rect class="fig-box" x="6" y="94" width="180" height="40" />
+      <text x="14" y="110">home · GPU worker</text>
+      <text class="fig-muted" x="14" y="125">Ollama · 4 GB card</text>
+      <rect class="fig-box" x="200" y="94" width="176" height="40" />
+      <text x="208" y="110">home · worker 2</text>
+      <text class="fig-muted" x="208" y="125">apps · Longhorn storage</text>
+
+      <text x="6" y="160">runs: AIRel · Open WebUI · the blog · this site</text>
+      <text class="fig-note" x="6" y="178">one Kubernetes cluster, two networks</text>
+    </g>
+  </svg>
+  <figcaption class="label fig-caption">Fig. 2: one cluster, from a cloud server to the machines under my desk</figcaption>
+</figure>

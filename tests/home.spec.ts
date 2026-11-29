@@ -113,3 +113,25 @@ test("figures switch colours in dark mode", async ({ page }) => {
   expect(dark).not.toBe(light);
   expect(dark).toBe(await page.evaluate(() => getComputedStyle(document.body).color));
 });
+
+// --- §2 Platform ------------------------------------------------------------------------
+
+test("§2 shows the cluster figure", async ({ page }) => {
+  await page.goto("/");
+  const figure = page.locator("#platform figure");
+  await expect(figure.getByRole("img", { name: /cluster/i })).toBeVisible();
+  await expect(figure.locator("figcaption")).toHaveText(/^Fig\. 2:/);
+  for (const word of ["WireGuard", "Envoy", "Ollama"]) await expect(figure.locator("svg")).toContainText(word);
+});
+
+test("field notes only show entries that have a URL", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#platform")).toBeVisible();
+  const published = site.field_notes.filter((note) => note.url);
+  const notes = page.getByTestId("field-note");
+  await expect(notes).toHaveCount(published.length);
+  if (published.length === 0) await expect(page.locator("#platform").getByText("Field notes")).toHaveCount(0);
+  for (const [i, note] of published.entries()) {
+    await expect(notes.nth(i).getByRole("link", { name: note.title })).toHaveAttribute("href", note.url!);
+  }
+});
