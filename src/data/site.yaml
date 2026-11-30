@@ -135,8 +135,8 @@ roots:
 # Work and study together. The page shows chapters and entries newest first,
 # ordered by `end` ("YYYY-MM" or "present"); `when` is shown as written.
 chapters:
-  - place: Now
-    years: 2026–
+  - place: Munich
+    years: 2026–now
     title: AI on infrastructure I trust
     entries:
       - { kind: work, title: Independent engineer, org: AIRel and a hybrid LLM platform, when: from Dec 2026, end: present }
@@ -146,21 +146,21 @@ chapters:
     title: Breaking things on purpose
     entries:
       - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: Co-chair of the ACM DEBS Grand Challenge since 2021 }
-      - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11 }
+      - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11, note: "Researched fault-tolerant, real-time data processing" }
       - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML }
       - { kind: visit, title: Visiting graduate student, org: University of Toronto, when: "2023", end: 2023-04, note: Auto-grader; TA for Distributed Systems }
   - place: Munich
     years: 2017–20
     title: Closer to the metal
     entries:
-      - { kind: study, title: M.S. Computer Science, org: TU Munich, when: 2017–20, end: 2020-02 }
+      - { kind: study, title: M.S. Computer Science, org: TU Munich, when: 2017–20, end: 2020-02, note: "Major courses: AI, distributed systems, networks, software engineering" }
       - { kind: work, title: Software Engineer, org: Intel, when: 2018–19, end: 2019-12, note: 5G modem firmware tooling; Intel Invention Discovery Award }
   - place: Lahore
     years: 2009–17
     title: Learning to ship
     entries:
       - { kind: work, title: Software Engineer, org: NETSOL Technologies, when: 2013–17, end: 2017-03, note: Enterprise Java }
-      - { kind: study, title: M.S. Computer Science, org: LUMS, when: 2013–16, end: 2016-06 }
+      - { kind: study, title: M.S. Computer Science, org: LUMS, when: 2013–16, end: 2016-06, note: "Major courses: AI, networks, distributed systems, statistics" }
       - { kind: study, title: B.Sc. Computer Engineering, org: UET Lahore, when: 2009–13, end: 2013-08 }
 
 teaching:

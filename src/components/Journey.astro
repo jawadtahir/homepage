@@ -1,50 +1,68 @@
 ---
-/** §4 Journey: work and education together, as chapters by place, newest first. */
+/**
+ * §3 Journey: work and education together, as chapters by place, newest first. One timeline:
+ * each chapter's "Place · years" and title on the left, its entries on a rule on the right.
+ */
 import { site } from "../lib/data";
 import { newestFirst } from "../lib/journey";
 import SectionHead from "./SectionHead.astro";
 
 const chapters = newestFirst(site.chapters);
 ---
-<SectionHead id="journey" n="3" label="Journey" when="2009–" title="The road from Lahore">
+<SectionHead id="journey" n="3" label="Journey" when="2009–now" title="Professional journey">
   <ol class="chapters">
     {chapters.map((chapter) => (
-      <li class="reveal">
-        <p class="label place">{chapter.place} · {chapter.years}</p>
-        <h3>{chapter.title}</h3>
-        <ul class="entries">
+      <li class="chapter reveal" data-testid="chapter">
+        <div class="chapter-head">
+          <p class="label place" data-testid="place">{chapter.place} · {chapter.years}</p>
+          <h3>{chapter.title}</h3>
+        </div>
+        <ol class="entries">
           {chapter.entries.map((entry) => (
-            <li data-testid="entry">
-              <span class={`kind ${entry.kind}`} data-testid="kind">{entry.kind}</span>
-              <b>{entry.title}</b>
-              <span class="meta">{entry.org} · {entry.when}</span>
-              {entry.note && <span class="note">{entry.note}</span>}
+            <li class="entry" data-testid="entry">
+              <div class="what">
+                <b>{entry.title}</b>
+                <span class="org">{entry.org}</span>
+                {entry.note && <span class="note">{entry.note}</span>}
+              </div>
+              <div class="meta">
+                <span class="when">{entry.when}</span>
+                <span class={`kind ${entry.kind}`} data-testid="kind">{entry.kind}</span>
+              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       </li>
     ))}
   </ol>
 </SectionHead>
 
 <style>
-  .chapters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); }
-  .chapters > li { padding: .9rem 1.1rem .4rem 0; margin-right: 1.1rem; border-right: 1px dashed var(--rule-soft); }
-  .chapters > li:last-child { border-right: 0; margin-right: 0; }
-  .place { color: var(--pencil); margin: 0; }
-  h3 { margin: .2rem 0 .9rem; font: 700 1.15rem/1.3 var(--serif); }
-  .entries { list-style: none; margin: 0; padding: 0; }
-  .entries li { margin-bottom: .9rem; line-height: 1.35; font-size: .93em; }
-  .entries b { display: block; font-weight: 600; }
-  .meta, .note { display: block; color: var(--muted); font-size: .9em; }
-  .note { color: var(--ink-soft); }
-  .kind { display: inline-block; font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
-          border: 1px solid var(--ink); color: var(--ink); padding: .2rem .35rem; margin-bottom: .3rem; }
-  .kind.study { border-color: var(--pencil); color: var(--pencil); }
+  .chapters { list-style: none; margin: 0; padding: 0; }
+  .chapter { display: grid; grid-template-columns: 15rem 1fr; gap: 2.5rem; padding: 1.4rem 0 .4rem; border-top: 1px solid var(--rule-soft); }
+  .chapter:first-child { border-top: 1px solid var(--ink); }
+  .place { margin: 0; color: var(--muted); }
+  h3 { margin: .3rem 0 0; font: 700 1.2rem/1.3 var(--serif); }
+
+  /* The timeline: a rule with a ring for each entry. */
+  .entries { list-style: none; margin: 0; padding: 0 0 0 1.6rem; border-left: 2px solid var(--pencil-mark); }
+  .entry { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1.5rem; padding-bottom: 1.2rem; line-height: 1.4; }
+  .entry::before { content: ""; position: absolute; left: calc(-1.6rem - 7px); top: .35em; width: 12px; height: 12px;
+                   border-radius: 50%; background: var(--paper); border: 2px solid var(--pencil-mark); }
+  .what b { display: block; font-weight: 600; }
+  .org { display: block; color: var(--ink-soft); }
+  .note { display: block; margin-top: .15rem; color: var(--muted); font-size: .92em; }
+  .meta { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
+  .when { font: 13px/1.3 var(--mono); color: var(--muted); white-space: nowrap; }
+  .kind { font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+          border: 1px solid var(--ink-soft); border-radius: 2px; padding: .2rem .35rem; }
   .kind.visit { border-style: dashed; }
+
   @media (max-width: 900px) {
-    .chapters { grid-template-columns: 1fr; }
-    .chapters > li { border-right: 0; margin-right: 0; border-bottom: 1px dashed var(--rule-soft); padding-right: 0; }
-    .chapters > li:last-child { border-bottom: 0; }
+    .chapter { grid-template-columns: 1fr; gap: .9rem; }
+  }
+  @media (max-width: 560px) {
+    .entry { grid-template-columns: 1fr; }
+    .meta { flex-direction: row; align-items: center; justify-content: flex-start; gap: .6rem; order: -1; }
   }
 </style>

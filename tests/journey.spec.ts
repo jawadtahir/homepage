@@ -39,5 +39,7 @@ test("the real journey data is newest first and has every degree", () => {
   expect(study).toContain("Ph.D. Computer Science");
   expect(study.filter((t) => t === "M.S. Computer Science")).toHaveLength(2);
   expect(study).toContain("B.Sc. Computer Engineering");
+  expect(chapters[0].place).toBe("Munich");
+  expect(chapters[0].years).toBe("2026–now");
   expect(chapters.at(-1)!.place).toBe("Lahore");
 });

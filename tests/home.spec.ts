@@ -174,17 +174,22 @@ test.fixme("§3 has the three roots in order", async ({ page }) => {
   await expect(roots.nth(1)).toContainText("50%");
 });
 
-// --- §4 Journey -------------------------------------------------------------------------
+// --- §3 Journey -------------------------------------------------------------------------
 
-test("§4 shows four chapters, newest first, work and study together", async ({ page }) => {
+test("the journey reads newest first with consistent chapter headers", async ({ page }) => {
   await page.goto("/");
-  const chapters = page.locator("#journey > .wrap > ol > li");
+  const journey = page.locator("#journey");
+  await expect(journey.getByRole("heading", { level: 2 })).toHaveText("Professional journey");
+  for (const part of ["§3", "Journey", "2009–now"]) await expect(journey.locator(".section-label")).toContainText(part);
+  const chapters = journey.getByTestId("chapter");
   await expect(chapters).toHaveCount(4);
-  await expect(chapters.first()).toContainText("Now");
-  await expect(chapters.last()).toContainText("Lahore");
+  const places = await journey.getByTestId("place").allTextContents();
+  for (const place of places) expect(place.trim()).toMatch(/^[^·]+( · [^·]+)* · \d{4}–(\d{2}|now)$/);
+  expect(places[0].trim()).toBe("Munich · 2026–now");
+  expect(places.at(-1)).toContain("Lahore");
   await expect(chapters.first().getByTestId("entry").first()).toContainText("Independent engineer");
 
-  const entries = page.locator("#journey").getByTestId("entry");
+  const entries = journey.getByTestId("entry");
   const kinds = await entries.evaluateAll((els) => els.map((el) => el.querySelector("[data-testid=kind]")?.textContent?.trim()));
   for (const kind of kinds) expect(["WORK", "STUDY", "VISIT"]).toContain(kind?.toUpperCase());
   const study = entries.filter({ has: page.getByTestId("kind").getByText("study", { exact: false }) });
@@ -192,9 +197,33 @@ test("§4 shows four chapters, newest first, work and study together", async ({ 
   for (const org of ["UET Lahore", "LUMS"]) expect(orgs).toContain(org);
   expect(orgs.match(/TU Munich/g)).toHaveLength(2);
 
-  await page.setViewportSize({ width: 375, height: 800 });
-  const ys = await chapters.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
-  for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeGreaterThan(ys[i - 1]);
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    const ys = await chapters.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
+    for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeGreaterThan(ys[i - 1]);
+  }
+});
+
+test("journey tags and places do not share the accent colour", async ({ page }) => {
+  await page.goto("/");
+  const pencil = await page.locator(".section-label b").first().evaluate((el) => getComputedStyle(el).color);
+  const colours = await page.locator("#journey").locator("[data-testid=kind], [data-testid=place]").evaluateAll((els) =>
+    els.map((el) => getComputedStyle(el).color),
+  );
+  expect(colours.length).toBeGreaterThan(10);
+  for (const colour of colours) expect(colour).not.toBe(pencil);
+});
+
+test("degrees say what was studied", async ({ page }) => {
+  await page.goto("/");
+  const journey = page.locator("#journey");
+  for (const note of [
+    "Researched fault-tolerant, real-time data processing",
+    "Major courses: AI, distributed systems, networks, software engineering",
+    "Major courses: AI, networks, distributed systems, statistics",
+  ]) {
+    await expect(journey.getByTestId("entry").filter({ hasText: note })).toHaveCount(1);
+  }
 });
 
 // --- §5 Research and teaching -------------------------------------------------------------
