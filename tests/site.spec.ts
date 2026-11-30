@@ -425,3 +425,14 @@ test("the blog lives at blog.jawadtahir.de", async ({ page }) => {
   await page.goto("/404.html");
   await expect(page.getByRole("link", { name: "blog.jawadtahir.de" })).toHaveAttribute("href", "https://blog.jawadtahir.de/");
 });
+
+test("the image builds for both processor types and reads the blog's feed", async () => {
+  const { readFileSync } = await import("node:fs");
+  const dockerfile = readFileSync("Dockerfile", "utf8");
+  // Node runs on the builder's own platform; only the final nginx stage is per-platform.
+  expect(dockerfile).toContain("FROM --platform=$BUILDPLATFORM node:26-alpine AS deps");
+  expect(dockerfile).toContain("ARG BLOG_FEED_URL=https://blog.jawadtahir.de/rss/");
+  const workflow = readFileSync(".github/workflows/deploy.yml", "utf8");
+  expect(workflow).toContain("packages: write");
+  expect(workflow).toContain("GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}");
+});

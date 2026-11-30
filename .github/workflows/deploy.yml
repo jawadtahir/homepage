@@ -22,6 +22,9 @@ concurrency:
 
 permissions:
   contents: read
+  # Push the image to ghcr.io/jawadtahir/homepage too: oracle pulls it from
+  # there while the home machines (and the in-cluster registry) are offline.
+  packages: write
 
 jobs:
   deploy:
@@ -54,6 +57,7 @@ jobs:
         run: self-hosting/scripts/ci-build-homepage.sh "$TAG" homepage
         env:
           TAG: ${{ steps.tag.outputs.tag }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Record the new tag in self-hosting-blog
         working-directory: self-hosting
