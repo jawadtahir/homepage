@@ -106,4 +106,5 @@ minutes. The blog lives at `blog.jawadtahir.de`. The site's route in
 self-hosting-blog (`k8s/base/homepage/homepage.yaml`) lists the homepage's own
 paths and redirects every other path to the blog, so a new top-level file or
 folder in `public/` or `src/pages/` needs a line there too, or it will
-redirect to the blog instead of being served.
+redirect to the blog instead of being served. CI stops before building when the
+two lists differ (`scripts/check-homepage-routes.sh` in self-hosting-blog).
