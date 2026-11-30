@@ -14,7 +14,7 @@ const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
 const STORIES = site.stack.flatMap((layer) => layer.stories.map((story, i) => ({ id: `${layer.id}-${i + 1}`, beats: story.beats.length })));
 
 const frames = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 ? 0.72 : 0.55));
+const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55));
 
 /** The scroll position that puts a beat's top just past the trigger line (or, for 0, the first beat just before it). */
 async function beatY(page: Page, story: string, n: number) {
@@ -64,6 +64,9 @@ const pathEnd = (page: Page, id: string, at: "start" | "end") =>
     const q = p.getPointAtLength(at === "end" ? p.getTotalLength() : 0).matrixTransform(p.getScreenCTM()!);
     return { x: q.x, y: q.y };
   }, at);
+
+const flowRunning = (page: Page, story: string) =>
+  page.locator(`[data-story="${story}"] .flow-dot`).evaluateAll((dots) => dots.some((d) => d.getAnimations().some((a) => a.playState === "running")));
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -217,7 +220,7 @@ for (const [width, height] of [[1920, 1080], [375, 800]] as const) {
     await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", "platform");
     await page.waitForTimeout(500);
     const states = await page.locator(".story").evaluateAll((stories) => {
-      const line = window.innerHeight * (window.innerWidth <= 720 ? 0.72 : 0.55);
+      const line = window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55);
       return stories.map((s) => ({
         id: (s as HTMLElement).dataset.story,
         current: Number((s as HTMLElement).dataset.beatCurrent),
@@ -235,11 +238,10 @@ for (const [width, height] of [[1920, 1080], [375, 800]] as const) {
 test("flows run only while their story is current", async ({ page }) => {
   await page.goto("/");
   await toBeat(page, "data-1", 1);
-  const state = () => page.locator('[data-story="data-1"] .flow-dot').first().evaluate((el) => getComputedStyle(el).animationPlayState);
-  expect(await state()).toBe("running");
+  expect(await flowRunning(page, "data-1")).toBe(true);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await frames(page);
-  await expect.poll(state).toBe("paused");
+  await expect.poll(() => flowRunning(page, "data-1")).toBe(false);
 });
 
 test("the site's CSP allows the motion", async ({ page, baseURL }) => {
@@ -269,4 +271,29 @@ test("nav links land on their section", async ({ page }) => {
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journey", exact: true }).click();
   await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
   await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeLessThanOrEqual(80);
+});
+
+
+test("flows stop on their own, after their beats and when another story moves", async ({ page }) => {
+  await page.goto("/");
+  await toBeat(page, "data-1", 1);
+  expect(await flowRunning(page, "data-1")).toBe(true);
+  await page.waitForTimeout(6000);
+  expect(await flowRunning(page, "data-1"), "still looping after 6s").toBe(false);
+  await toBeat(page, "data-1", 2);
+  expect(await flowRunning(page, "data-1")).toBe(true);
+  await toBeat(page, "data-1", 5);
+  expect(await flowRunning(page, "data-1"), "past its beats").toBe(false);
+  await toBeat(page, "data-1", 4);
+  expect(await flowRunning(page, "data-1")).toBe(true);
+  // Another story's transition stops it: one thing moves at a time.
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), await beatY(page, "data-2", 1));
+  await expect(page.locator('[data-story="data-2"]')).toHaveAttribute("data-animating", "true");
+  expect(await flowRunning(page, "data-1"), "while data-2 animates").toBe(false);
+});
+
+test("the old app is there before the first beat", async ({ page }) => {
+  await page.goto("/");
+  await toBeat(page, "product-1", 0);
+  expect(await opacities(page, '[data-story="product-1"] .transient')).toEqual([1]);
 });

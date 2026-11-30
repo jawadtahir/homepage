@@ -35,10 +35,14 @@ import Figure from "./Figure.astro";
   <text class="fig-note transient" data-beat="5" data-until="6" x="170" y="292" text-anchor="middle">still serving through A and C</text>
   <text class="fig-note" data-beat="6" x="170" y="292" text-anchor="middle">B rejoined: all three up</text>
 
+  <!-- Packets into the clouds from beat 1; on to the workers once the network is drawn (beat 2). -->
   <g class="flow" data-beat="1">
-    <circle class="fig-dot flow-dot p-a1" r="3" /><circle class="fig-dot flow-dot p-a2" r="3" />
-    <circle class="fig-dot flow-dot p-c1 later" r="3" /><circle class="fig-dot flow-dot p-c2 later" r="3" />
-    <g class="interrupted" data-beat="4" data-until="6"><circle class="fig-dot flow-dot p-b1" r="3" /><circle class="fig-dot flow-dot p-b2" r="3" /></g>
+    <circle class="fig-dot flow-dot p-a1" r="3" /><circle class="fig-dot flow-dot p-c1 later" r="3" />
+    <g class="interrupted" data-beat="4" data-until="6"><circle class="fig-dot flow-dot p-b1" r="3" /></g>
+  </g>
+  <g class="flow" data-beat="2">
+    <circle class="fig-dot flow-dot p-a2" r="3" /><circle class="fig-dot flow-dot p-c2 later" r="3" />
+    <g class="interrupted" data-beat="4" data-until="6"><circle class="fig-dot flow-dot p-b2" r="3" /></g>
   </g>
 </Figure>
 
@@ -47,7 +51,7 @@ import Figure from "./Figure.astro";
   .p-a1 { offset-path: path("M170 18 L54 28"); }
   .p-a2 { offset-path: path("M54 74 V100 H86 V140"); }
   .p-b1 { offset-path: path("M170 18 V28"); }
-  .p-b2 { offset-path: path("M170 74 V100 H254 V140"); }
+  .p-b2 { offset-path: path("M170 100 H254 V140"); } /* from under the control-plane label */
   .p-c1 { offset-path: path("M170 18 L286 28"); }
   .p-c2 { offset-path: path("M286 74 V100 H254 V140"); }
 </style>

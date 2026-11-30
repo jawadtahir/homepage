@@ -12,22 +12,22 @@ import { site } from "../lib/data";
 
 const steps = [...site.stack.map((layer) => layer.ticker), site.intro.return_step];
 ---
-<figure class="hero-stack" data-testid="hero-stack" data-playing="false">
+<div class="hero-stack" data-testid="hero-stack" data-playing="false">
   <div class="hero-diagram">
     <nav aria-label="Jump to a layer"><ol class="hero-layers" aria-label="The stack, top to bottom">
       {site.stack.map((layer) => (
         <li data-layer={layer.id}>
-          <a class="hero-row" href={`#layer-${layer.id}`}><span class="layer-name">{layer.name}</span> <span class="layer-short">{layer.short}</span></a>
+          <a class="hero-row" href={`#layer-${layer.id}`} aria-label={`${layer.name}: ${layer.short}`}><span class="layer-name">{layer.name}</span> <span class="layer-short">{layer.short}</span></a>
         </li>
       ))}
     </ol></nav>
     <span class="hero-dot" aria-hidden="true"></span>
   </div>
-  <figcaption>
+  <div class="hero-caption">
     <ol class="hero-ticker" aria-hidden="true">{steps.map((step) => <li>{step}</li>)}</ol>
     <button type="button" class="hero-toggle" aria-pressed="false" hidden>Pause animation</button>
-  </figcaption>
-</figure>
+  </div>
+</div>
 
 <script>
   import { initHero } from "../scripts/motion";

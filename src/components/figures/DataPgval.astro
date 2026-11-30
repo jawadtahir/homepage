@@ -21,7 +21,7 @@ import Figure from "./Figure.astro";
   <path class="fig-line" d="M176 36 L202 29" /><path class="fig-line" d="M176 36 L202 93" />
   <path class="fig-line" d="M294 29 H318 V160" /><path class="fig-line" d="M294 93 H318" />
   <g class="interrupted" data-beat="3" data-until="4"><path class="fig-line" d="M176 36 L202 61" /><path class="fig-line" d="M294 61 H318" /></g>
-  <g class="flow" data-beat="1">
+  <g class="flow" data-beat="1" data-until="5">
     <circle class="fig-dot flow-dot d-in" r="3" /><circle class="fig-dot flow-dot d-in later" r="3" />
     <circle class="fig-dot flow-dot d-w1" r="3" /><circle class="fig-dot flow-dot d-w3" r="3" />
     <circle class="fig-dot flow-dot d-o1" r="3" /><circle class="fig-dot flow-dot d-o3 later" r="3" />
@@ -31,8 +31,8 @@ import Figure from "./Figure.astro";
   <text class="fig-note" data-beat="2" x="8" y="76">promise: exactly-once</text>
   <g class="transient" data-beat="3" data-until="4">
     <line class="fig-strike" x1="204" y1="50" x2="292" y2="72" /><line class="fig-strike" x1="292" y1="50" x2="204" y2="72" />
-    <path class="fig-line fig-note fig-dashed" d="M24 262 V112 H180 V61 H196" />
-    <text class="fig-note" x="40" y="106">crash</text>
+    <path class="fig-line fig-note fig-dashed" d="M226 262 V146 H186 V61 H196" />
+    <text class="fig-note" x="232" y="256">crash</text>
   </g>
 
   <g class="node"><rect class="fig-box" data-focus="3 4" x="8" y="150" width="210" height="96" />

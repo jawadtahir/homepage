@@ -5,7 +5,7 @@
  * those who ask for reduced motion (Jawad's call: the figures are the story).
  *
  * A story's figure stays in view (CSS sticky) while its beats scroll past. Its current beat is
- * the number of beats whose top has passed the trigger line (55% of the screen height, 72% on
+ * the number of beats whose top has passed the trigger line (55% of the screen height, 82% on
  * phones, below the sticky figure). Moving one beat plays that beat's transition; a bigger jump
  * (a fast scroll, a link, a reload) sets the state at once. Only one story animates at a time.
  *
@@ -48,7 +48,11 @@ export function storyTimeline(figure: Element): gsap.core.Timeline {
     }
   }
   for (const el of figure.querySelectorAll(".transient")) {
-    timeline.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at(numbers(el, "beat")[0]));
+    const from = numbers(el, "beat")[0];
+    // A transient from beat 0 (the state before the story, like the app's previous version) is
+    // there from the start; it is still hidden in the final frame.
+    if (from === 0) timeline.fromTo(el, { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+    else timeline.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at(from));
     timeline.to(el, { opacity: 0, duration: 0.4 }, at(numbers(el, "until")[0]));
   }
   for (const el of figure.querySelectorAll(".interrupted")) {
@@ -63,7 +67,12 @@ export function storyTimeline(figure: Element): gsap.core.Timeline {
     // Waiting at its first path's start from the beat before its first hop (from beat 1 at the earliest).
     timeline.set(token, { motionPath: motion(paths[0], 0) }, 0);
     timeline.fromTo(token, { opacity: 0 }, { opacity: 1, duration: 0.3 }, at(Math.max(1, hops[0] - 1)));
-    hops.forEach((beat, i) => timeline.to(token, { motionPath: motion(paths[i], 1) }, at(beat)));
+    // Several hops on one beat share its time, one after the other (e.g. back through a proxy).
+    hops.forEach((beat, i) => {
+      const same = hops.filter((b) => b === beat).length;
+      const order = hops.slice(0, i).filter((b) => b === beat).length;
+      timeline.to(token, { motionPath: motion(paths[i], 1), duration: 0.7 / same }, at(beat) + (order * 0.7) / same);
+    });
   }
   timeline.seek("beat-0");
   return timeline;
@@ -91,10 +100,13 @@ interface StoryState {
 /** The story animating right now, if any: only one at a time. */
 let animating: StoryState | null = null;
 
-const triggerLine = () => window.innerHeight * (window.innerWidth <= 720 ? 0.72 : 0.55);
+const triggerLine = () => window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55);
 
 /** How many of a story's beats have reached the trigger line. */
 const beatAtLine = (story: StoryState) => story.beats.filter((beat) => beat.getBoundingClientRect().top <= triggerLine()).length;
+
+/** The one story whose flows may run: the last one that moved. */
+let flowing: StoryState | null = null;
 
 /** Marks the current beat, the focused boxes and the running flows for beat n. */
 function decorate(story: StoryState, n: number) {
@@ -103,11 +115,20 @@ function decorate(story: StoryState, n: number) {
   for (const el of story.el.querySelectorAll("[data-focus]")) el.classList.toggle("is-focus", numbers(el, "focus").includes(n));
   const box = story.el.querySelector("figure")!.getBoundingClientRect();
   const inView = box.bottom > 0 && box.top < window.innerHeight;
+  const runs = inView && (flowing === null || flowing === story);
   for (const flow of story.el.querySelectorAll(".flow")) {
     const from = numbers(flow, "beat")[0];
     const until = numbers(flow, "until")[0] ?? Infinity;
-    flow.classList.toggle("is-flowing", inView && n >= from && n < until);
+    flow.classList.toggle("is-flowing", runs && n >= from && n < until);
   }
+}
+
+/** Lets only this story's flows run: the others stop, so one thing moves at a time. */
+function takeFlows(story: StoryState) {
+  if (flowing && flowing !== story) {
+    for (const flow of flowing.el.querySelectorAll(".flow")) flow.classList.remove("is-flowing");
+  }
+  flowing = story;
 }
 
 /** Brings a story to beat n: one beat away plays the transition; further, or `animate` false, jumps. */
@@ -121,6 +142,10 @@ function goTo(story: StoryState, n: number, animate: boolean) {
   story.tween?.kill();
   story.tween = null;
   story.current = n;
+  if (animate) takeFlows(story);
+  // Restart the story's flows: each move earns them another three laps.
+  for (const flow of story.el.querySelectorAll(".flow")) flow.classList.remove("is-flowing");
+  void story.el.offsetWidth;
   decorate(story, n);
   if (!animate || !step) {
     story.timeline.seek(`beat-${n}`);

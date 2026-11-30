@@ -10,8 +10,8 @@ const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
 const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
 const STORIES = site.stack.flatMap((layer) => layer.stories.map((story, i) => ({ id: `${layer.id}-${i + 1}`, layer, story })));
 
-/** Where a beat triggers: 55% of the screen height on wide screens, 72% on phones. */
-const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 ? 0.72 : 0.55));
+/** Where a beat triggers: 55% of the screen height on wide screens, 82% on phones. */
+const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55));
 
 /** Scroll so a beat's top sits on the trigger line. */
 async function beatToTrigger(page: Page, story: string, n: number) {
@@ -162,19 +162,87 @@ test("on a phone the figure sits above the beats", async ({ page }) => {
   }
 });
 
-for (const [width, height] of [[740, 360], [320, 640]] as const) {
-  test(`on short screens the figure is not sticky and covers nothing (${width}×${height})`, async ({ page }) => {
+for (const [width, height] of [[1366, 650], [375, 667], [320, 640], [740, 360]] as const) {
+  test(`on short screens the figure stays in view while its beats play (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    expect(await page.locator('[data-story="data-1"] .story-fig').evaluate((el) => getComputedStyle(el).position)).toBe("static");
-    for (let n = 1; n <= 6; n++) {
-      await beatToTrigger(page, "data-1", n);
-      const covered = await page.locator(`[data-story="data-1"] .beat[data-beat="${n}"]`).evaluate((el) => {
-        const box = el.getBoundingClientRect();
-        const hit = document.elementFromPoint(box.left + 8, box.top + Math.min(box.height / 2, 10));
-        return box.top < 0 || box.bottom > window.innerHeight || !(hit && el.contains(hit));
-      });
-      expect(covered, `beat ${n}`).toBe(false);
+    for (const story of ["product-1", "ai-1", "data-1"]) {
+      const beats = await page.locator(`[data-story="${story}"] .beat`).count();
+      for (let n = 1; n <= beats; n++) {
+        await beatToTrigger(page, story, n);
+        const shown = await page.locator(`[data-story="${story}"] figure.fig`).evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return (Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)) / box.height;
+        });
+        expect(shown, `${story} beat ${n}`).toBeGreaterThan(0.5);
+      }
     }
   });
 }
+
+for (const [width, height] of [[375, 800], [375, 667], [320, 640]] as const) {
+  test(`on a phone the current beat stays readable until the next takes over (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const line = await triggerLine(page);
+    for (const story of ["data-1", "ai-1"]) {
+      const beats = await page.locator(`[data-story="${story}"] .beat`).count();
+      for (let n = 1; n < beats; n++) {
+        // The last moment beat n is current: beat n+1 just short of the trigger line.
+        await page.locator(`[data-story="${story}"] .beat[data-beat="${n + 1}"]`).evaluate((el, line) => {
+          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - line - 2, behavior: "instant" });
+        }, line);
+        const figure = (await page.locator(`[data-story="${story}"] .story-fig`).boundingBox())!;
+        const beat = (await page.locator(`[data-story="${story}"] .beat[data-beat="${n}"]`).boundingBox())!;
+        expect(beat.y, `${story} beat ${n} under the figure`).toBeGreaterThanOrEqual(figure.y + figure.height - 1);
+      }
+    }
+  });
+}
+
+test("Data 1's crash line stays clear of the throughput chart", async ({ page }) => {
+  await page.goto("/");
+  const crossings = await page.locator('[data-fig="data-1"] svg').evaluate((svg) => {
+    const chart = [...svg.querySelectorAll(".node")].find((n) => n.textContent?.includes("throughput"))!.querySelector("rect")!.getBBox();
+    const line = svg.querySelector<SVGPathElement>(".transient path.fig-dashed")!;
+    let hits = 0;
+    for (let l = 0, total = line.getTotalLength(); l <= total; l += 2) {
+      const p = line.getPointAtLength(l);
+      if (p.x > chart.x && p.x < chart.x + chart.width && p.y > chart.y && p.y < chart.y + chart.height) hits++;
+    }
+    return hits;
+  });
+  expect(crossings).toBe(0);
+});
+
+test("Network 2's response goes back through the edge proxy", async ({ page }) => {
+  await page.goto("/");
+  const passes = await page.locator('[data-fig="network-2"] svg').evaluate((svg) => {
+    const edge = [...svg.querySelectorAll(".node")].find((n) => n.textContent?.includes("edge proxy"))!.querySelector("rect")!.getBBox();
+    const token = [...svg.querySelectorAll<SVGGElement>(".token")].find((t) => t.dataset.beat!.split(" ").includes("4"))!;
+    return token.dataset.path!.split(" ").some((id) => {
+      const p = svg.querySelector<SVGPathElement>(`path[id="${id}"]`)!;
+      const end = p.getPointAtLength(p.getTotalLength());
+      return end.x >= edge.x - 1 && end.x <= edge.x + edge.width + 1 && end.y >= edge.y - 1 && end.y <= edge.y + edge.height + 1;
+    });
+  });
+  expect(passes).toBe(true);
+});
+
+test("Platform 1's packets wait for the network before travelling it", async ({ page }) => {
+  await page.goto("/");
+  // The legs from the clouds to the workers flow from beat 2, when the network is drawn.
+  await expect(page.locator('[data-fig="platform-1"] .flow[data-beat="2"]')).toHaveCount(1);
+  const legs = await page.locator('[data-fig="platform-1"] .flow[data-beat="1"] .flow-dot').evaluateAll((dots) =>
+    dots.map((d) => getComputedStyle(d).offsetPath).filter((p) => /V(100|140)/.test(p)),
+  );
+  expect(legs).toEqual([]);
+});
+
+test("stories and the hero have the right accessible names", async ({ page }) => {
+  await page.goto("/");
+  for (const { story } of STORIES) await expect(page.getByRole("group", { name: story.title, exact: true })).toHaveCount(1);
+  await expect(page.getByRole("figure", { name: "Pause animation" })).toHaveCount(0);
+  const rows = page.getByTestId("hero-stack").locator("a.hero-row");
+  for (const [i, layer] of site.stack.entries()) await expect(rows.nth(i)).toHaveAccessibleName(`${layer.name}: ${layer.short}`);
+});

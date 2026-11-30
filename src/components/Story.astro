@@ -18,7 +18,7 @@ const { layer, index, story } = Astro.props;
 const Figure = figures[layer][index];
 const id = `${layer}-${index + 1}`;
 ---
-<div class="story" data-story={id} data-testid="story" data-beat-current="0" aria-labelledby={`story-${id}`}>
+<div class="story" role="group" data-story={id} data-testid="story" data-beat-current="0" aria-labelledby={`story-${id}`}>
   <p class="label story-kind">Story {index + 1} · {story.kind}</p>
   <h3 id={`story-${id}`}>{story.title}</h3>
   <p class="story-intro">{story.intro}</p>
@@ -43,8 +43,10 @@ const id = `${layer}-${index + 1}`;
   h3 { margin: 0 0 .6rem; font: 700 clamp(1.3rem, 2.5vw, 1.65rem)/1.2 var(--serif); }
   .story-intro { margin: 0 0 1.6rem; max-width: 62ch; color: var(--ink-soft); }
   .story-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2.4rem; align-items: start; }
-  /* The figure stays in view, about centred, while its beats scroll past. */
+  /* The figure stays in view, about centred, while its beats scroll past; on a short screen it
+     shrinks to fit rather than scroll away. */
   .story-fig { position: sticky; top: max(1.5rem, calc(50vh - 18rem)); }
+  .story-fig :global(svg) { max-height: calc(100vh - 7rem); }
   .beats { list-style: none; margin: 0; padding: 0 0 32vh; }
   .beat { margin: 0 0 26vh; padding: .25rem 0 .25rem 1rem; border-left: 3px solid var(--rule-soft); font-size: 1.05rem; }
   .beat:first-child { margin-top: 20vh; }
@@ -56,18 +58,18 @@ const id = `${layer}-${index + 1}`;
            border: 1px solid var(--pencil); border-radius: 2px; padding: .1rem .4rem; }
   @media (max-width: 720px) {
     .story-body { grid-template-columns: 1fr; gap: .5rem; }
-    /* Under the gauge strip, at most 45% of the screen; the beats scroll beneath it. */
-    .story-fig { top: 3.4rem; z-index: 1; background: var(--paper); padding-bottom: .4rem; max-height: 45vh; }
-    .story-fig :global(svg) { max-height: calc(45vh - 4.6rem); }
+    /* Under the gauge strip, at most 46% of the screen, so its text stays legible. Beats trigger
+       at 82% of the screen height, and each beat plus its gap fits between the figure and that
+       line, so the current beat is never under the figure. */
+    .story-fig { top: 3.4rem; z-index: 1; background: var(--paper); padding-bottom: .4rem; max-height: 46vh; }
+    .story-fig :global(svg) { max-height: calc(46vh - 3.6rem); }
     /* A thinner frame on phones keeps figure text at 9px or more on a 320px screen. */
     .story-fig :global(.fig) { padding: .25rem; }
-    .beat { margin-bottom: 30vh; }
-    .beat:first-child { margin-top: 12vh; }
-    .beats { padding-bottom: 22vh; }
+    .beat { margin-bottom: 7vh; }
+    .beat:first-child { margin-top: 30vh; }
+    .beats { padding-bottom: 30vh; }
   }
-  /* On a short screen a sticky figure would cover the beats: it scrolls with the page. */
-  @media (max-height: 699px) {
-    .story-fig { position: static; max-height: none; }
-    .story-fig :global(svg) { max-height: none; }
+  @media (max-width: 720px) and (max-height: 700px) {
+    .beat { margin-bottom: 5vh; font-size: .95rem; }
   }
 </style>
