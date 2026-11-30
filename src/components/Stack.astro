@@ -22,6 +22,11 @@ const layers = site.stack;
   </div>
 </SectionHead>
 
+<script>
+  import { initStack } from "../scripts/motion";
+  initStack();
+</script>
+
 <style>
   .stack-body { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.6rem; align-items: start; }
   .gauge-wrap { position: sticky; top: 1.5rem; }

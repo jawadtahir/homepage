@@ -37,17 +37,19 @@ a `step` line or path with `data-draw` is drawn along its stroke, and
 `class="transient" data-step="n" data-until="m"` elements (a crash, an outage)
 show only from step n to m and are hidden in the final frame.
 
-Fig. 1 and Fig. 2 move for every visitor, including those who ask for reduced
-motion (a deliberate choice: the figures are the story). Each sits in a `Story`
-(`src/components/Story.astro`) beside its feature list and has two layers. The
-story: elements carry `step s-*` classes whose keyframes, in the figure's own
-`<style>`, run on the story's view timeline (`--airel`, `--cluster`); every
-element is drawn in its final state, so browsers without scroll-driven animations
-see the finished picture. The flow: `.fig-flow` dots loop along the connectors on
-ordinary time-based animations. For the scroll-driven rules write the animation
-longhands (`animation-name`, `animation-timeline`, …), never the `animation`
-shorthand: the CSS minifier folds the two into a declaration browsers reject.
-Section fade-ins (`.reveal`) still respect reduced motion.
+The figures move for every visitor, including those who ask for reduced motion
+(a deliberate choice: the figures are the story). `src/scripts/motion.ts` uses
+GSAP with ScrollTrigger, bundled into `/_astro/` like every script (the
+Content-Security-Policy allows GSAP's CSSOM style writes, and `tests/motion.spec.ts`
+checks this under the real policy from `nginx.conf`). It turns each figure's
+`step` markup into a timeline. A scene that fits the screen is pinned while its two
+figures play side by side; a taller one scrolls normally and each figure plays as it
+passes, finishing while it is still on screen. The gauge marks the layer on screen.
+Everything is rebuilt after a resize. The script only sets the starting states, so
+without it every figure shows its final frame. Each scene carries
+`data-scroll-start` and `data-scroll-end`, its scroll range in px, for the tests.
+The `.fig-flow` dots loop along connectors on ordinary CSS animations. Section
+fade-ins (`.reveal`) still respect reduced motion.
 
 Links to other sites open in a new tab and show a small "↗": spread
 `linkAttrs(href)` (`src/lib/links.ts`) on every `<a>`. Links in the page body

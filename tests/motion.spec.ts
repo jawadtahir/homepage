@@ -1,0 +1,175 @@
+// The stack's motion (src/scripts/motion.ts): each layer's two figures play as the visitor
+// scrolls through its scene, scenes that fit the screen are pinned while they play, and the
+// gauge marks the layer on screen. Figures move for every visitor, so most tests ask for
+// reduced motion. Each scene's `data-scroll-start` / `data-scroll-end` give its scroll range.
+import { expect, type Page, test } from "@playwright/test";
+import { cspViolations, withSiteCsp } from "./helpers/csp";
+
+const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
+
+const frames = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+/** Scroll to the start, middle or end of a scene's scroll range, then let it paint. */
+async function scrollToScene(page: Page, id: string, at: "start" | "middle" | "end") {
+  const scene = page.locator(`#layer-${id}`);
+  await expect(scene).toHaveAttribute("data-scroll-end", /\d/);
+  const [start, end] = await scene.evaluate((el) => [Number((el as HTMLElement).dataset.scrollStart), Number((el as HTMLElement).dataset.scrollEnd)]);
+  const y = { start: start + 1, middle: (start + end) / 2, end: end + 1 }[at];
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), y);
+  await frames(page);
+  await frames(page);
+}
+
+const opacities = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
+
+/** The opacity of each figure's last step in a scene. */
+const lastSteps = (page: Page, id: string) =>
+  page.locator(`#layer-${id} figure.fig`).evaluateAll((figures) =>
+    figures.map((figure) => {
+      const steps = [...figure.querySelectorAll<HTMLElement | SVGElement>(".step")];
+      const last = Math.max(...steps.map((el) => Number(el.dataset.step)));
+      return Math.min(...steps.filter((el) => Number(el.dataset.step) === last).map((el) => Number(getComputedStyle(el).opacity)));
+    }),
+  );
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 800 });
+});
+
+test("each scene starts faint and ends on its final frame", async ({ page }) => {
+  await page.goto("/");
+  for (const id of IDS) {
+    await scrollToScene(page, id, "start");
+    for (const opacity of await lastSteps(page, id)) expect(opacity, `${id} at its start`).toBeLessThan(0.5);
+    await scrollToScene(page, id, "end");
+    expect((await opacities(page, `#layer-${id} .step`)).every((o) => o === 1), `${id} at its end`).toBe(true);
+    expect((await opacities(page, `#layer-${id} .transient`)).every((o) => o === 0), `${id} transients at its end`).toBe(true);
+  }
+});
+
+test("transient states show mid-scene", async ({ page }) => {
+  await page.goto("/");
+  for (const fig of ["data-built", "platform-built"]) {
+    const id = fig.replace(/-built$/, "");
+    const transients = page.locator(`[data-fig=${fig}] .transient`);
+    const seen = new Set<number>();
+    const [start, end] = await page.locator(`#layer-${id}`).evaluate((el) => [Number((el as HTMLElement).dataset.scrollStart), Number((el as HTMLElement).dataset.scrollEnd)]);
+    for (let i = 1; i < 20; i++) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), start + ((end - start) * i) / 20);
+      await frames(page);
+      (await transients.evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)))).forEach((o, n) => o > 0.5 && seen.add(n));
+    }
+    expect(seen.size, fig).toBe(await transients.count());
+  }
+});
+
+test("the gauge marks the layer on screen", async ({ page }) => {
+  await page.goto("/");
+  for (const id of IDS) {
+    await scrollToScene(page, id, "start");
+    await expect(page.locator(".gauge li.is-active")).toHaveCount(1);
+    await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", id);
+    await expect(page.locator(".gauge li.is-active a")).toHaveAttribute("aria-current", "true");
+  }
+});
+
+test("without JavaScript every figure shows its final frame", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  expect((await opacities(page, "#stack .step")).every((o) => o === 1)).toBe(true);
+  expect((await opacities(page, "#stack .transient")).every((o) => o === 0)).toBe(true);
+  await context.close();
+});
+
+test("the site's CSP allows the motion", async ({ page, baseURL }) => {
+  await withSiteCsp(page, baseURL!);
+  await page.goto("/");
+  for (const id of IDS) await scrollToScene(page, id, "middle");
+  expect(await cspViolations(page)).toEqual([]);
+  // The policy really applied: an inline style set by markup would have been reported.
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<style>body{}</style>"));
+  await expect.poll(() => cspViolations(page)).not.toEqual([]);
+});
+
+test("motion is bundled from this site and stays small", async ({ page, baseURL }) => {
+  const scripts: { url: string; bytes: number }[] = [];
+  page.on("response", async (response) => {
+    if (response.request().resourceType() === "script") scripts.push({ url: response.url(), bytes: (await response.body()).length });
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const { url } of scripts) expect(url.startsWith(`${baseURL}/_astro/`), url).toBe(true);
+  expect(scripts.reduce((sum, s) => sum + s.bytes, 0)).toBeLessThan(150_000);
+});
+
+// --- Review Focus --------------------------------------------------------------------------
+
+for (const [width, height] of [[1280, 600], [740, 360]] as const) {
+  test(`a scene taller than the screen is not pinned and stays readable (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator("#layer-hardware")).toHaveAttribute("data-scroll-end", /\d/);
+    for (const id of IDS) {
+      const scene = page.locator(`#layer-${id}`);
+      const tall = await scene.evaluate((el) => el.getBoundingClientRect().height > window.innerHeight);
+      if (tall) expect(await scene.evaluate((el) => Boolean(el.closest(".pin-spacer"))), `${id} pinned`).toBe(false);
+      for (const paragraph of await scene.locator(".half p").all()) {
+        await paragraph.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+        await frames(page);
+        const covered = await paragraph.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.left + 4, box.top + box.height / 2);
+          return box.top < 0 || box.bottom > window.innerHeight || !(hit && el.contains(hit));
+        });
+        expect(covered, `${id}: ${await paragraph.textContent()}`).toBe(false);
+      }
+    }
+  });
+}
+
+test("opening the page at a layer marks it and shows its figures", async ({ page }) => {
+  await page.goto("/#layer-platform");
+  await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", "platform");
+  const visible = await opacities(page, "[data-fig=platform-built] .step");
+  expect(visible.some((o) => o === 1)).toBe(true);
+});
+
+test("after a resize to a phone the scenes still end on their final frame", async ({ page }) => {
+  await page.goto("/");
+  const before = await page.locator("#layer-data").getAttribute("data-scroll-end");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(page.locator("#layer-data")).not.toHaveAttribute("data-scroll-end", before!);
+  await scrollToScene(page, "data", "end");
+  expect((await opacities(page, "#layer-data .step")).every((o) => o === 1)).toBe(true);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("nav links land on their section with scenes pinned", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#layer-hardware")).toHaveAttribute("data-scroll-end", /\d/);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journey", exact: true }).click();
+  await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+  await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeLessThanOrEqual(80);
+});
+
+test("on a phone each figure finishes while it is still on screen", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await expect(page.locator("#layer-hardware")).toHaveAttribute("data-scroll-end", /\d/);
+  for (const id of ["product", "data", "platform"]) {
+    for (const half of ["built", "researched"]) {
+      const figure = page.locator(`[data-fig=${id}-${half}]`);
+      // The figure's bottom at 35% of the screen: most of it is still in view.
+      await figure.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.35, behavior: "instant" }));
+      await frames(page);
+      await frames(page);
+      const steps = await figure.locator(".step").evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
+      expect(steps.every((o) => o === 1), `${id}-${half}`).toBe(true);
+    }
+  }
+});
