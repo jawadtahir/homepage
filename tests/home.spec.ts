@@ -158,7 +158,7 @@ test("field notes only show entries that have a URL", async ({ page }) => {
   }
 });
 
-// --- §4 Research: the PhD tools -------------------------------------------------------
+// --- §4 Research and teaching: the PhD tools --------------------------------------------
 
 test("research opens with the three tools from the PhD", async ({ page }) => {
   await page.goto("/");
@@ -230,7 +230,7 @@ test("degrees say what was studied", async ({ page }) => {
   }
 });
 
-// --- §5 Research and teaching -------------------------------------------------------------
+// --- §4 Research and teaching: papers and teaching ---------------------------------------
 
 test("§4 features three papers and folds the rest", async ({ page }) => {
   await page.goto("/");

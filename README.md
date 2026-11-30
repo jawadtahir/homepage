@@ -6,17 +6,22 @@ site served by unprivileged nginx on the self-hosted cluster
 
 ## Editing content
 
-The page is a "Field report": a personal introduction first, then numbered
-sections (§1 Now, §2 Platform, §3 Roots, §4 Journey, §5 Research and teaching),
-a toolbox appendix, the latest blog posts and contact. Each section is a
-component in `src/components/`; all text lives in two files, so no code changes
-are needed to edit it:
+The page opens with a personal introduction, then has two parts. **Part I · What
+I'm building**: §1 AI and data systems (the Daisytuner work and AIRel, which is
+live) and §2 the platform Jawad builds and runs. **Part II · What I've done**: §3
+Journey, §4 Research and teaching, §5 Writing, then a toolbox appendix and
+contact. Each section is a component in `src/components/`; all text lives in two
+files, so no code changes are needed to edit it:
 
-- `src/data/site.yaml`: the hero (`intro`, `contents`), `now`, `platform`,
-  `field_notes` (blog posts; one without a `url` is not shown), `roots`,
-  `chapters` (work and study together; shown newest first by each entry's
-  `end`, `YYYY-MM` or `present`), `teaching`, `toolbox`, `contact_line`,
-  links, the meta `description`, and the operator's address for the legal pages
+- `src/data/site.yaml`: the hero (`intro`: greeting, headline and its underlined
+  `headline_mark`, facts), `now` (intro, `daisytuner`, `airel` with its
+  `features`), `platform` (intro and `features`; the target design, never with
+  sizes or vendor names), `field_notes` (blog posts; one without a `url` is not
+  shown), `research` (intro and the PhD `tools`), `chapters` (work and study
+  together; shown newest first by each entry's `end`, `YYYY-MM` or `present`;
+  each chapter's `place` and `years` read "Place · years"), `teaching` (`when`
+  optional), `writing_intro`, `toolbox`, `contact_line`, links, the meta
+  `description`, and the operator's address for the legal pages
 - `src/data/publications.yaml`: publications, newest first; `featured: true`
   shows a paper in full, the rest are folded away
 
@@ -24,6 +29,19 @@ Facts come from the CV. The diagrams (`src/components/figures/`) are inline SVG
 coloured only through the `.fig-*` classes in `src/styles/global.css`, so they
 follow the light and dark themes; never give them `style=""` attributes (the
 Content-Security-Policy blocks them). Colours are in `src/styles/tokens.css`.
+
+Fig. 1 and Fig. 2 play as the visitor scrolls: each sits in a `Story`
+(`src/components/Story.astro`) beside its feature list, and its elements carry
+`step s-*` classes whose keyframes, in the figure's own `<style>`, run on the
+story's view timeline (`--airel`, `--cluster`). Every element is drawn in its
+final state, so browsers without scroll-driven animations, and visitors who ask
+for reduced motion, see the finished picture. Write the animation longhands
+(`animation-name`, `animation-timeline`, …), never the `animation` shorthand: the
+CSS minifier folds the two into a declaration browsers reject.
+
+Links to other sites open in a new tab and show a small "↗": spread
+`linkAttrs(href)` (`src/lib/links.ts`) on every `<a>`. Links in the page body
+are always underlined.
 The fonts (Source Serif 4, IBM Plex Mono) come from the `@fontsource` packages
 and are bundled into `/_astro/`, so nothing is loaded from other servers.
 
@@ -46,7 +64,8 @@ after changing it, run `node scripts/make-icons.mjs` to redraw `favicon.ico`
 and `apple-touch-icon.png`. `/sitemap.xml` and `/robots.txt` are generated
 from the pages in `src/pages/`. Latest blog posts are read from the blog's RSS feed
 when the site is built (`BLOG_FEED_URL`, default `https://jawadtahir.de/rss/`);
-if the feed is unreachable the section is left out.
+if the feed is unreachable the posts are left out, but the Writing section and
+its intro stay.
 
 The legal notice (`src/pages/impressum.astro`) and privacy policy
 (`src/pages/datenschutz.astro`) describe what the site does: no cookies, no
@@ -65,7 +84,8 @@ npm run check                     # type check
 ```
 
 The tests build the site against `tests/fixtures/feed.xml` and check content,
-links, WCAG 2.1 AA (axe), layout at 375/768/1280 px (screenshots in
+links, WCAG 2.1 AA (axe, on the settled page), the scroll-played figures,
+a build with the feed unreachable, layout at 320/375/768/1280 px (screenshots in
 `test-results/`), the portrait (sizes, formats, no metadata), link previews,
 sitemap, robots.txt and icons, that nothing is loaded from other sites, and
 that no inline script would be blocked by the Content-Security-Policy in
