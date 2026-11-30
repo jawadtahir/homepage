@@ -82,55 +82,11 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
   expect(small!.y + small!.height).toBeLessThanOrEqual(heading!.y);
 });
 
-// --- §1 Now -----------------------------------------------------------------------------
-
-test("§1 opens with what Jawad builds, not who employs him", async ({ page }) => {
-  await page.goto("/");
-  const now = page.locator("#now");
-  await expect(now.getByRole("heading", { level: 2 })).toHaveText("AI and data systems that keep working when a piece fails");
-  await expect(now.locator("p:not(.label)").first()).not.toHaveText(/independent|since december|employ/i);
-  await expect(now).toContainText("Daisytuner");
-  await expect(now).toContainText("vLLM");
-});
-
-test("AIRel is live and one click away", async ({ page }) => {
-  await page.goto("/");
-  const now = page.locator("#now");
-  await expect(now.getByRole("heading", { level: 3 })).toHaveText("AIRel");
-  await expect(now.getByTestId("live")).toHaveText("Live");
-  const fit = now.getByRole("link", { name: "Check my fit for a job" });
-  await expect(fit).toHaveAttribute("href", site.links.match);
-  await expect(fit).toHaveAttribute("target", "_blank");
-  await expect(now.getByRole("link", { name: "Try it now" })).toHaveCount(0);
-  await expect(now.getByTestId("feature-label")).toHaveText([
-    "Hybrid LLMs", "RAG", "Grounding", "Distributed processing", "Distributed data", "Shipping",
-  ]);
-  await expect(now.getByRole("link", { name: "View my CV" })).toHaveAttribute("href", site.links.cv);
-});
-
-test("AIRel promises grounded CVs and cover letters, on distributed workers and data", async ({ page }) => {
-  await page.goto("/");
-  const now = page.locator("#now");
-  const feature = (label: string) => now.locator("li", { has: page.getByTestId("feature-label").getByText(label, { exact: true }) });
-  await expect(now).toContainText("grounded CV and cover letter");
-  await expect(feature("Grounding")).toContainText("CV or cover letter");
-  await expect(feature("Distributed processing")).toContainText("distributed workers");
-  await expect(feature("Distributed data")).toContainText("MongoDB, Qdrant and MinIO");
-  await expect(feature("Distributed data")).toContainText("replicas");
-  await expect(now.locator("svg")).toContainText("CV + cover letter");
-});
+// --- the stack ---------------------------------------------------------------------------
 
 test("no case study anywhere", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("body")).not.toContainText(/case study/i);
-});
-
-test("figure 1 has an accessible name, a caption and the steps of the story", async ({ page }) => {
-  await page.goto("/");
-  const figure = page.locator("#now figure");
-  await expect(figure.getByRole("img", { name: /AIRel/ })).toBeVisible();
-  await expect(figure.locator("figcaption")).toHaveText(/^Fig\. 1: what AIRel does with a job ad$/);
-  for (const text of ["Qwen", "Ollama · GPU", "grounding check", "every line sourced"]) await expect(figure.locator("svg")).toContainText(text);
 });
 
 test("figures switch colours in dark mode", async ({ page }) => {
@@ -142,35 +98,6 @@ test("figures switch colours in dark mode", async ({ page }) => {
   const dark = await stroke();
   expect(dark).not.toBe(light);
   expect(dark).toBe(await page.evaluate(() => getComputedStyle(document.body).color));
-});
-
-// --- §2 Platform ------------------------------------------------------------------------
-
-test("§2 is the platform Jawad builds and runs, on Kubernetes", async ({ page }) => {
-  await page.goto("/");
-  const platform = page.locator("#platform");
-  await expect(platform.getByRole("heading", { level: 2 })).toHaveText("A highly available Kubernetes platform across cloud and on-prem");
-  await expect(platform.getByTestId("feature-label")).toHaveText([
-    "Kubernetes", "High availability", "Replication", "Secure network", "Worker pool", "Local LLMs", "Everything as code",
-  ]);
-  const figure = platform.locator("figure");
-  await expect(figure.getByRole("img", { name: /platform/i })).toBeVisible();
-  await expect(figure.locator("figcaption")).toHaveText("Fig. 2: the platform I build and run");
-  for (const text of ["cloud A", "cloud B", "cloud C", "secure network", "on-prem workers", "cloud workers", "one Kubernetes cluster", "GPU: local LLMs"]) {
-    await expect(figure.locator("svg")).toContainText(text);
-  }
-});
-
-test("field notes only show entries that have a URL", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#platform")).toBeVisible();
-  const published = site.field_notes.filter((note) => note.url);
-  const notes = page.getByTestId("field-note");
-  await expect(notes).toHaveCount(published.length);
-  if (published.length === 0) await expect(page.locator("#platform").getByText("Field notes")).toHaveCount(0);
-  for (const [i, note] of published.entries()) {
-    await expect(notes.nth(i).getByRole("link", { name: note.title })).toHaveAttribute("href", note.url!);
-  }
 });
 
 // --- §4 Research and teaching: the PhD tools --------------------------------------------
@@ -275,7 +202,7 @@ test("§4 features three papers and folds the rest", async ({ page }) => {
 
 test("the copy reads cleanly: no comma splice, no tense mix", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#platform")).toContainText("One cluster runs everything: the apps, their data stores and the models.");
+  await expect(page.locator("#layer-platform")).toContainText("One Kubernetes cluster runs the apps, their data stores and the models.");
   await expect(page.locator("#research")).not.toContainText("Co-chaired");
 });
 
@@ -369,45 +296,18 @@ test("a tall section is fully visible soon after it enters, not only once it fit
   await expect.poll(() => chapter.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
 });
 
-test("the hybrid feature matches production: Qwen, then Gemini, then Ollama on the GPU", async ({ page }) => {
-  await page.goto("/");
-  const hybrid = page.locator("#now li", { has: page.getByTestId("feature-label").getByText("Hybrid LLMs") });
-  for (const word of ["Qwen", "Gemini", "Ollama", "GPU"]) await expect(hybrid).toContainText(word);
-});
-
-test("every control-plane node in Fig. 2 is connected to the secure network", async ({ page }) => {
-  await page.goto("/");
-  const svg = page.locator("#platform svg");
-  const boxes = await svg.locator(".s-cpA rect, .s-cpB rect, .s-cpC rect").evaluateAll((rects) =>
-    rects.map((r) => { const b = (r as SVGRectElement).getBBox(); return { left: b.x, right: b.x + b.width, bottom: b.y + b.height }; }),
-  );
-  const links = await svg.locator("line.fig-dashed").evaluateAll((lines) =>
-    lines.map((l) => ({ x1: Number(l.getAttribute("x1")), x2: Number(l.getAttribute("x2")), y1: Number(l.getAttribute("y1")), y2: Number(l.getAttribute("y2")) })),
-  );
-  expect(boxes).toHaveLength(3);
-  for (const box of boxes) {
-    const linked = links.some((l) => l.x1 === l.x2 && l.x1 > box.left && l.x1 < box.right && Math.min(l.y1, l.y2) === box.bottom);
-    expect(linked, JSON.stringify(box)).toBe(true);
-  }
-});
-
 test("the platform says what runs locally without giving away its size", async ({ page }) => {
   await page.goto("/");
-  const platform = page.locator("#platform");
+  const platform = page.locator("#layer-platform");
+  const hardware = page.locator("#layer-hardware");
   await expect(platform).toContainText("Kubernetes");
   // The local-model work stays: open models deployed and tuned on GPU.
-  await expect(platform).toContainText("deploy and tune");
-  const text = (await platform.textContent()) ?? "";
+  await expect(hardware).toContainText("deploy and tune");
+  const text = `${await platform.textContent()} ${await hardware.textContent()}`;
   expect(text).not.toMatch(/wireguard/i);
   // No sizes: no counts of cores, memory, cards, nodes or machines, and no "under my desk".
   expect(text).not.toMatch(/\b\d+\s*(GB|CPU|cores?|nodes?|workers?|machines?|networks?)\b/i);
   expect(text).not.toMatch(/worker 2|two networks|under my desk|a second machine|small cluster/i);
-});
-
-test("sections are numbered through both parts", async ({ page }) => {
-  await page.goto("/");
-  const labels = { now: "§1", platform: "§2", journey: "§3", research: "§4", writing: "§5", toolbox: "Appendix A" };
-  for (const [id, label] of Object.entries(labels)) await expect(page.locator(`#${id} .section-label`)).toContainText(label);
 });
 
 for (const [width, min, max] of [[320, 9, 99], [375, 10, 99], [1280, 0, 18]] as const) {

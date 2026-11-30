@@ -14,7 +14,10 @@ contact. Each section is a component in `src/components/`; all text lives in two
 files, so no code changes are needed to edit it:
 
 - `src/data/site.yaml`: the hero (`intro`: greeting, headline and its underlined
-  `headline_mark`, facts), `now` (intro, `daisytuner`, `airel` with its
+  `headline_mark`, facts; `hero_steps`, the ticker), `stack` (six layers, top to
+  bottom: `id`, `name`, `short` for the hero, `title`, `built { where, text, live,
+  link }` and `researched { where, voice, text, venue, url, link_label }`, optional
+  `posts` shown once they have a `url`), `now` (intro, `daisytuner`, `airel` with its
   `features`), `platform` (intro and `features`; the target design, never with
   sizes or vendor names), `field_notes` (blog posts; one without a `url` is not
   shown), `research` (intro and the PhD `tools`), `chapters` (work and study
@@ -25,10 +28,16 @@ files, so no code changes are needed to edit it:
 - `src/data/publications.yaml`: publications, newest first; `featured: true`
   shows a paper in full, the rest are folded away
 
-Facts come from the CV. The diagrams (`src/components/figures/`) are inline SVG
-coloured only through the `.fig-*` classes in `src/styles/global.css`, so they
-follow the light and dark themes; never give them `style=""` attributes (the
-Content-Security-Policy blocks them). Colours are in `src/styles/tokens.css`.
+Facts come from the CV. Each layer has two figures in `src/components/figures/`
+(`<Layer>Built.astro`, `<Layer>Researched.astro`, listed in `index.ts`, framed by
+`Figure.astro`): inline SVG coloured only through the `.fig-*` classes in
+`src/styles/global.css`, so they follow the light and dark themes; never give them
+`style=""` attributes (the Content-Security-Policy blocks them). Colours are in
+`src/styles/tokens.css`. Every figure is drawn in its final frame. Its story is
+marked up, not scripted: `class="step" data-step="n"` elements play in order,
+a `step` line or path with `data-draw` is drawn along its stroke, and
+`class="transient" data-step="n" data-until="m"` elements (a crash, an outage)
+show only from step n to m and are hidden in the final frame.
 
 Fig. 1 and Fig. 2 move for every visitor, including those who ask for reduced
 motion (a deliberate choice: the figures are the story). Each sits in a `Story`

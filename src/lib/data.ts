@@ -21,7 +21,8 @@ export interface Layer {
   short: string;
   /** The scene title: one line that states the point. */
   title: string;
-  built: { where: string; text: string; link?: { label: string; url: string } };
+  /** `live` marks a system visitors can use now. */
+  built: { where: string; text: string; live?: boolean; link?: { label: string; url: string } };
   /** `voice` is a first-person opening line; without a `url` the work is shown unlinked. */
   researched: { where: string; voice: string; text: string; venue: string; url?: string; link_label: string };
   /** Blog posts about the layer; one without a url (an unpublished draft) is not shown. */

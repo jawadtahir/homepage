@@ -1,12 +1,10 @@
 ---
-/** The homepage: who Jawad is, then Part I (what he is building) and Part II (what he has done). */
+/** The homepage: who Jawad is, then the stack he builds and researches, top to bottom. */
 import Contact from "../components/Contact.astro";
 import Hero from "../components/Hero.astro";
 import Journey from "../components/Journey.astro";
-import Now from "../components/Now.astro";
-import PartHead from "../components/PartHead.astro";
-import Platform from "../components/Platform.astro";
 import Research from "../components/Research.astro";
+import Stack from "../components/Stack.astro";
 import Toolbox from "../components/Toolbox.astro";
 import Writing from "../components/Writing.astro";
 import Base from "../layouts/Base.astro";
@@ -16,10 +14,7 @@ import Base from "../layouts/Base.astro";
     <Hero />
   </div>
 
-  <PartHead id="building" n="I" title="What I'm building" />
-  <Now />
-  <Platform />
-  <PartHead id="done" n="II" title="What I've done" />
+  <Stack />
   <Journey />
   <Research />
   <Writing />

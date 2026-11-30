@@ -405,7 +405,8 @@ test("clicking an in-page link stays on the page", async ({ page, context }) => 
 
 test("links in the page body are underlined", async ({ page }) => {
   await page.goto("/");
-  const plain = await page.locator("main a:not(.btn)").evaluateAll((links) =>
+  // Navigation (the stack's layer gauge) is not running text, like the header's nav.
+  const plain = await page.locator("main a:not(.btn):not(nav a)").evaluateAll((links) =>
     links.filter((a) => !getComputedStyle(a).textDecorationLine.includes("underline")).map((a) => a.textContent?.trim()),
   );
   expect(plain).toEqual([]);

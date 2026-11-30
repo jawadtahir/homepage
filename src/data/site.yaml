@@ -59,6 +59,7 @@ stack:
     title: A live system you can use now
     built:
       where: AIRel
+      live: true
       text: >-
         Paste a job ad and get a grounded CV and cover letter, every claim traced back to
         a source. It is live: try it with your own job ad.

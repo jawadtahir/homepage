@@ -1,0 +1,74 @@
+---
+/**
+ * Platform, built (formerly Fig. 2): the platform Jawad builds and runs. Requests come in
+ * through a control plane on three cloud providers, cross a secure network and reach workers
+ * on-prem and in the cloud. Then cloud B goes down and traffic keeps flowing through the other
+ * two; the final frame has all three up. The target design, without sizes or vendor names.
+ */
+import Figure from "./Figure.astro";
+---
+<Figure fig="platform-built" height={262} title="The platform: a highly available control plane on three cloud providers, a secure network, and workers on-prem and in the cloud, all one Kubernetes cluster; when one provider goes down, traffic keeps flowing through the other two" caption="The platform I build and run">
+  <g class="step" data-step="1">
+    <text x="160" y="12" text-anchor="middle">internet</text>
+    <g class="cp"><rect class="fig-box" x="8" y="30" width="92" height="46" /><text x="16" y="48">cloud A</text><text class="fig-muted" x="16" y="66">API · Envoy</text></g>
+    <g class="cp"><rect class="fig-box" x="114" y="30" width="92" height="46" /><text x="122" y="48">cloud B</text><text class="fig-muted" x="122" y="66">API · Envoy</text></g>
+    <g class="cp"><rect class="fig-box" x="220" y="30" width="92" height="46" /><text x="228" y="48">cloud C</text><text class="fig-muted" x="228" y="66">API · Envoy</text></g>
+  </g>
+
+  <g class="step" data-step="2">
+    <line class="fig-line fig-note fig-dashed" x1="160" y1="76" x2="160" y2="110" />
+    <rect class="fig-mask" x="52" y="83" width="216" height="16" />
+    <text class="fig-note" x="160" y="94" text-anchor="middle">highly available control plane</text>
+  </g>
+
+  <g class="step" data-step="3">
+    <line class="fig-line fig-note fig-dashed" x1="8" y1="110" x2="312" y2="110" />
+    <line class="fig-line fig-note fig-dashed" x1="30" y1="76" x2="30" y2="110" />
+    <line class="fig-line fig-note fig-dashed" x1="290" y1="76" x2="290" y2="110" />
+    <text class="fig-note" x="160" y="126" text-anchor="middle">secure network</text>
+    <line class="fig-line fig-note fig-dashed" x1="82" y1="110" x2="82" y2="140" />
+    <line class="fig-line fig-note fig-dashed" x1="238" y1="110" x2="238" y2="140" />
+  </g>
+
+  <g class="step" data-step="4">
+    <rect class="fig-box fig-card" x="16" y="140" width="140" height="80" />
+    <rect class="fig-box fig-card" x="12" y="144" width="140" height="80" />
+    <rect class="fig-box fig-card" x="8" y="148" width="140" height="80" />
+    <text x="16" y="166">on-prem workers</text>
+    <text class="fig-muted" x="16" y="184">GPU: local LLMs</text>
+    <text class="fig-muted" x="16" y="200">replicated storage</text>
+    <rect class="fig-box fig-card" x="172" y="140" width="140" height="80" />
+    <rect class="fig-box fig-card" x="168" y="144" width="140" height="80" />
+    <rect class="fig-box fig-card" x="164" y="148" width="140" height="80" />
+    <text x="172" y="166">cloud workers</text>
+    <text class="fig-muted" x="172" y="184">apps: AIRel · blog</text>
+    <text class="fig-muted" x="172" y="200">scale on demand</text>
+    <text x="160" y="252" text-anchor="middle">one Kubernetes cluster</text>
+  </g>
+
+  <!-- Cloud B goes down and comes back; meanwhile the note replaces the control-plane label. -->
+  <g class="transient" data-step="5" data-until="6">
+    <rect class="fig-mask" x="115" y="31" width="90" height="44" />
+    <line class="fig-line fig-note" x1="118" y1="34" x2="202" y2="72" />
+    <line class="fig-line fig-note" x1="202" y1="34" x2="118" y2="72" />
+    <rect class="fig-mask" x="52" y="83" width="216" height="16" />
+    <text class="fig-note" x="160" y="94" text-anchor="middle">cloud B down · still serving</text>
+  </g>
+
+  <circle class="fig-dot fig-flow flow-a" cx="160" cy="16" r="3.5" />
+  <circle class="fig-dot fig-flow flow-b" cx="160" cy="16" r="3.5" />
+  <circle class="fig-dot fig-flow flow-c" cx="160" cy="16" r="3.5" />
+</Figure>
+
+<style>
+  /* Packets loop internet → a control-plane node → the secure network → a worker pool. */
+  .flow-a { animation: cp-run-a 3s linear infinite; }
+  .flow-b { animation: cp-run-b 3s linear -1s infinite; }
+  .flow-c { animation: cp-run-c 3s linear -2s infinite; }
+  @keyframes cp-run-a { 0% { cx: 160px; cy: 16px; opacity: 0; } 8% { opacity: 1; } 30% { cx: 30px; cy: 30px; }
+                        60% { cx: 30px; cy: 110px; } 92% { cx: 82px; cy: 148px; opacity: 1; } 100% { cx: 82px; cy: 148px; opacity: 0; } }
+  @keyframes cp-run-b { 0% { cx: 160px; cy: 16px; opacity: 0; } 8% { opacity: 1; } 30% { cx: 160px; cy: 30px; }
+                        60% { cx: 160px; cy: 110px; } 92% { cx: 238px; cy: 148px; opacity: 1; } 100% { cx: 238px; cy: 148px; opacity: 0; } }
+  @keyframes cp-run-c { 0% { cx: 160px; cy: 16px; opacity: 0; } 8% { opacity: 1; } 30% { cx: 290px; cy: 30px; }
+                        60% { cx: 290px; cy: 110px; } 92% { cx: 238px; cy: 148px; opacity: 1; } 100% { cx: 238px; cy: 148px; opacity: 0; } }
+</style>

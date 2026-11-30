@@ -1,0 +1,28 @@
+---
+/** Data, researched: PGVal injects a fault into a stream pipeline and checks the processing guarantee. */
+import Figure from "./Figure.astro";
+---
+<Figure fig="data-researched" height={200} title="PGVal: a fault is injected into a Kafka Streams, Flink or Storm pipeline, and what went in is compared with what came out" caption="PGVal breaks the infrastructure on purpose">
+  <g class="step" data-step="1">
+    <text class="fig-muted" x="160" y="20" text-anchor="middle">Kafka Streams · Flink · Storm</text>
+    <rect class="fig-box" x="10" y="44" width="80" height="40" />
+    <text x="18" y="68">source</text>
+    <line class="fig-line" x1="90" y1="64" x2="120" y2="64" />
+    <rect class="fig-box" x="120" y="44" width="80" height="40" />
+    <text x="128" y="68">operator</text>
+    <line class="fig-line" x1="200" y1="64" x2="230" y2="64" />
+    <rect class="fig-box" x="230" y="44" width="80" height="40" />
+    <text x="238" y="68">sink</text>
+  </g>
+  <g class="transient" data-step="2" data-until="3">
+    <rect class="fig-box fig-note" x="120" y="44" width="80" height="40" />
+    <text class="fig-note" x="160" y="104" text-anchor="middle">⚡ fault injected</text>
+  </g>
+  <g class="step" data-step="3">
+    <rect class="fig-box" x="10" y="120" width="300" height="70" />
+    <text x="18" y="142">PGVal</text>
+    <text class="fig-muted" x="18" y="160">compares what went in</text>
+    <text class="fig-muted" x="18" y="176">with what came out</text>
+  </g>
+  <text class="step fig-note" data-step="4" x="302" y="142" text-anchor="end">guarantee kept?</text>
+</Figure>
