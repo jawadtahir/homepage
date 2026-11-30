@@ -101,7 +101,9 @@ Every push to `main` runs `.github/workflows/deploy.yml` on the cluster's
 `homepage-deploy` runner: the `test` stage of the `Dockerfile` runs the
 Playwright suite, the `production` image is pushed to the in-cluster registry,
 its tag is recorded in self-hosting-blog (`k8s/base/homepage/homepage.yaml`)
-and the site is updated at https://about.jawadtahir.de. It is public, so every
-push to `main` is live within minutes, but search engines are told not to index
-it (Envoy sends `X-Robots-Tag: noindex`). It becomes the landing page
-`jawadtahir.de` once it is ready, when the blog moves to `blog.jawadtahir.de`.
+and the site is updated at https://jawadtahir.de, the landing page, within
+minutes. The blog lives at `blog.jawadtahir.de`. The site's route in
+self-hosting-blog (`k8s/base/homepage/homepage.yaml`) lists the homepage's own
+paths and redirects every other path to the blog, so a new top-level file or
+folder in `public/` or `src/pages/` needs a line there too, or it will
+redirect to the blog instead of being served.

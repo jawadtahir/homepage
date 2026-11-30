@@ -1,7 +1,6 @@
 # Test, build and deploy the homepage to the home cluster.
-#   push to main -> https://about.jawadtahir.de (public, not indexed: Envoy
-#   sends X-Robots-Tag: noindex). It becomes the landing page jawadtahir.de
-#   at the cutover (self-hosting-blog: k8s/base/homepage, Phase 7b).
+#   push to main -> https://jawadtahir.de, the landing page (routes in
+#   self-hosting-blog: k8s/base/homepage; the blog is at blog.jawadtahir.de).
 #
 # Runs on the `homepage-deploy` ARC runner scale set (a fresh pod per job; see
 # k8s/cluster/ci in jawadtahir/self-hosting-blog). Build, tag and deploy logic
