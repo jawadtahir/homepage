@@ -71,7 +71,7 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
   expect(await size()).toEqual({ width: 240, height: 240 });
   // A caption about the person in the photo, not a numbered figure.
   const caption = page.locator(".polaroid figcaption");
-  await expect(caption).toHaveText("Jawad, on a rare day away from the terminal");
+  await expect(caption).toHaveText("On a rare day away from the terminal");
 
   const alt = (await portrait.getAttribute("alt")) ?? "";
   const h1 = await page.getByRole("heading", { level: 1 }).textContent();
