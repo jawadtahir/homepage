@@ -4,11 +4,10 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { parse } from "yaml";
 import type { Site } from "../src/lib/data";
+import { BANNED } from "./helpers/terms";
 
 const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
 const layer = (id: string) => site.stack.find((l) => l.id === id)!;
-/** Product names the figures and beats must not use (generic terms instead). */
-export const BANNED = /Qdrant|BM25|Redis|Kafka|Flink|Storm|Envoy|WireGuard|Ollama|vLLM|Gemini|Qwen/;
 
 test("every layer tells two stories", () => {
   expect(site.stack.map((l) => l.id)).toEqual(["product", "ai", "data", "platform", "network", "hardware"]);

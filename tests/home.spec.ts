@@ -194,7 +194,7 @@ test("the journey folds teaching in", async ({ page }) => {
 
 test("the copy reads cleanly: no comma splice, no tense mix", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#layer-platform")).toContainText("One Kubernetes cluster runs the apps, their data stores and the models.");
+  await expect(page.locator("#layer-platform")).toContainText("one Kubernetes cluster whose control plane runs on three cloud providers");
   await expect(page.locator("main")).not.toContainText("Co-chaired");
 });
 

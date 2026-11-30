@@ -1,0 +1,36 @@
+---
+/** Product 1: a commit goes from my machine to GitHub, to my own runner in the cluster, into the registry, and out live. */
+import Figure from "./Figure.astro";
+---
+<Figure fig="product-1" beats={6} height={300} title="A commit leaves my machine after its tests, GitHub queues the pipeline and hands it to my own runner inside the Kubernetes cluster, which tests and builds the images into the cluster's registry; the new version rolls out and is live" caption="From a commit to production">
+  <path class="fig-line" d="M0 106 H144 L136 115 H8 Z" />
+  <g class="node"><rect class="fig-box" data-focus="1" x="8" y="28" width="128" height="72" />
+    <text x="16" y="46">my machine</text><text class="fig-muted" x="16" y="64">git commit</text>
+    <text class="fig-note" data-beat="1" x="16" y="86">✓ tests</text></g>
+  <g class="node"><rect class="fig-box" data-focus="2" x="204" y="28" width="128" height="72" />
+    <text x="212" y="46">GitHub</text><text class="fig-muted" x="212" y="64">repo · workflow</text>
+    <text class="fig-note" data-beat="2" x="212" y="86">queued</text></g>
+  <path id="product-1-push" class="fig-line" d="M136 64 H204" />
+  <text class="fig-muted" x="152" y="56">push</text>
+
+  <path id="product-1-job" class="fig-line fig-note fig-dashed" data-beat="3" d="M268 100 V120 H150 V160" />
+  <text class="fig-muted" data-beat="3" x="276" y="116">job</text>
+  <g class="node"><rect class="fig-box" x="8" y="132" width="324" height="160" />
+    <text x="16" y="150">Kubernetes cluster</text>
+    <g class="node"><rect class="fig-box" data-focus="3" x="16" y="160" width="150" height="62" />
+      <text x="24" y="178">my CI runner</text>
+      <text class="fig-note" data-beat="3" x="24" y="196">✓ tests</text>
+      <text class="fig-note" data-beat="4" x="24" y="214">✓ images</text></g>
+    <g class="node"><rect class="fig-box" data-focus="4" x="182" y="160" width="142" height="62" />
+      <text x="190" y="178">registry</text>
+      <text class="fig-muted" data-beat="4" x="190" y="196">date-commit tag</text></g>
+    <path id="product-1-image" class="fig-line" d="M166 191 H182" />
+    <g class="node"><rect class="fig-box" data-focus="5 6" x="16" y="230" width="308" height="54" />
+      <text class="fig-muted transient" data-beat="1" data-until="5" x="24" y="252">app · previous version</text>
+      <text data-beat="5" x="24" y="252">app · new version</text>
+      <text class="fig-note" data-beat="6" x="24" y="274">● live</text>
+      <text class="fig-note" data-beat="6" x="316" y="274" text-anchor="end">airel.jawadtahir.de</text></g>
+  </g>
+  <g class="token" data-path="product-1-push product-1-job" data-beat="2 3"><circle class="fig-dot" cx="150" cy="160" r="5" /></g>
+  <g class="token" data-path="product-1-image" data-beat="4"><rect class="fig-chip" x="176" y="185" width="12" height="12" /></g>
+</Figure>

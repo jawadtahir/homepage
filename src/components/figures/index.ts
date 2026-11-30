@@ -1,25 +1,25 @@
-/** Each layer's two figures: what was built there and what was researched there. */
+/** Each layer's two story figures, in the order the stories are told. */
 import type { LayerId } from "../../lib/data";
-import AiBuilt from "./AiBuilt.astro";
-import AiResearched from "./AiResearched.astro";
-import DataBuilt from "./DataBuilt.astro";
-import DataResearched from "./DataResearched.astro";
-import HardwareBuilt from "./HardwareBuilt.astro";
-import HardwareResearched from "./HardwareResearched.astro";
-import NetworkBuilt from "./NetworkBuilt.astro";
-import NetworkResearched from "./NetworkResearched.astro";
-import PlatformBuilt from "./PlatformBuilt.astro";
-import PlatformResearched from "./PlatformResearched.astro";
-import ProductBuilt from "./ProductBuilt.astro";
-import ProductResearched from "./ProductResearched.astro";
+import AiFailover from "./AiFailover.astro";
+import AiRag from "./AiRag.astro";
+import DataPgval from "./DataPgval.astro";
+import DataRequeue from "./DataRequeue.astro";
+import HardwareGpu from "./HardwareGpu.astro";
+import HardwareScheduling from "./HardwareScheduling.astro";
+import NetworkFaults from "./NetworkFaults.astro";
+import NetworkMesh from "./NetworkMesh.astro";
+import PlatformChallenger from "./PlatformChallenger.astro";
+import PlatformHa from "./PlatformHa.astro";
+import ProductPta from "./ProductPta.astro";
+import ProductShip from "./ProductShip.astro";
 
-type Component = typeof ProductBuilt;
+type Component = typeof ProductShip;
 
-export const figures: Record<LayerId, { built: Component; researched: Component }> = {
-  product: { built: ProductBuilt, researched: ProductResearched },
-  ai: { built: AiBuilt, researched: AiResearched },
-  data: { built: DataBuilt, researched: DataResearched },
-  platform: { built: PlatformBuilt, researched: PlatformResearched },
-  network: { built: NetworkBuilt, researched: NetworkResearched },
-  hardware: { built: HardwareBuilt, researched: HardwareResearched },
+export const figures: Record<LayerId, [Component, Component]> = {
+  product: [ProductShip, ProductPta],
+  ai: [AiRag, AiFailover],
+  data: [DataPgval, DataRequeue],
+  platform: [PlatformHa, PlatformChallenger],
+  network: [NetworkFaults, NetworkMesh],
+  hardware: [HardwareGpu, HardwareScheduling],
 };

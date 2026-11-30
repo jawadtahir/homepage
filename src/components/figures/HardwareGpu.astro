@@ -1,0 +1,26 @@
+---
+/** Hardware 1: AIRel sends a request to the model server; the open model is in GPU memory; tokens stream back; a pipeline benchmarks each model. */
+import Figure from "./Figure.astro";
+---
+<Figure fig="hardware-1" beats={4} height={240} title="Open models on my GPU: AIRel sends a request to the model server, the open model is loaded into GPU memory, tokens stream back, and a pipeline benchmarks each model I deploy and tune" caption="Open models on a GPU I run">
+  <g class="node"><rect class="fig-box" data-focus="1" x="8" y="12" width="92" height="40" /><text x="16" y="36">AIRel</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1 3" x="150" y="12" width="182" height="120" />
+    <text x="158" y="30">model server</text>
+    <g class="node"><rect class="fig-box" data-focus="2" x="158" y="40" width="166" height="56" />
+      <text x="166" y="58">GPU memory</text>
+      <rect class="fig-chip" data-beat="2" x="166" y="68" width="120" height="8" />
+      <text class="fig-muted" data-beat="2" x="166" y="90">open model loaded</text></g>
+  </g>
+  <path id="hardware-1-req" class="fig-line" d="M100 32 H150" />
+  <path class="fig-line" d="M150 112 H54 V52" />
+  <text class="fig-note" data-beat="3" x="60" y="128">tokens</text>
+  <g class="flow" data-beat="3"><circle class="fig-dot flow-dot t-1" r="3" /><circle class="fig-dot flow-dot t-1 later" r="3" /></g>
+  <path class="fig-line" data-beat="4" d="M240 132 V172" />
+  <g class="node"><rect class="fig-box" data-focus="4" x="8" y="172" width="324" height="56" />
+    <text x="16" y="192">benchmark pipeline</text><text class="fig-muted" data-beat="4" x="16" y="212">every model I deploy and tune</text></g>
+  <g class="token" data-path="hardware-1-req" data-beat="1"><circle class="fig-dot" cx="150" cy="32" r="5" /></g>
+</Figure>
+
+<style>
+  .t-1 { offset-path: path("M150 112 H54 V52"); }
+</style>

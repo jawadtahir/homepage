@@ -1,0 +1,20 @@
+---
+/** Network 2: a visitor's request reaches the edge proxy, crosses the encrypted network to an on-prem worker, the app answers, the response goes back. */
+import Figure from "./Figure.astro";
+---
+<Figure fig="network-2" beats={4} height={260} title="One encrypted network: a visitor's request reaches the edge proxy in the cloud, which terminates TLS, travels over the encrypted private network to an on-prem worker where the app answers, and the response goes back the same way; every node is on this one network" caption="One encrypted network, cloud and on-prem">
+  <g class="node"><rect class="fig-box" x="8" y="12" width="92" height="36" /><text x="16" y="34">visitor</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1" x="124" y="12" width="208" height="52" />
+    <text x="132" y="32">edge proxy, cloud</text><text class="fig-muted" data-beat="1" x="132" y="52">TLS ends here</text></g>
+  <g class="node"><rect class="fig-box" data-focus="4" x="8" y="96" width="92" height="36" /><text x="16" y="118">cloud node</text></g>
+  <g class="node"><rect class="fig-box" data-focus="2 3" x="124" y="150" width="208" height="52" />
+    <text x="132" y="170">on-prem worker</text><text class="fig-muted" data-beat="3" x="132" y="190">the app answers</text></g>
+  <path id="network-2-in" class="fig-line" d="M100 30 H124" />
+  <path id="network-2-down" class="fig-line fig-note fig-dashed" d="M228 64 V150" />
+  <path id="network-2-back" class="fig-line fig-note fig-dashed" data-beat="4" d="M300 150 V100 H112 V30 H100" />
+  <path class="fig-line fig-note fig-dashed" d="M100 114 H228" />
+  <text class="fig-note" data-beat="2" x="232" y="128">encrypted</text>
+  <text class="fig-note" data-beat="4" x="8" y="232">every node, cloud or on-prem, on one network</text>
+  <g class="token" data-path="network-2-in network-2-down" data-beat="1 2"><circle class="fig-dot" cx="228" cy="150" r="5" /></g>
+  <g class="token" data-path="network-2-back" data-beat="4"><circle class="fig-dot" cx="100" cy="30" r="5" /></g>
+</Figure>

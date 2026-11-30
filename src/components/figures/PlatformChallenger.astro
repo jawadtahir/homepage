@@ -1,0 +1,31 @@
+---
+/** Platform 2: Challenger deploys every team's solution on shared Kubernetes, streams the benchmark data, measures and publishes. */
+import Figure from "./Figure.astro";
+---
+<Figure fig="platform-2" beats={5} height={270} title="Challenger: teams submit solutions, Challenger deploys each one on shared, multi-tenant Kubernetes, streams the benchmark data to every solution, measures them and publishes the results; sharing the cluster raised resource efficiency by 50%" caption="Every team's system on one shared cluster">
+  <g class="node"><rect class="fig-box" data-focus="1" x="8" y="12" width="92" height="36" /><text x="16" y="34">team A</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1" x="124" y="12" width="92" height="36" /><text x="132" y="34">team B</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1" x="240" y="12" width="92" height="36" /><text x="248" y="34">team C</text></g>
+  <path id="platform-2-a" class="fig-line" d="M54 48 V72" /><path id="platform-2-b" class="fig-line" d="M170 48 V72" /><path id="platform-2-c" class="fig-line" d="M286 48 V72" />
+  <g class="node"><rect class="fig-box" data-focus="2" x="8" y="72" width="324" height="44" />
+    <text x="16" y="92">Challenger</text><text class="fig-muted" data-beat="2" x="16" y="108">deploys every solution</text></g>
+  <path class="fig-line" d="M170 116 V136" />
+  <text class="fig-note" data-beat="3" x="180" y="131">benchmark data</text>
+  <g class="node"><rect class="fig-box" data-focus="3 5" x="8" y="136" width="324" height="68" />
+    <text x="16" y="154">shared Kubernetes</text>
+    <g class="node"><rect class="fig-box" data-beat="2" x="16" y="164" width="96" height="30" /><text data-beat="2" x="24" y="184">solution A</text></g>
+    <g class="node"><rect class="fig-box" data-beat="2" x="122" y="164" width="96" height="30" /><text data-beat="2" x="130" y="184">solution B</text></g>
+    <g class="node"><rect class="fig-box" data-beat="2" x="228" y="164" width="96" height="30" /><text data-beat="2" x="236" y="184">solution C</text></g>
+  </g>
+  <g class="flow" data-beat="3"><circle class="fig-dot flow-dot s-1" r="3" /><circle class="fig-dot flow-dot s-1 later" r="3" /></g>
+  <path class="fig-line" data-beat="4" d="M110 204 V220" />
+  <g class="node"><rect class="fig-box" data-focus="4" x="8" y="220" width="206" height="40" /><text data-beat="4" x="16" y="244">results, per team</text></g>
+  <text class="fig-note" data-beat="5" x="332" y="244" text-anchor="end">efficiency +50%</text>
+  <g class="token" data-path="platform-2-a" data-beat="1"><rect class="fig-chip" x="48" y="66" width="12" height="12" /></g>
+  <g class="token" data-path="platform-2-b" data-beat="1"><rect class="fig-chip" x="164" y="66" width="12" height="12" /></g>
+  <g class="token" data-path="platform-2-c" data-beat="1"><rect class="fig-chip" x="280" y="66" width="12" height="12" /></g>
+</Figure>
+
+<style>
+  .s-1 { offset-path: path("M170 116 V136"); }
+</style>

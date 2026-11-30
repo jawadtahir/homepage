@@ -96,6 +96,11 @@ section { padding: 3.5rem 0; }
 }
 @keyframes reveal { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
 
-/* Transient figure states (a crash, an outage) are not part of the final frame: hidden until
-   src/scripts/motion.ts plays them. */
+/* Story figures (see figures/Figure.astro). Without the script every figure shows its final
+   frame: transient states (a crash, an outage) hidden, interrupted ones shown, flows still. */
 .transient { opacity: 0; }
+.fig .is-focus { stroke: var(--pencil-mark); stroke-width: 2; }
+.flow-dot { offset-rotate: 0deg; animation: flow-ride 1.6s linear infinite; animation-play-state: paused; }
+.flow.is-flowing .flow-dot { animation-play-state: running; }
+.flow-dot.later { animation-delay: -.8s; }
+@keyframes flow-ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }

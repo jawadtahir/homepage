@@ -1,0 +1,73 @@
+---
+/**
+ * One visual story: its kind and title, an intro, then the figure (sticky beside the beats on
+ * wide screens, above them on phones) and the beats, each one change in the figure.
+ * src/scripts/motion.ts plays the change when its beat reaches the trigger line.
+ */
+import type { LayerId, Story } from "../lib/data";
+import { linkAttrs } from "../lib/links";
+import { figures } from "./figures";
+
+interface Props {
+  layer: LayerId;
+  /** 0 for the first story, 1 for the second. */
+  index: 0 | 1;
+  story: Story;
+}
+const { layer, index, story } = Astro.props;
+const Figure = figures[layer][index];
+const id = `${layer}-${index + 1}`;
+---
+<div class="story" data-story={id} data-testid="story" data-beat-current="0" aria-labelledby={`story-${id}`}>
+  <p class="label story-kind">Story {index + 1} · {story.kind}</p>
+  <h3 id={`story-${id}`}>{story.title}</h3>
+  <p class="story-intro">{story.intro}</p>
+  <div class="story-body">
+    <div class="story-fig"><Figure /></div>
+    <ol class="beats">
+      {story.beats.map((beat, i) => <li class="beat" data-beat={i + 1}>{beat}</li>)}
+    </ol>
+  </div>
+  {(story.venue || story.link) && (
+    <p class="story-link">
+      {story.venue && <span class="venue">{story.venue}</span>}
+      {story.link && <a href={story.link.url} {...linkAttrs(story.link.url)}>{story.link.label}</a>}
+    </p>
+  )}
+</div>
+
+<style>
+  .story { padding: 2.2rem 0 1rem; }
+  .story + .story { border-top: 1px dashed var(--rule-soft); }
+  .story-kind { margin: 0 0 .3rem; color: var(--pencil); }
+  h3 { margin: 0 0 .6rem; font: 700 clamp(1.3rem, 2.5vw, 1.65rem)/1.2 var(--serif); }
+  .story-intro { margin: 0 0 1.6rem; max-width: 62ch; color: var(--ink-soft); }
+  .story-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2.4rem; align-items: start; }
+  /* The figure stays in view, about centred, while its beats scroll past. */
+  .story-fig { position: sticky; top: max(1.5rem, calc(50vh - 18rem)); }
+  .beats { list-style: none; margin: 0; padding: 0 0 32vh; }
+  .beat { margin: 0 0 26vh; padding: .25rem 0 .25rem 1rem; border-left: 3px solid var(--rule-soft); font-size: 1.05rem; }
+  .beat:first-child { margin-top: 20vh; }
+  /* Once the script plays the story, only the current beat is in full ink. */
+  :global(.story.is-live) .beat { color: var(--muted); transition: color .25s, border-color .25s; }
+  :global(.story.is-live) .beat:global(.is-current) { color: var(--ink); border-color: var(--pencil-mark); }
+  .story-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; margin: 0; font-size: .97em; }
+  .venue { font: 600 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pencil);
+           border: 1px solid var(--pencil); border-radius: 2px; padding: .1rem .4rem; }
+  @media (max-width: 720px) {
+    .story-body { grid-template-columns: 1fr; gap: .5rem; }
+    /* Under the gauge strip, at most 45% of the screen; the beats scroll beneath it. */
+    .story-fig { top: 3.4rem; z-index: 1; background: var(--paper); padding-bottom: .4rem; max-height: 45vh; }
+    .story-fig :global(svg) { max-height: calc(45vh - 4.6rem); }
+    /* A thinner frame on phones keeps figure text at 9px or more on a 320px screen. */
+    .story-fig :global(.fig) { padding: .25rem; }
+    .beat { margin-bottom: 30vh; }
+    .beat:first-child { margin-top: 12vh; }
+    .beats { padding-bottom: 22vh; }
+  }
+  /* On a short screen a sticky figure would cover the beats: it scrolls with the page. */
+  @media (max-height: 699px) {
+    .story-fig { position: static; max-height: none; }
+    .story-fig :global(svg) { max-height: none; }
+  }
+</style>
