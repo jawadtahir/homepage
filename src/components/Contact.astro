@@ -1,15 +1,16 @@
 ---
 /** Contact: the fit check first (the hiring manager's next step), then the usual ways to reach Jawad. */
+import { linkAttrs } from "../lib/links";
 import { site } from "../lib/data";
 import SectionHead from "./SectionHead.astro";
 ---
 <SectionHead id="contact" label="Contact" title={site.contact_line}>
-  <a class="btn" href={site.links.match}>Check my fit for your job</a>
+  <a class="btn" href={site.links.match} {...linkAttrs(site.links.match)}>Check my fit for your job</a>
   <p class="links">
     <a href="#contact" data-email-user={site.email_user} data-email-domain={site.email_domain}>Email me</a> ·
-    <a href={site.links.github}>GitHub</a> ·
-    <a href={site.links.linkedin}>LinkedIn</a> ·
-    <a href={site.links.scholar}>Google Scholar</a>
+    <a href={site.links.github} {...linkAttrs(site.links.github)}>GitHub</a> ·
+    <a href={site.links.linkedin} {...linkAttrs(site.links.linkedin)}>LinkedIn</a> ·
+    <a href={site.links.scholar} {...linkAttrs(site.links.scholar)}>Google Scholar</a>
   </p>
   <p class="availability">{site.availability}</p>
 </SectionHead>

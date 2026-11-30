@@ -355,3 +355,41 @@ test("nginx keeps no access log (visitor IPs are not stored by the site)", async
   // Server-wide, not only for /healthz: the server block's own access_log line.
   expect(conf).toMatch(/server \{[^}]*?\n    access_log off;/s);
 });
+
+// --- links ---------------------------------------------------------------------------------
+
+test("every link to another site opens a new tab; in-page links stay", async ({ page }) => {
+  await page.goto("/");
+  const external = await page.locator('a[href^="http"]').evaluateAll((links) =>
+    links.map((a) => ({ href: a.getAttribute("href"), target: a.getAttribute("target"), rel: a.getAttribute("rel") ?? "" })),
+  );
+  expect(external.length).toBeGreaterThan(5);
+  for (const link of external) {
+    expect(link.target, link.href!).toBe("_blank");
+    expect(link.rel, link.href!).toContain("noopener");
+  }
+  const local = await page.locator('a[href^="#"], a[href^="/"]').evaluateAll((links) => links.map((a) => a.getAttribute("target")));
+  expect(local.length).toBeGreaterThan(5);
+  for (const target of local) expect(target).toBeNull();
+});
+
+test("clicking an in-page link stays on the page", async ({ page, context }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Platform", exact: true }).click();
+  await expect(page).toHaveURL(/#platform$/);
+  expect(context.pages()).toHaveLength(1);
+});
+
+test("links in the page body are underlined", async ({ page }) => {
+  await page.goto("/");
+  const plain = await page.locator("main a:not(.btn)").evaluateAll((links) =>
+    links.filter((a) => !getComputedStyle(a).textDecorationLine.includes("underline")).map((a) => a.textContent?.trim()),
+  );
+  expect(plain).toEqual([]);
+});
+
+test("external links show an arrow that is not part of their name", async ({ page }) => {
+  await page.goto("/");
+  const github = page.locator("#contact").getByRole("link", { name: "GitHub", exact: true });
+  expect(await github.evaluate((a) => getComputedStyle(a, "::after").content)).toContain("↗");
+});

@@ -1,5 +1,6 @@
 ---
 /** §2 Platform: the self-hosted cluster, and blog posts written about it (published ones only). */
+import { linkAttrs } from "../lib/links";
 import { site } from "../lib/data";
 import ClusterFigure from "./figures/ClusterFigure.astro";
 import SectionHead from "./SectionHead.astro";
@@ -18,7 +19,7 @@ const notes = site.field_notes.filter((note) => note.url);
           <p class="label">Field notes</p>
           <ul class="notes">
             {notes.map((note) => (
-              <li data-testid="field-note"><span class="label">{note.topic}</span><a href={note.url}>{note.title}</a></li>
+              <li data-testid="field-note"><span class="label">{note.topic}</span><a href={note.url} {...linkAttrs(note.url)}>{note.title}</a></li>
             ))}
           </ul>
         </>

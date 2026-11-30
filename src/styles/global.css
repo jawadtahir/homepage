@@ -8,6 +8,12 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.65 var(--serif); -webkit-font-smoothing: antialiased; }
 a { color: var(--ink); text-decoration-color: var(--pencil-mark); text-underline-offset: 3px; }
 a:hover { color: var(--pencil); }
+/* Links in the page body always look like links. Links to other sites open a new tab
+   (src/lib/links.ts) and carry a small arrow; the empty alt text keeps it out of the link's name. */
+main a:not(.btn) { text-decoration-line: underline; }
+a[target="_blank"]:not(.btn)::after { content: "\2197" / ""; display: inline-block; margin-left: .15em;
+                                      font: .8em/1 var(--mono); text-decoration: none; }
+.more a[target="_blank"]::after { content: none; } /* these already end in an arrow */
 :focus-visible { outline: 2px solid var(--pencil); outline-offset: 3px; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
 .mono { font-family: var(--mono); }

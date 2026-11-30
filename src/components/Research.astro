@@ -1,5 +1,6 @@
 ---
 /** §5 Research and teaching: three featured papers, the rest folded away, and teaching. */
+import { linkAttrs } from "../lib/links";
 import { publications, site } from "../lib/data";
 import SectionHead from "./SectionHead.astro";
 
@@ -13,7 +14,7 @@ const rest = publications.filter((pub) => !pub.featured);
         {featured.map((pub) => (
           <li data-testid="featured">
             <span class="label">{pub.venue} · {pub.year}</span>
-            <a href={pub.url}>{pub.title}</a>
+            <a href={pub.url} {...linkAttrs(pub.url)}>{pub.title}</a>
           </li>
         ))}
       </ol>
@@ -23,12 +24,12 @@ const rest = publications.filter((pub) => !pub.featured);
           {rest.map((pub) => (
             <li data-testid="publication">
               <span class="year">{pub.year}</span>
-              <div><a href={pub.url}>{pub.title}</a><span class="venue">{pub.venue}</span></div>
+              <div><a href={pub.url} {...linkAttrs(pub.url)}>{pub.title}</a><span class="venue">{pub.venue}</span></div>
             </li>
           ))}
         </ol>
       </details>
-      <p class="more"><a href={site.links.scholar}>All publications on Google Scholar <span aria-hidden="true">→</span></a></p>
+      <p class="more"><a href={site.links.scholar} {...linkAttrs(site.links.scholar)}>All publications on Google Scholar <span aria-hidden="true">→</span></a></p>
     </div>
     <div>
       <p class="label">Teaching</p>
@@ -46,14 +47,14 @@ const rest = publications.filter((pub) => !pub.featured);
   .featured { list-style: none; margin: 0 0 1.2rem; padding: 0; }
   .featured li { border-top: 1px solid var(--ink); padding: .7rem 0 .9rem; }
   .featured .label { display: block; color: var(--pencil); }
-  .featured a { font-size: 1.1rem; font-weight: 600; text-decoration: none; }
+  .featured a { font-size: 1.1rem; font-weight: 600; }
   .featured a:hover { text-decoration: underline; text-decoration-color: var(--pencil-mark); }
   details { border-top: 1px solid var(--rule-soft); padding-top: .7rem; }
   summary { cursor: pointer; font: 600 14px/1.4 var(--mono); color: var(--ink); }
   .pubs { list-style: none; margin: .8rem 0 0; padding: 0; }
   .pubs li { display: grid; grid-template-columns: 3.5rem 1fr; gap: .8rem; padding: .5rem 0; font-size: .93em; }
   .year { font: 13px var(--mono); color: var(--muted); padding-top: .1rem; }
-  .pubs a { text-decoration: none; }
+  .pubs a { }
   .venue { display: block; color: var(--muted); font-size: .9em; }
   .more { margin: 1.2rem 0 0; font-size: .95em; }
   .teaching { list-style: none; margin: .4rem 0 0; padding: 0; }

@@ -1,5 +1,6 @@
 ---
 /** The three newest blog posts, read from the feed at build time; left out if the feed is unreachable. */
+import { linkAttrs } from "../lib/links";
 import { site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
 import SectionHead from "./SectionHead.astro";
@@ -13,18 +14,18 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
       {posts.map((post) => (
         <li data-testid="post">
           <time class="label" datetime={post.date.toISOString().slice(0, 10)}>{monthFormat.format(post.date)}</time>
-          <a href={post.url}>{post.title}</a>
+          <a href={post.url} {...linkAttrs(post.url)}>{post.title}</a>
         </li>
       ))}
     </ul>
-    <p class="more"><a href={site.links.blog}>All posts on the blog <span aria-hidden="true">→</span></a></p>
+    <p class="more"><a href={site.links.blog} {...linkAttrs(site.links.blog)}>All posts on the blog <span aria-hidden="true">→</span></a></p>
   </SectionHead>
 )}
 
 <style>
   .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; }
   .posts li { border-top: 2px solid var(--pencil-mark); padding-top: .7rem; }
-  .posts a { display: block; margin-top: .2rem; font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+  .posts a { display: block; margin-top: .2rem; font-size: 1.15rem; font-weight: 600; }
   .posts a:hover { text-decoration: underline; text-decoration-color: var(--pencil-mark); }
   .more { margin: 1.4rem 0 0; font-size: .95em; }
   @media (max-width: 720px) { .posts { grid-template-columns: 1fr; gap: 1.2rem; } }

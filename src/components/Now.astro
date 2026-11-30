@@ -1,5 +1,6 @@
 ---
 /** §1 Now: what Jawad is building today, with AIRel as the featured case. */
+import { linkAttrs } from "../lib/links";
 import { site } from "../lib/data";
 import AirelFigure from "./figures/AirelFigure.astro";
 import SectionHead from "./SectionHead.astro";
@@ -21,8 +22,8 @@ const { now } = site;
         ))}
       </ul>
       <div class="actions">
-        <a class="btn" href={site.links.match}>Check my fit for your job</a>
-        <a class="btn-link" href={site.links.cv}>View my CV</a>
+        <a class="btn" href={site.links.match} {...linkAttrs(site.links.match)}>Check my fit for your job</a>
+        <a class="btn-link" href={site.links.cv} {...linkAttrs(site.links.cv)}>View my CV</a>
       </div>
     </div>
   </div>

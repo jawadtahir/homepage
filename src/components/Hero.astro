@@ -4,6 +4,7 @@
  * red-pencil phrase, a row of plain facts, one line about today, two actions, the
  * polaroid portrait, and an "In this report" list that gives a reason to scroll.
  */
+import { linkAttrs } from "../lib/links";
 import { site } from "../lib/data";
 import Polaroid from "./Polaroid.astro";
 
@@ -20,7 +21,7 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
     <p class="line">{intro.line}</p>
     <div class="actions">
       <a class="btn" href="#now">Start reading <span class="arrow" aria-hidden="true">↓</span></a>
-      <a class="btn-link" href={site.links.match}>Check my fit for your job</a>
+      <a class="btn-link" href={site.links.match} {...linkAttrs(site.links.match)}>Check my fit for your job</a>
     </div>
   </div>
   <Polaroid caption={site.portrait_caption} />
@@ -49,7 +50,6 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   .contents .label { margin: 0 0 .3rem; }
   .contents ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem 1.5rem; }
   .contents .n { font: 600 13px var(--mono); color: var(--pencil); margin-right: .5rem; }
-  .contents a { text-decoration: none; }
   .contents a:hover { text-decoration: underline; text-decoration-color: var(--pencil-mark); }
 
   @media (max-width: 900px) { .contents ol { grid-template-columns: repeat(2, 1fr); } }
