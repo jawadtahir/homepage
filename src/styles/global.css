@@ -78,14 +78,14 @@ section { padding: 3.5rem 0; }
 /* --- scroll reveal ---------------------------------------------------------------------
    Visible by default. Only browsers with scroll-driven animations, for visitors who have
    not asked for reduced motion, fade elements in as they enter; finished after the first
-   120px, so a section taller than the screen is not left half-faded while being read. */
+   48px, so nothing already on screen, and no section taller than the screen, is left half-faded. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal { animation: reveal linear both; }
     /* A separate rule, so the CSS minifier cannot fold the timeline into the shorthand
        (browsers reject that). It must also win over the shorthand, which resets the
        timeline to auto: hence the doubled class. */
-    .reveal.reveal { animation-timeline: view(); animation-range: entry 0px entry 120px; }
+    .reveal.reveal { animation-timeline: view(); animation-range: entry 0px entry 48px; }
   }
 }
 @keyframes reveal { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }

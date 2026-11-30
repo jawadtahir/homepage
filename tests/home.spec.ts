@@ -252,6 +252,22 @@ test("revealed content ends fully visible when scrolled to", async ({ page }) =>
   }
 });
 
+test("content on screen when the page loads is fully visible, not half-faded", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [width, height] of [[1280, 720], [1280, 800], [375, 700]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    // Anything whose top sits 48px or more inside the screen is being read, so it is not faded.
+    const faded = await page.locator(".reveal").evaluateAll((els) =>
+      els
+        .filter((el) => el.getBoundingClientRect().top <= window.innerHeight - 48)
+        .filter((el) => Number(getComputedStyle(el).opacity) < 1)
+        .map((el) => el.textContent?.trim().slice(0, 40)),
+    );
+    expect(faded, `${width}×${height}`).toEqual([]);
+  }
+});
+
 test("a tall section is fully visible soon after it enters, not only once it fits on screen", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 375, height: 700 });
