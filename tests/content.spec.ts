@@ -33,6 +33,7 @@ test("the stack keeps the platform claims sized-free", () => {
   expect(text).not.toMatch(/\b\d+\s*(GB|CPU|cores?|nodes?|workers?|machines?|networks?|GPUs)\b/i);
   expect(text).not.toMatch(/wireguard|case study|under my desk/i);
   expect(text).not.toMatch(/\bGPUs\b/);
+  expect(text).not.toMatch(/GPU (workers|machines|nodes)/i); // one GPU worker, not a fleet
 });
 
 test("the AI layer names the real failover order", () => {

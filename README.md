@@ -35,7 +35,9 @@ Facts come from the CV. Each layer has two figures in `src/components/figures/`
 marked up, not scripted: `class="step" data-step="n"` elements play in order,
 a `step` line or path with `data-draw` is drawn along its stroke, and
 `class="transient" data-step="n" data-until="m"` elements (a crash, an outage)
-show only from step n to m and are hidden in the final frame.
+show only from step n to m and are hidden in the final frame; `class="interrupted"`
+elements with the same attributes are the opposite (drawn visible, hidden from
+step n to m, like packets through a cloud that is down).
 
 The figures move for every visitor, including those who ask for reduced motion
 (a deliberate choice: the figures are the story). `src/scripts/motion.ts` uses
@@ -44,7 +46,11 @@ Content-Security-Policy allows GSAP's CSSOM style writes, and `tests/motion.spec
 checks this under the real policy from `nginx.conf`). It turns each figure's
 `step` markup into a timeline. A scene that fits the screen is pinned while its two
 figures play side by side; a taller one scrolls normally and each figure plays as it
-passes, finishing while it is still on screen. The gauge marks the layer on screen.
+passes, finishing while it is still on screen. The gauge marks the layer whose
+scene started last; a link to a pinned scene (the gauge, a shared `#layer-…` URL)
+lands at the end of its pin, so the visitor sees it finished. The hero's request
+loops on its own clock, pauses off screen, and has a Pause/Play button (WCAG
+2.2.2), shown only when the script runs.
 Everything is rebuilt after a resize. The script only sets the starting states, so
 without it every figure shows its final frame. Each scene carries
 `data-scroll-start` and `data-scroll-end`, its scroll range in px, for the tests.

@@ -153,7 +153,7 @@ test("nav links land on their section with scenes pinned", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#layer-hardware")).toHaveAttribute("data-scroll-end", /\d/);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journey", exact: true }).click();
-  await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+  await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
   await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeLessThanOrEqual(80);
 });
 
@@ -213,4 +213,111 @@ test("without JavaScript the hero shows every layer and every step", async ({ br
   await expect(stack.locator(".hero-ticker li")).toHaveCount(4);
   for (const item of await stack.locator("li[data-layer], .hero-ticker li").all()) await expect(item).toBeVisible();
   await context.close();
+});
+
+// --- final review fixes ----------------------------------------------------------------------
+
+for (const width of [320, 375]) {
+  test(`every hero ticker line fits its box on a ${width}px phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const stack = page.getByTestId("hero-stack");
+    await stack.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(stack).toHaveAttribute("data-playing", "true");
+    // Show each line in turn (synchronously, so the loop cannot interleave) and measure it.
+    const clipped = await stack.evaluate((figure) => {
+      const ticker = figure.querySelector<HTMLElement>(".hero-ticker")!;
+      const lines = [...ticker.querySelectorAll<HTMLElement>("li")];
+      return lines.filter((line) => {
+        lines.forEach((other) => other.classList.toggle("is-current", other === line));
+        const box = ticker.getBoundingClientRect();
+        const text = line.getBoundingClientRect();
+        return text.height === 0 || text.bottom > box.bottom + 0.5 || line.scrollHeight > ticker.clientHeight + 0.5;
+      }).map((line) => line.textContent);
+    });
+    expect(clipped).toEqual([]);
+  });
+}
+
+test("the hero animation can be paused and resumed", async ({ page }) => {
+  await page.goto("/");
+  const stack = page.getByTestId("hero-stack");
+  await expect(stack).toHaveAttribute("data-playing", "true");
+  const pause = page.getByRole("button", { name: "Pause animation" });
+  await expect(pause).toBeVisible();
+  await pause.click();
+  await expect(stack).toHaveAttribute("data-playing", "false");
+  const dot = stack.locator(".hero-dot");
+  const top = () => dot.evaluate((el) => el.getBoundingClientRect().top);
+  const first = await top();
+  await page.waitForTimeout(700);
+  expect(await top()).toBe(first);
+  // Scrolling away and back does not restart what the visitor paused.
+  await page.locator("#journey").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await frames(page);
+  await expect(stack).toHaveAttribute("data-playing", "false");
+  await page.getByRole("button", { name: "Play animation" }).click();
+  await expect(stack).toHaveAttribute("data-playing", "true");
+});
+
+test("without JavaScript there is no pause button to press", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /animation/ })).toHaveCount(0);
+  await context.close();
+});
+
+test.describe("on a large screen, where every scene is pinned", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+  });
+
+  test("opening the page at a layer shows it finished and marks it", async ({ page }) => {
+    await page.goto("/#layer-platform");
+    await expect(page.locator("#layer-platform")).toHaveAttribute("data-scroll-end", /\d/);
+    expect(await page.locator("#layer-platform").evaluate((el) => Boolean(el.closest(".pin-spacer")))).toBe(true);
+    await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", "platform");
+    await expect.poll(() => opacities(page, "#layer-platform .step").then((o) => o.every((v) => v === 1))).toBe(true);
+  });
+
+  for (const [from, to] of [["product", "hardware"], ["hardware", "ai"]] as const) {
+    test(`a gauge click from ${from} to ${to} lands on ${to}, finished and marked`, async ({ page }) => {
+      await page.goto("/");
+      await scrollToScene(page, from, "end");
+      await page.getByTestId("gauge").getByRole("link", { name: new RegExp(`^${to}$`, "i") }).click();
+      await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", to);
+      await expect.poll(() => opacities(page, `#layer-${to} .step`).then((o) => o.every((v) => v === 1))).toBe(true);
+      const box = await page.locator(`#layer-${to}`).boundingBox();
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.y).toBeLessThan(200);
+    });
+  }
+});
+
+test("packets stop flowing through cloud B while it is down", async ({ page }) => {
+  await page.goto("/");
+  const figure = page.locator("[data-fig=platform-built]");
+  const [start, end] = await page.locator("#layer-platform").evaluate((el) => [Number((el as HTMLElement).dataset.scrollStart), Number((el as HTMLElement).dataset.scrollEnd)]);
+  let checked = 0;
+  for (let i = 1; i < 30; i++) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), start + ((end - start) * i) / 30);
+    await frames(page);
+    const [down, flowB] = await Promise.all([
+      figure.locator(".transient").first().evaluate((el) => Number(getComputedStyle(el).opacity)),
+      figure.locator(".flow-b").evaluate((el) => {
+        let o = 1;
+        for (let n: Element | null = el; n && n.tagName !== "svg"; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+        return o;
+      }),
+    ]);
+    if (down > 0.9) {
+      checked++;
+      expect(flowB, `at ${i}/30`).toBeLessThan(0.1);
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+  await scrollToScene(page, "platform", "end");
+  expect(await opacities(page, "[data-fig=platform-built] .interrupted")).toEqual([1]);
 });

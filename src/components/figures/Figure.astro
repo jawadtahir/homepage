@@ -4,7 +4,8 @@
  * Figures are drawn in their final state. Inside, `step` elements carry `data-step="n"` (they
  * play in order), a `step` line or path may carry `data-draw` (drawn by its stroke), and
  * `transient` elements carry `data-step="n" data-until="m"`: shown only from step n to m, and
- * hidden in the final frame. src/scripts/motion.ts plays them as the visitor scrolls.
+ * hidden in the final frame; `interrupted` elements (same attributes) are the opposite: drawn
+ * visible and hidden only from step n to m. src/scripts/motion.ts plays them as the visitor scrolls.
  * Colours only through the `.fig-*` classes in global.css, so figures follow the theme.
  */
 interface Props {

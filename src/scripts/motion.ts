@@ -17,13 +17,16 @@ const stepOf = (el: Element, name: "step" | "until") => Number((el as HTMLElemen
 /**
  * A paused timeline, one second long, that plays a figure's story from its markup: `.step`
  * elements fade in at their `data-step` (a `data-draw` one is also drawn along its stroke), and
- * `.transient` elements show from `data-step` to `data-until`. Steps are spread evenly, so the
+ * `.transient` elements show from `data-step` to `data-until`, and `.interrupted` ones (drawn
+ * visible) hide over the same span. Steps are spread evenly, so the
  * two figures of a scene play side by side whatever their number of steps.
  */
 export function stepTimeline(figure: Element): gsap.core.Timeline {
   const steps = [...figure.querySelectorAll(".step")];
   const transients = [...figure.querySelectorAll(".transient")];
-  const count = Math.max(1, ...steps.map((el) => stepOf(el, "step")), ...transients.map((el) => stepOf(el, "until")));
+  const interrupted = [...figure.querySelectorAll(".interrupted")];
+  const spans = [...transients, ...interrupted];
+  const count = Math.max(1, ...steps.map((el) => stepOf(el, "step")), ...spans.map((el) => stepOf(el, "until")));
   const at = (n: number) => (n - 1) / count;
   const length = 0.6 / count;
   const timeline = gsap.timeline({ paused: true, defaults: { ease: "none" } });
@@ -38,6 +41,10 @@ export function stepTimeline(figure: Element): gsap.core.Timeline {
   for (const el of transients) {
     timeline.fromTo(el, { opacity: 0 }, { opacity: 1, duration: length / 2 }, at(stepOf(el, "step")));
     timeline.to(el, { opacity: 0, duration: length / 2 }, at(stepOf(el, "until")));
+  }
+  for (const el of interrupted) {
+    timeline.fromTo(el, { opacity: 1 }, { opacity: 0, duration: length / 2, immediateRender: false }, at(stepOf(el, "step")));
+    timeline.to(el, { opacity: 1, duration: length / 2 }, at(stepOf(el, "until")));
   }
   // Pad to exactly one second, so a figure whose last step is short still ends at the scene's end.
   timeline.set({}, {}, 1);
@@ -69,6 +76,24 @@ function recordRanges() {
   }
 }
 
+/** Marks the layer whose scene is playing, or was the last to start. */
+function markCurrent() {
+  const y = window.scrollY;
+  let current: string | null = null;
+  for (const [scene] of sceneTriggers) if (Number(scene.dataset.scrollStart) <= y + 1) current = scene.dataset.layer ?? null;
+  markGauge(current);
+}
+
+/**
+ * Where a link to a scene should land: a pinned scene at the end of its pin, so it shows its
+ * finished figures with the scene in place; `null` for any other scene, which lands at its top
+ * as the browser would put it.
+ */
+function landingFor(scene: HTMLElement): number | null {
+  const [trigger] = sceneTriggers.get(scene) ?? [];
+  return trigger?.pin ? trigger.end - 1 : null;
+}
+
 /**
  * Builds every scene's triggers. A scene that fits the screen is pinned while both its figures
  * play side by side. A taller one scrolls normally, and each figure plays as it passes, so on
@@ -90,19 +115,9 @@ function buildStack() {
       ));
     }
   }
-  // The gauge marks a scene from when its top passes 80% of the screen (before its first figure
-  // starts) until its bottom does, so exactly one layer is marked at a time. These are created
-  // after the pins, so their positions include the pins' spacers.
-  for (const scene of document.querySelectorAll<HTMLElement>(".scene[data-layer]")) {
-    ScrollTrigger.create({
-      trigger: scene.parentElement?.classList.contains("pin-spacer") ? scene.parentElement : scene,
-      start: "top 80%",
-      end: "bottom 80%",
-      onToggle: (self) => {
-        if (self.isActive) markGauge(scene.dataset.layer ?? null);
-      },
-    });
-  }
+  // The gauge marks the last scene whose scroll range has begun, so exactly one layer is marked
+  // at a time and a scene stays marked through its pin and until the next one starts.
+  ScrollTrigger.create({ trigger: ".scenes", start: "top bottom", end: "bottom top", onUpdate: markCurrent, onRefresh: markCurrent });
   recordRanges();
 }
 
@@ -114,7 +129,10 @@ function buildStack() {
  */
 export function initStack(): void {
   if (!document.querySelector(".scene[data-layer]")) return;
-  ScrollTrigger.addEventListener("refresh", recordRanges);
+  ScrollTrigger.addEventListener("refresh", () => {
+    recordRanges();
+    markCurrent();
+  });
   let context = gsap.context(buildStack);
 
   let timer: number | undefined;
@@ -131,12 +149,27 @@ export function initStack(): void {
     }, 150);
   });
 
+  // Links to a pinned scene (the gauge, a shared #layer-… link) land at the end of its pin.
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#layer-"]');
+    const scene = link && document.getElementById(link.hash.slice(1));
+    const y = scene && landingFor(scene);
+    if (y === null || y === undefined || !link) return;
+    event.preventDefault();
+    history.pushState(null, "", link.hash);
+    window.scrollTo({ top: y });
+  });
+  // A page opened at an anchor is scrolled back to it once the pins have changed its length:
+  // after load, when ScrollTrigger has refreshed and the browser has made its own jump.
   const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
   if (target) {
-    ScrollTrigger.addEventListener("refresh", function back() {
-      ScrollTrigger.removeEventListener("refresh", back);
-      target.scrollIntoView({ behavior: "instant" });
+    const back = () => requestAnimationFrame(() => {
+      const y = target.matches(".scene") ? landingFor(target) : null;
+      if (y === null) target.scrollIntoView({ behavior: "instant" });
+      else window.scrollTo({ top: y, behavior: "instant" });
     });
+    if (document.readyState === "complete") back();
+    else window.addEventListener("load", back, { once: true });
   }
 }
 
@@ -183,12 +216,28 @@ export function initHero(): void {
   loop.to({}, { duration: 1.2 });
   lightHero(layers, ticker, 0, 0);
 
-  const play = (on: boolean) => {
+  // It plays while on screen, unless the visitor paused it (WCAG 2.2.2: anything that moves on
+  // its own for more than five seconds can be paused).
+  const toggle = figure.querySelector<HTMLButtonElement>(".hero-toggle");
+  let paused = false;
+  let onScreen = false;
+  const update = () => {
+    const on = onScreen && !paused;
     if (on) loop.play();
     else loop.pause();
     figure.dataset.playing = String(on);
   };
-  const trigger = ScrollTrigger.create({ trigger: figure, start: "top bottom", end: "bottom top", onToggle: (self) => play(self.isActive) });
-  play(trigger.isActive);
+  const trigger = ScrollTrigger.create({ trigger: figure, start: "top bottom", end: "bottom top", onToggle: (self) => { onScreen = self.isActive; update(); } });
+  onScreen = Boolean(trigger.isActive);
+  update();
+  if (toggle) {
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      toggle.textContent = paused ? "Play animation" : "Pause animation";
+      toggle.setAttribute("aria-pressed", String(paused));
+      update();
+    });
+  }
   window.addEventListener("resize", () => loop.invalidate());
 }

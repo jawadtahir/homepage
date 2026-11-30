@@ -55,9 +55,12 @@ import Figure from "./Figure.astro";
     <text class="fig-note" x="160" y="94" text-anchor="middle">cloud B down · still serving</text>
   </g>
 
-  <circle class="fig-dot fig-flow flow-a" cx="160" cy="16" r="3.5" />
-  <circle class="fig-dot fig-flow flow-b" cx="160" cy="16" r="3.5" />
-  <circle class="fig-dot fig-flow flow-c" cx="160" cy="16" r="3.5" />
+  <!-- Packets flow once the path exists; cloud B's stop while it is down. -->
+  <g class="step" data-step="4">
+    <circle class="fig-dot fig-flow flow-a" cx="160" cy="16" r="3.5" />
+    <g class="interrupted" data-step="5" data-until="6"><circle class="fig-dot fig-flow flow-b" cx="160" cy="16" r="3.5" /></g>
+    <circle class="fig-dot fig-flow flow-c" cx="160" cy="16" r="3.5" />
+  </g>
 </Figure>
 
 <style>

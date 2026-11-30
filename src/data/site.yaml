@@ -154,7 +154,7 @@ stack:
     built:
       where: On-prem GPU and Daisytuner
       text: >-
-        On-prem GPU workers serve open models that I deploy and tune. At Daisytuner I
+        An on-prem GPU worker serves open models that I deploy and tune. At Daisytuner I
         deployed vLLM on on-prem Kubernetes for local LLM inference, with GitHub Actions
         pipelines that run and benchmark ML workloads.
     researched:
