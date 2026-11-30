@@ -139,3 +139,56 @@ export function initStack(): void {
     });
   }
 }
+
+/** Lights one hero layer (or none) and shows one ticker step. */
+function lightHero(layers: HTMLElement[], ticker: HTMLElement[], layer: number, step: number) {
+  layers.forEach((el, i) => el.classList.toggle("is-lit", i === layer));
+  ticker.forEach((el, i) => el.classList.toggle("is-current", i === step));
+}
+
+/**
+ * Loops one request through the hero's stack: the dot travels down to the hardware and back
+ * up, lighting each layer it reaches, while the ticker shows the step the request is on (the
+ * job ad at the top, the evidence at the data layer, the model at the hardware, the CV back at
+ * the top). It runs on its own clock and pauses while the hero is off screen; `data-playing`
+ * says which.
+ */
+export function initHero(): void {
+  const figure = document.querySelector<HTMLElement>(".hero-stack");
+  const dot = figure?.querySelector<HTMLElement>(".hero-dot");
+  if (!figure || !dot) return;
+  const layers = [...figure.querySelectorAll<HTMLElement>("li[data-layer]")];
+  const ticker = [...figure.querySelectorAll<HTMLElement>(".hero-ticker li")];
+  const index = (id: string) => layers.findIndex((el) => el.dataset.layer === id);
+  // Which ticker step starts at which layer, on the way down; the last step is the way back.
+  const stepAt = new Map([[0, 0], [index("data"), 1], [index("hardware"), 2]]);
+  // The dot's offset from its resting place beside the top layer, to sit beside layer i.
+  const yOf = (i: number) => () => layers[i].offsetTop + layers[i].offsetHeight / 2 - (layers[0].offsetTop + layers[0].offsetHeight / 2);
+
+  figure.classList.add("is-playing");
+  const loop = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: "power1.inOut" } });
+  let step = 0;
+  layers.forEach((_, i) => {
+    loop.to(dot, { y: yOf(i), duration: i === 0 ? 0.01 : 0.45 });
+    loop.call(() => {
+      step = stepAt.get(i) ?? step;
+      lightHero(layers, ticker, i, step);
+    });
+    loop.to({}, { duration: i === layers.length - 1 ? 0.9 : 0.25 });
+  });
+  for (let i = layers.length - 2; i >= 0; i--) {
+    loop.to(dot, { y: yOf(i), duration: 0.22 });
+    loop.call(() => lightHero(layers, ticker, i, ticker.length - 1));
+  }
+  loop.to({}, { duration: 1.2 });
+  lightHero(layers, ticker, 0, 0);
+
+  const play = (on: boolean) => {
+    if (on) loop.play();
+    else loop.pause();
+    figure.dataset.playing = String(on);
+  };
+  const trigger = ScrollTrigger.create({ trigger: figure, start: "top bottom", end: "bottom top", onToggle: (self) => play(self.isActive) });
+  play(trigger.isActive);
+  window.addEventListener("resize", () => loop.invalidate());
+}

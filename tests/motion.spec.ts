@@ -173,3 +173,44 @@ test("on a phone each figure finishes while it is still on screen", async ({ pag
     }
   }
 });
+
+// --- the hero: one request travels down the stack and back ---------------------------------
+
+test("the request travels the stack", async ({ page }) => {
+  await page.goto("/");
+  const stack = page.getByTestId("hero-stack");
+  await expect(stack).toHaveAttribute("data-playing", "true");
+  const dot = stack.locator(".hero-dot");
+  const top = () => dot.evaluate((el) => el.getBoundingClientRect().top);
+  const first = await top();
+  await page.waitForTimeout(600);
+  expect(await top()).not.toBe(first);
+  const lit = new Set<string>();
+  for (let i = 0; i < 40 && lit.size < 6; i++) {
+    for (const id of await stack.locator("li.is-lit").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.layer!))) lit.add(id);
+    await expect(stack.locator(".hero-ticker li.is-current")).toHaveCount(1);
+    await page.waitForTimeout(150);
+  }
+  expect([...lit].sort()).toEqual([...IDS].sort());
+});
+
+test("the hero pauses off screen", async ({ page }) => {
+  await page.goto("/");
+  const stack = page.getByTestId("hero-stack");
+  await expect(stack).toHaveAttribute("data-playing", "true");
+  await page.locator("#journey").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await expect(stack).toHaveAttribute("data-playing", "false");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(stack).toHaveAttribute("data-playing", "true");
+});
+
+test("without JavaScript the hero shows every layer and every step", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  const stack = page.getByTestId("hero-stack");
+  await expect(stack.locator("li[data-layer]")).toHaveCount(6);
+  await expect(stack.locator(".hero-ticker li")).toHaveCount(4);
+  for (const item of await stack.locator("li[data-layer], .hero-ticker li").all()) await expect(item).toBeVisible();
+  await context.close();
+});

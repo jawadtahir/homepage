@@ -12,10 +12,8 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByTestId("hero");
   await expect(hero.getByTestId("greeting")).toHaveText("Hi, I'm Jawad.");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "An engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.",
-  );
-  await expect(hero.locator("h1 .mark")).toHaveText("fault-tolerant");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("I build complete AI stacks, and I did a PhD on how they fail.");
+  await expect(hero.locator("h1 .mark")).toHaveText("PhD");
   await expect(hero.getByTestId("fact")).toHaveText([
     /^13\s*years building software$/,
     /^4\s*countries$/,
@@ -23,12 +21,11 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
     /^8\+\s*papers in top-tier venues$/,
     /^1\s*Intel invention award$/,
   ]);
-  await expect(page.getByText("Today I work across")).toHaveCount(0);
-  await expect(page.getByText("In this report")).toHaveCount(0);
-  await expect(hero.getByRole("link", { name: "Scroll to see what I'm building" })).toHaveAttribute("href", "#building");
-  await expect(hero.getByRole("link", { name: "What I've done" })).toHaveCount(0);
+  await expect(hero.getByRole("link", { name: "Scroll down the stack" })).toHaveAttribute("href", "#stack");
   await expect(hero.locator("a.btn")).toHaveCount(1);
-  await expect(hero.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
+  const fit = hero.getByRole("link", { name: "Check my fit for a job" });
+  await expect(fit).toHaveAttribute("href", site.links.match);
+  await expect(fit).toHaveAttribute("target", "_blank");
   // No work (figures, diagrams) before the introduction.
   const figureBeforeH1 = await page.evaluate(() => {
     const h1 = document.querySelector("h1")!;
@@ -39,15 +36,28 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   expect(figureBeforeH1).toBe(false);
 });
 
+test("the hero stack lists the six layers in order", async ({ page }) => {
+  await page.goto("/");
+  const stack = page.getByTestId("hero-stack");
+  await expect(stack.locator("li[data-layer] .layer-name")).toHaveText(["Product", "AI", "Data", "Platform", "Network", "Hardware"]);
+  await expect(stack.locator("li[data-layer] .layer-short")).toHaveText(site.stack.map((layer) => layer.short));
+  await expect(stack.locator(".hero-ticker li")).toHaveText(site.hero_steps);
+  await expect(stack.getByRole("img")).toHaveAccessibleName(/request/i);
+});
+
 test("the hook fits above the fold on a laptop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const hero = page.getByTestId("hero");
+  const layers = hero.getByTestId("hero-stack").locator("li[data-layer]");
   const boxes = [
     await page.getByRole("heading", { level: 1 }).boundingBox(),
     ...(await Promise.all((await hero.getByTestId("fact").all()).map((fact) => fact.boundingBox()))),
-    await hero.getByRole("link", { name: "Scroll to see what I'm building" }).boundingBox(),
-    await hero.getByRole("link", { name: "Check my fit for your job" }).boundingBox(),
+    await hero.getByRole("link", { name: "Scroll down the stack" }).boundingBox(),
+    await hero.getByRole("link", { name: "Check my fit for a job" }).boundingBox(),
+    await layers.nth(0).boundingBox(),
+    await layers.nth(1).boundingBox(),
+    await layers.nth(2).boundingBox(),
   ];
   for (const box of boxes) expect(box!.y + box!.height).toBeLessThanOrEqual(800);
 });
@@ -201,7 +211,7 @@ test("contact leads with the fit check", async ({ page }) => {
   await page.goto("/");
   const contact = page.locator("#contact");
   await expect(contact).toContainText(site.contact_line);
-  await expect(contact.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
+  await expect(contact.getByRole("link", { name: "Check my fit for a job" })).toHaveAttribute("href", site.links.match);
   for (const name of ["Email me", "GitHub", "LinkedIn", "Google Scholar"]) {
     await expect(contact.getByRole("link", { name, exact: true })).toBeVisible();
   }

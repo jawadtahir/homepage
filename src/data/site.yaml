@@ -31,9 +31,9 @@ description: >-
 
 intro:
   greeting: Hi, I'm Jawad.
-  headline: An engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.
+  headline: I build complete AI stacks, and I did a PhD on how they fail.
   # The phrase in the headline that gets the red-pencil underline.
-  headline_mark: fault-tolerant
+  headline_mark: PhD
   facts:
     - { value: "13", label: years building software }
     - { value: "4", label: countries }

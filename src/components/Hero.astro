@@ -1,10 +1,12 @@
 ---
 /**
  * The opening: who Jawad is, before any work. Greeting, the headline with its red-pencil
- * phrase, a row of plain facts, a way into the page and to the fit check, and the polaroid portrait.
+ * phrase, a row of plain facts, a way into the stack and to the fit check, the stack itself
+ * with one request travelling through it, and the polaroid portrait.
  */
 import { site } from "../lib/data";
 import { linkAttrs } from "../lib/links";
+import HeroStack from "./HeroStack.astro";
 import Polaroid from "./Polaroid.astro";
 
 const { intro } = site;
@@ -18,15 +20,16 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
       {intro.facts.map((fact) => <li data-testid="fact"><b>{fact.value}</b> {fact.label}</li>)}
     </ul>
     <div class="actions">
-      <a class="btn" href="#building">Scroll to see what I'm building <span class="arrow" aria-hidden="true">↓</span></a>
-      <a class="btn-link" href={site.links.match} {...linkAttrs(site.links.match)}>Check my fit for your job</a>
+      <a class="btn" href="#stack">Scroll down the stack <span class="arrow" aria-hidden="true">↓</span></a>
+      <a class="btn-link" href={site.links.match} {...linkAttrs(site.links.match)}>Check my fit for a job</a>
     </div>
+    <HeroStack />
   </div>
   <Polaroid caption={site.portrait_caption} />
 </header>
 
 <style>
-  .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; align-items: center; padding: 3rem 0 2rem; }
+  .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; align-items: start; padding: 3rem 0 2rem; }
   .greeting { font: 600 15px/1.2 var(--mono); color: var(--pencil); letter-spacing: .04em; margin: 0 0 .8rem; }
   h1 { font-size: clamp(1.9rem, 3.9vw, 2.9rem); line-height: 1.08; letter-spacing: -.015em; margin: 0 0 1.4rem; font-weight: 700; }
   .mark { text-decoration: underline; text-decoration-color: var(--pencil-mark); text-decoration-thickness: .12em;
