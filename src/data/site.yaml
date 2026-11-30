@@ -98,16 +98,17 @@ stack:
           - An LLM drafts each role's bullets from the evidence that survived.
           - Grounding checks every name, tool and number against its source, and drops what it cannot find.
       - kind: built
-        title: When a model goes down, the answer still comes back
+        title: When both cloud models go down, the answer still comes back
         intro: >-
           AIRel tries a cloud model first, then a second cloud model, then an open model running
           on my own GPU. Only a real outage triggers the switch, never a bad answer.
         beats:
           - Each request goes to the first cloud model.
           - It fails with a timeout, a server error or a rate limit.
-          - AIRel switches to the next tier, here the open model on my GPU, and the request still completes.
-          - The failed tier is skipped for a cooldown, so later requests do not wait on it.
-          - After the cooldown it is tried again.
+          - AIRel switches to the next tier, the second cloud model.
+          - That one is down too.
+          - AIRel falls back to the open model on my GPU, and the request still completes.
+          - Both cloud models sit out a cooldown, so later requests do not wait on them. After it, the first cloud model is tried again.
   - id: data
     name: Data
     short: stream processing

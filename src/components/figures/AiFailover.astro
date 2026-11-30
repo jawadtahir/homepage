@@ -1,25 +1,32 @@
 ---
-/** AI 2: a request goes to cloud model A; A fails; the open model on my GPU answers; A cools down; A is tried again. */
+/** AI 2: a request goes to cloud model A, which fails; then to cloud model B, which is down too; the
+ * open model on my GPU answers; after a cooldown, A is tried again. Each cloud model's subtitle
+ * swaps for its error while it is struck out. */
 import Figure from "./Figure.astro";
 ---
-<Figure fig="ai-2" beats={5} height={250} title="Model failover: a request goes to the first cloud model, which times out; AIRel switches to the open model on my GPU, which answers; the failed model is skipped for a cooldown and then tried again" caption="When a model goes down, the answer still comes back">
+<Figure fig="ai-2" beats={6} height={250} title="Model failover: a request goes to the first cloud model, which times out, then to the second cloud model, which is down too; AIRel falls back to the open model on my GPU, which answers; after a cooldown the first cloud model is tried again" caption="When both cloud models go down, the answer still comes back">
   <g class="node"><rect class="fig-box" x="8" y="86" width="100" height="52" />
     <text x="16" y="106">AIRel</text><text class="fig-muted" data-beat="1" x="16" y="124">a request</text></g>
-  <g class="node"><rect class="fig-box" data-focus="1 2 4 5" x="196" y="12" width="136" height="52" />
-    <text x="204" y="32">cloud model A</text><text class="fig-muted" x="204" y="50">first choice</text></g>
-  <g class="node"><rect class="fig-box" x="196" y="86" width="136" height="52" />
-    <text x="204" y="106">cloud model B</text><text class="fig-muted" x="204" y="124">second</text></g>
-  <g class="node"><rect class="fig-box" data-focus="3" x="196" y="160" width="136" height="52" />
+  <g class="node"><rect class="fig-box" data-focus="1 2 6" x="196" y="12" width="136" height="52" />
+    <text x="204" y="32">cloud model A</text>
+    <text class="fig-muted interrupted" data-beat="2" data-until="6" x="204" y="50">tier 1</text>
+    <text class="fig-note transient" data-beat="2" data-until="6" x="204" y="50">✕ timeout</text></g>
+  <g class="node"><rect class="fig-box" data-focus="3 4" x="196" y="86" width="136" height="52" />
+    <text x="204" y="106">cloud model B</text>
+    <text class="fig-muted interrupted" data-beat="4" data-until="6" x="204" y="124">tier 2</text>
+    <text class="fig-note transient" data-beat="4" data-until="6" x="204" y="124">✕ rate limit</text></g>
+  <g class="node"><rect class="fig-box" data-focus="5" x="196" y="160" width="136" height="52" />
     <text x="204" y="180">open model</text><text class="fig-muted" x="204" y="198">on my GPU</text></g>
-  <path id="ai-2-first" class="fig-line" d="M108 104 C150 104 160 38 196 38" />
-  <path id="ai-2-gpu" class="fig-line" d="M108 122 C150 122 160 186 196 186" />
-  <path id="ai-2-retry" class="fig-line fig-dashed" data-beat="5" d="M108 96 C140 80 150 24 196 24" />
-  <g class="transient" data-beat="2" data-until="5"><line class="fig-strike" x1="198" y1="14" x2="330" y2="62" /><line class="fig-strike" x1="330" y1="14" x2="198" y2="62" /></g>
-  <text class="fig-note transient" data-beat="2" data-until="5" x="116" y="20">✕ timeout</text>
-  <text class="fig-note" data-beat="3" x="204" y="232">✓ answered</text>
-  <text class="fig-note transient" data-beat="4" data-until="5" x="8" y="232">A cooling down</text>
-  <text class="fig-note" data-beat="5" x="8" y="232">A tried again ✓</text>
+  <path id="ai-2-first" class="fig-line" d="M108 100 C150 100 160 38 196 38" />
+  <path id="ai-2-second" class="fig-line" d="M108 112 H196" />
+  <path id="ai-2-gpu" class="fig-line" d="M108 124 C150 124 160 186 196 186" />
+  <path id="ai-2-retry" class="fig-line fig-dashed" data-beat="6" d="M108 92 C140 76 150 24 196 24" />
+  <g class="transient" data-beat="2" data-until="6"><line class="fig-strike" x1="202" y1="28" x2="298" y2="28" /></g>
+  <g class="transient" data-beat="4" data-until="6"><line class="fig-strike" x1="202" y1="102" x2="298" y2="102" /></g>
+  <text class="fig-note" data-beat="5" x="204" y="232">✓ answered</text>
+  <g data-beat="6"><text class="fig-note" x="8" y="214">after a cooldown,</text><text class="fig-note" x="8" y="232">A tried again ✓</text></g>
   <g class="token" data-path="ai-2-first" data-beat="1"><circle class="fig-dot" cx="196" cy="38" r="5" /></g>
-  <g class="token" data-path="ai-2-gpu" data-beat="3"><circle class="fig-dot" cx="196" cy="186" r="5" /></g>
-  <g class="token" data-path="ai-2-retry" data-beat="5"><circle class="fig-dot" cx="196" cy="24" r="5" /></g>
+  <g class="token" data-path="ai-2-second" data-beat="3"><circle class="fig-dot" cx="196" cy="112" r="5" /></g>
+  <g class="token" data-path="ai-2-gpu" data-beat="5"><circle class="fig-dot" cx="196" cy="186" r="5" /></g>
+  <g class="token" data-path="ai-2-retry" data-beat="6"><circle class="fig-dot" cx="196" cy="24" r="5" /></g>
 </Figure>

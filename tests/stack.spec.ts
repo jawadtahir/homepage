@@ -246,3 +246,14 @@ test("stories and the hero have the right accessible names", async ({ page }) =>
   const rows = page.getByTestId("hero-stack").locator("a.hero-row");
   for (const [i, layer] of site.stack.entries()) await expect(rows.nth(i)).toHaveAccessibleName(`${layer.name}: ${layer.short}`);
 });
+
+test("AI failover: the request tries cloud model A, then B, then my GPU", async ({ page }) => {
+  await page.goto("/");
+  const tokens = await page.locator('[data-story="ai-2"] .token').evaluateAll((els) =>
+    els.map((el) => `${(el as HTMLElement).dataset.path}@${(el as HTMLElement).dataset.beat}`));
+  expect(tokens).toEqual(["ai-2-first@1", "ai-2-second@3", "ai-2-gpu@5", "ai-2-retry@6"]);
+  // Each cloud model is struck out from its failure until the cooldown ends.
+  const strikes = await page.locator('[data-story="ai-2"] .transient .fig-strike, [data-story="ai-2"] .fig-strike.transient').evaluateAll((els) =>
+    els.map((el) => { const t = el.closest(".transient") as HTMLElement; return `${t.dataset.beat}-${t.dataset.until}`; }));
+  expect(strikes).toEqual(["2-6", "4-6"]);
+});

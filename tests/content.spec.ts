@@ -79,3 +79,8 @@ test("teaching lives in the journey", () => {
   const researcher = site.chapters.flatMap((c) => c.entries).find((e) => e.title === "Scientific Researcher");
   expect(researcher?.note).toContain("Cloud Databases");
 });
+
+test("AI failover runs through both cloud tiers before my GPU", () => {
+  const beats = layer("ai").stories[1].beats.join(" ");
+  expect(beats).toMatch(/first cloud model.*fails.*second cloud model.*down too.*GPU.*cooldown/s);
+});
