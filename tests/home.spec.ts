@@ -353,6 +353,22 @@ test("the hybrid feature matches production: Qwen, then Gemini, then Ollama on t
   for (const word of ["Qwen", "Gemini", "Ollama", "GPU"]) await expect(hybrid).toContainText(word);
 });
 
+test("every control-plane node in Fig. 2 is connected to the secure network", async ({ page }) => {
+  await page.goto("/");
+  const svg = page.locator("#platform svg");
+  const boxes = await svg.locator(".s-cpA rect, .s-cpB rect, .s-cpC rect").evaluateAll((rects) =>
+    rects.map((r) => { const b = (r as SVGRectElement).getBBox(); return { left: b.x, right: b.x + b.width, bottom: b.y + b.height }; }),
+  );
+  const links = await svg.locator("line.fig-dashed").evaluateAll((lines) =>
+    lines.map((l) => ({ x1: Number(l.getAttribute("x1")), x2: Number(l.getAttribute("x2")), y1: Number(l.getAttribute("y1")), y2: Number(l.getAttribute("y2")) })),
+  );
+  expect(boxes).toHaveLength(3);
+  for (const box of boxes) {
+    const linked = links.some((l) => l.x1 === l.x2 && l.x1 > box.left && l.x1 < box.right && Math.min(l.y1, l.y2) === box.bottom);
+    expect(linked, JSON.stringify(box)).toBe(true);
+  }
+});
+
 test("the platform says what runs locally without giving away its size", async ({ page }) => {
   await page.goto("/");
   const platform = page.locator("#platform");

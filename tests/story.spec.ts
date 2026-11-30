@@ -80,7 +80,33 @@ test("Fig. 2 shows all three nodes up with reduced motion", async ({ page }) => 
 });
 
 test("a figure opened mid-page is not blank", async ({ page }) => {
-  await page.goto("/#platform");
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  for (const selector of [".s-cpA", ".s-cpC", ".s-workers"]) expect(await opacity(page, `#platform ${selector}`)).toBeGreaterThan(0.2);
+  for (const [hash, steps] of [["#now", [".s-job"]], ["#platform", [".s-cpB", ".s-ha"]]] as const) {
+    await page.goto(`/${hash}`); // the page smooth-scrolls there, hence the polling below
+    for (const step of steps) {
+      const element = page.locator(`${hash} ${step}`);
+      // The step really is animated, so this checks the frame for this scroll position…
+      expect(await element.evaluate((el) => el.getAnimations().length), step).toBeGreaterThan(0);
+      // …and once the scroll settles, that frame shows the start of the story, not a faint first frame.
+      await expect.poll(() => opacity(page, `${hash} ${step}`), { message: step, timeout: 3000 }).toBe(1);
+    }
+  }
 });
+
+for (const [width, height] of [[667, 375], [700, 500]] as const) {
+  test(`on a short ${width}×${height} screen the story text can still be read`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    for (const name of ["airel", "cluster"] as const) {
+      await scrollToStory(page, name, "middle");
+      // Some feature label is on screen and not covered by the figure.
+      const readable = await page.getByTestId(`story-${name}`).getByTestId("feature-label").evaluateAll((labels) =>
+        labels.some((label) => {
+          const box = label.getBoundingClientRect();
+          const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+          return y > 0 && y < window.innerHeight && label.contains(document.elementFromPoint(x, y));
+        }),
+      );
+      expect(readable, name).toBe(true);
+    }
+  });
+}
