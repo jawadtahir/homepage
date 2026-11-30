@@ -4,16 +4,19 @@
  * evidence lights up in Qdrant, the cloud models are down so local Ollama drafts, the
  * grounding check strikes a claim with no source, and the CV comes out.
  *
- * Every element is drawn in its final state; the keyframes below only run on the story's
- * scroll timeline (`--airel`, see Story.astro) in browsers that support it, for visitors who
- * have not asked for reduced motion. Animation longhands only: the CSS minifier folds a
- * shorthand and `animation-timeline` into a declaration browsers reject.
+ * Two layers of motion, for every visitor (Jawad's call: the figures are the story, so they
+ * move even for visitors who ask for reduced motion):
+ * - the story: every element is drawn in its final state, and the `s-*` keyframes play it on
+ *   the story's scroll timeline (`--airel`, see Story.astro) in browsers that support it;
+ * - the flow: dots run along each connector on a loop, each shown once its source box has lit.
+ * Scroll-driven rules use animation longhands only: the CSS minifier folds a shorthand and
+ * `animation-timeline` into a declaration browsers reject.
  * Drawn 320 units wide so it stays legible on phones.
  */
 ---
 <figure class="fig">
   <svg viewBox="0 0 320 272" role="img" aria-labelledby="fig-airel-title">
-    <title id="fig-airel-title">AIRel: a job ad, evidence from Qdrant, a draft from Qwen or Gemini with local Ollama as the fallback, a grounding check that drops a claim with no source, and the tailored CV</title>
+    <title id="fig-airel-title">AIRel: a job ad, evidence from Qdrant, a draft from Qwen or Gemini with local Ollama as the fallback, a grounding check that drops a claim with no source, and the CV and cover letter</title>
     <g class="fig-text">
       <line class="fig-line" x1="140" y1="47" x2="180" y2="47" />
       <line class="fig-line" x1="245" y1="84" x2="245" y2="120" />
@@ -45,6 +48,7 @@
           <text class="fig-note" x="188" y="170">↳ cloud down</text>
         </g>
         <text class="step s-ollama" x="188" y="186">Ollama · GPU</text>
+        <g class="step s-ollama"><rect class="fig-caret" x="274" y="177" width="6" height="11" /></g>
       </g>
 
       <g class="step s-gnd">
@@ -58,14 +62,15 @@
 
       <g class="step s-out">
         <rect class="fig-box" x="10" y="228" width="300" height="34" />
-        <text x="18" y="249">tailored CV.pdf</text>
+        <text x="18" y="249">CV + cover letter</text>
         <text class="fig-note" x="302" y="249" text-anchor="end">every line sourced</text>
       </g>
 
-      <circle class="fig-dot step s-d1" cx="140" cy="47" r="3.5" />
-      <circle class="fig-dot step s-d2" cx="245" cy="84" r="3.5" />
-      <circle class="fig-dot step s-d3" cx="180" cy="157" r="3.5" />
-      <circle class="fig-dot step s-d4" cx="75" cy="194" r="3.5" />
+      <!-- The flow: each dot loops along one connector, shown once its source box has lit. -->
+      <g class="step s-flow1"><circle class="fig-dot fig-flow flow-1" cx="140" cy="47" r="3.5" /></g>
+      <g class="step s-flow2"><circle class="fig-dot fig-flow flow-2" cx="245" cy="84" r="3.5" /></g>
+      <g class="step s-flow3"><circle class="fig-dot fig-flow flow-3" cx="180" cy="157" r="3.5" /></g>
+      <g class="step s-flow4"><circle class="fig-dot fig-flow flow-4" cx="75" cy="194" r="3.5" /></g>
     </g>
   </svg>
   <figcaption class="label fig-caption">Fig. 1: what AIRel does with a job ad</figcaption>
@@ -77,30 +82,28 @@
   .s-cloud, .s-drop { fill: var(--muted); }
 
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .step { animation-timeline: --airel; animation-range: cover 15% cover 60%; animation-duration: auto;
-              animation-fill-mode: both; animation-timing-function: linear; }
-      .s-job { animation-name: airel-job; }
-      .s-ret { animation-name: airel-ret; }
-      .s-ev1 { animation-name: airel-ev1; }
-      .s-ev2 { animation-name: airel-ev2; }
-      .s-ev3 { animation-name: airel-ev3; }
-      .s-llm { animation-name: airel-llm; }
-      .s-cloud { animation-name: airel-cloud; }
-      .s-cut { animation-name: airel-cut; }
-      .s-ollama { animation-name: airel-ollama; }
-      .s-gnd { animation-name: airel-gnd; }
-      .s-g1 { animation-name: airel-g1; }
-      .s-g2 { animation-name: airel-g2; }
-      .s-g3 { animation-name: airel-g3; }
-      .s-strike { animation-name: airel-strike; }
-      .s-drop { animation-name: airel-drop; }
-      .s-out { animation-name: airel-out; }
-      .s-d1 { animation-name: airel-d1; }
-      .s-d2 { animation-name: airel-d2; }
-      .s-d3 { animation-name: airel-d3; }
-      .s-d4 { animation-name: airel-d4; }
-    }
+    .step { animation-timeline: --airel; animation-range: cover 15% cover 60%; animation-duration: auto;
+            animation-fill-mode: both; animation-timing-function: linear; }
+    .s-job { animation-name: airel-job; }
+    .s-ret { animation-name: airel-ret; }
+    .s-ev1 { animation-name: airel-ev1; }
+    .s-ev2 { animation-name: airel-ev2; }
+    .s-ev3 { animation-name: airel-ev3; }
+    .s-llm { animation-name: airel-llm; }
+    .s-cloud { animation-name: airel-cloud; }
+    .s-cut { animation-name: airel-cut; }
+    .s-ollama { animation-name: airel-ollama; }
+    .s-gnd { animation-name: airel-gnd; }
+    .s-g1 { animation-name: airel-g1; }
+    .s-g2 { animation-name: airel-g2; }
+    .s-g3 { animation-name: airel-g3; }
+    .s-strike { animation-name: airel-strike; }
+    .s-drop { animation-name: airel-drop; }
+    .s-out { animation-name: airel-out; }
+    .s-flow1 { animation-name: airel-flow1; }
+    .s-flow2 { animation-name: airel-flow2; }
+    .s-flow3 { animation-name: airel-flow3; }
+    .s-flow4 { animation-name: airel-flow4; }
   }
 
   @keyframes airel-job { 0% { opacity: .22; } 6%, 100% { opacity: 1; } }
@@ -120,8 +123,21 @@
   @keyframes airel-strike { 0%, 74% { stroke-dashoffset: 100; } 79%, 100% { stroke-dashoffset: 0; } }
   @keyframes airel-drop { 0%, 79% { fill: currentColor; } 82%, 100% { fill: var(--muted); } }
   @keyframes airel-out { 0%, 86% { opacity: .22; } 90%, 100% { opacity: 1; } }
-  @keyframes airel-d1 { 0%, 7% { cx: 140px; opacity: 0; } 8% { opacity: 1; } 14% { cx: 180px; opacity: 1; } 15%, 100% { cx: 180px; opacity: 0; } }
-  @keyframes airel-d2 { 0%, 30% { cy: 84px; opacity: 0; } 31% { opacity: 1; } 35% { cy: 120px; opacity: 1; } 36%, 100% { cy: 120px; opacity: 0; } }
-  @keyframes airel-d3 { 0%, 55% { cx: 180px; opacity: 0; } 56% { opacity: 1; } 61% { cx: 140px; opacity: 1; } 62%, 100% { cx: 140px; opacity: 0; } }
-  @keyframes airel-d4 { 0%, 82% { cy: 194px; opacity: 0; } 83% { opacity: 1; } 87% { cy: 228px; opacity: 1; } 88%, 100% { cy: 228px; opacity: 0; } }
+  /* Story: each connector's flow starts once the box it leaves has lit. */
+  @keyframes airel-flow1 { 0%, 6% { opacity: 0; } 8%, 100% { opacity: 1; } }
+  @keyframes airel-flow2 { 0%, 30% { opacity: 0; } 32%, 100% { opacity: 1; } }
+  @keyframes airel-flow3 { 0%, 55% { opacity: 0; } 57%, 100% { opacity: 1; } }
+  @keyframes airel-flow4 { 0%, 82% { opacity: 0; } 84%, 100% { opacity: 1; } }
+
+  /* Flow: time-based loops along each connector, staggered. A blinking cursor while drafting. */
+  .flow-1 { animation: airel-run1 1.8s linear infinite; }
+  .flow-2 { animation: airel-run2 1.8s linear -.45s infinite; }
+  .flow-3 { animation: airel-run3 1.8s linear -.9s infinite; }
+  .flow-4 { animation: airel-run4 1.8s linear -1.35s infinite; }
+  .fig-caret { animation: airel-blink 1s steps(1) infinite; }
+  @keyframes airel-run1 { 0% { cx: 140px; opacity: 0; } 20%, 80% { opacity: 1; } 100% { cx: 180px; opacity: 0; } }
+  @keyframes airel-run2 { 0% { cy: 84px; opacity: 0; } 20%, 80% { opacity: 1; } 100% { cy: 120px; opacity: 0; } }
+  @keyframes airel-run3 { 0% { cx: 180px; opacity: 0; } 20%, 80% { opacity: 1; } 100% { cx: 140px; opacity: 0; } }
+  @keyframes airel-run4 { 0% { cy: 194px; opacity: 0; } 20%, 80% { opacity: 1; } 100% { cy: 228px; opacity: 0; } }
+  @keyframes airel-blink { 50% { fill-opacity: 0; } }
 </style>

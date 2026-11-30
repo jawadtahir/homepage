@@ -13,7 +13,7 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   const hero = page.getByTestId("hero");
   await expect(hero.getByTestId("greeting")).toHaveText("Hi, I'm Jawad.");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.",
+    "An engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.",
   );
   await expect(hero.locator("h1 .mark")).toHaveText("fault-tolerant");
   await expect(hero.getByTestId("fact")).toHaveText([
@@ -25,8 +25,9 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   ]);
   await expect(page.getByText("Today I work across")).toHaveCount(0);
   await expect(page.getByText("In this report")).toHaveCount(0);
-  await expect(hero.getByRole("link", { name: "What I'm building" })).toHaveAttribute("href", "#building");
-  await expect(hero.getByRole("link", { name: "What I've done" })).toHaveAttribute("href", "#done");
+  await expect(hero.getByRole("link", { name: "Scroll to see what I'm building" })).toHaveAttribute("href", "#building");
+  await expect(hero.getByRole("link", { name: "What I've done" })).toHaveCount(0);
+  await expect(hero.locator("a.btn")).toHaveCount(1);
   await expect(hero.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
   // No work (figures, diagrams) before the introduction.
   const figureBeforeH1 = await page.evaluate(() => {
@@ -45,8 +46,7 @@ test("the hook fits above the fold on a laptop", async ({ page }) => {
   const boxes = [
     await page.getByRole("heading", { level: 1 }).boundingBox(),
     ...(await Promise.all((await hero.getByTestId("fact").all()).map((fact) => fact.boundingBox()))),
-    await hero.getByRole("link", { name: "What I'm building" }).boundingBox(),
-    await hero.getByRole("link", { name: "What I've done" }).boundingBox(),
+    await hero.getByRole("link", { name: "Scroll to see what I'm building" }).boundingBox(),
     await hero.getByRole("link", { name: "Check my fit for your job" }).boundingBox(),
   ];
   for (const box of boxes) expect(box!.y + box!.height).toBeLessThanOrEqual(800);
@@ -98,11 +98,26 @@ test("AIRel is live and one click away", async ({ page }) => {
   const now = page.locator("#now");
   await expect(now.getByRole("heading", { level: 3 })).toHaveText("AIRel");
   await expect(now.getByTestId("live")).toHaveText("Live");
-  const tryIt = now.getByRole("link", { name: "Try it now" });
-  await expect(tryIt).toHaveAttribute("href", "https://airel.jawadtahir.de/");
-  await expect(tryIt).toHaveAttribute("target", "_blank");
-  await expect(now.getByTestId("feature-label")).toHaveText(["Hybrid LLMs", "RAG", "Grounding", "Distributed processing", "Shipping"]);
+  const fit = now.getByRole("link", { name: "Check my fit for a job" });
+  await expect(fit).toHaveAttribute("href", site.links.match);
+  await expect(fit).toHaveAttribute("target", "_blank");
+  await expect(now.getByRole("link", { name: "Try it now" })).toHaveCount(0);
+  await expect(now.getByTestId("feature-label")).toHaveText([
+    "Hybrid LLMs", "RAG", "Grounding", "Distributed processing", "Distributed data", "Shipping",
+  ]);
   await expect(now.getByRole("link", { name: "View my CV" })).toHaveAttribute("href", site.links.cv);
+});
+
+test("AIRel promises grounded CVs and cover letters, on distributed workers and data", async ({ page }) => {
+  await page.goto("/");
+  const now = page.locator("#now");
+  const feature = (label: string) => now.locator("li", { has: page.getByTestId("feature-label").getByText(label, { exact: true }) });
+  await expect(now).toContainText("grounded CV and cover letter");
+  await expect(feature("Grounding")).toContainText("CV or cover letter");
+  await expect(feature("Distributed processing")).toContainText("distributed workers");
+  await expect(feature("Distributed data")).toContainText("MongoDB, Qdrant and MinIO");
+  await expect(feature("Distributed data")).toContainText("replicas");
+  await expect(now.locator("svg")).toContainText("CV + cover letter");
 });
 
 test("no case study anywhere", async ({ page }) => {

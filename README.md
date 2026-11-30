@@ -30,18 +30,22 @@ coloured only through the `.fig-*` classes in `src/styles/global.css`, so they
 follow the light and dark themes; never give them `style=""` attributes (the
 Content-Security-Policy blocks them). Colours are in `src/styles/tokens.css`.
 
-Fig. 1 and Fig. 2 play as the visitor scrolls: each sits in a `Story`
-(`src/components/Story.astro`) beside its feature list, and its elements carry
-`step s-*` classes whose keyframes, in the figure's own `<style>`, run on the
-story's view timeline (`--airel`, `--cluster`). Every element is drawn in its
-final state, so browsers without scroll-driven animations, and visitors who ask
-for reduced motion, see the finished picture. Write the animation longhands
-(`animation-name`, `animation-timeline`, …), never the `animation` shorthand: the
-CSS minifier folds the two into a declaration browsers reject.
+Fig. 1 and Fig. 2 move for every visitor, including those who ask for reduced
+motion (a deliberate choice: the figures are the story). Each sits in a `Story`
+(`src/components/Story.astro`) beside its feature list and has two layers. The
+story: elements carry `step s-*` classes whose keyframes, in the figure's own
+`<style>`, run on the story's view timeline (`--airel`, `--cluster`); every
+element is drawn in its final state, so browsers without scroll-driven animations
+see the finished picture. The flow: `.fig-flow` dots loop along the connectors on
+ordinary time-based animations. For the scroll-driven rules write the animation
+longhands (`animation-name`, `animation-timeline`, …), never the `animation`
+shorthand: the CSS minifier folds the two into a declaration browsers reject.
+Section fade-ins (`.reveal`) still respect reduced motion.
 
 Links to other sites open in a new tab and show a small "↗": spread
 `linkAttrs(href)` (`src/lib/links.ts`) on every `<a>`. Links in the page body
 are always underlined.
+
 The fonts (Source Serif 4, IBM Plex Mono) come from the `@fontsource` packages
 and are bundled into `/_astro/`, so nothing is loaded from other servers.
 

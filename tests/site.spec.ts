@@ -4,6 +4,13 @@ import { expect, type Page, test } from "@playwright/test";
 const PAGES = ["/", "/impressum/", "/datenschutz/"];
 const WIDTHS = [320, 375, 768, 1280];
 
+/** Open a page and scroll to its end, so every scroll-played figure shows its finished picture. */
+async function settledPage(page: Page, path: string) {
+  await page.goto(path);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 // --- every page --------------------------------------------------------------------
 
 for (const path of PAGES) {
@@ -15,10 +22,10 @@ for (const path of PAGES) {
   });
 
   test(`${path} has no accessibility violations (WCAG 2.1 AA)`, async ({ page }) => {
-    // Check the settled page: the scroll animations' half-way frames depend on where the screen
-    // happens to end, and their end state is tested on its own (home.spec.ts, story.spec.ts).
+    // Check the settled page: the section fades are off with reduced motion, and the figures
+    // (which play for everyone) are scrolled past, so they show their finished picture.
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(path);
+    await settledPage(page, path);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
@@ -45,8 +52,8 @@ for (const path of PAGES) {
   }
 
   test(`${path} has no accessibility violations in dark mode`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" }); // settled page, as above
-    await page.goto(path);
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await settledPage(page, path); // as above
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });

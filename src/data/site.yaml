@@ -31,7 +31,7 @@ description: >-
 
 intro:
   greeting: Hi, I'm Jawad.
-  headline: Engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.
+  headline: An engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.
   # The phrase in the headline that gets the red-pencil underline.
   headline_mark: fault-tolerant
   facts:
@@ -53,10 +53,9 @@ now:
   airel:
     name: AIRel
     url: https://airel.jawadtahir.de/
-    # Grounding covers the CV, not the cover letter (see AIRel's grounding.py).
     tagline: >-
-      Paste a job ad and get a tailored CV where every claim traces back to a
-      source, plus a cover letter.
+      Paste a job ad and get a grounded CV and cover letter, every claim traced
+      back to a source.
     features:
       - label: Hybrid LLMs
         text: >-
@@ -68,11 +67,16 @@ now:
           embedding tiers.
       - label: Grounding
         text: >-
-          A name, tool or number in the CV that is not in its source drops the line.
+          Every name, tool or number in a CV or cover letter must appear in its
+          source, or the line is dropped.
       - label: Distributed processing
         text: >-
-          Uploads and generation run on background workers over a Redis queue; tasks
-          are safe to retry, and lost work is re-queued.
+          Uploads and generation run on distributed workers that scale out over a
+          Redis queue; tasks are safe to retry, and lost work is re-queued.
+      - label: Distributed data
+        text: >-
+          MongoDB, Qdrant and MinIO, replicated across the cluster; the API runs as
+          replicas behind the load balancer.
       - label: Shipping
         text: >-
           GitHub Actions runs the tests on every push, then deploys to staging and

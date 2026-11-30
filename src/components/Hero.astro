@@ -1,7 +1,7 @@
 ---
 /**
  * The opening: who Jawad is, before any work. Greeting, the headline with its red-pencil
- * phrase, a row of plain facts, a way into each part of the page, and the polaroid portrait.
+ * phrase, a row of plain facts, a way into the page and to the fit check, and the polaroid portrait.
  */
 import { site } from "../lib/data";
 import { linkAttrs } from "../lib/links";
@@ -18,8 +18,7 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
       {intro.facts.map((fact) => <li data-testid="fact"><b>{fact.value}</b> {fact.label}</li>)}
     </ul>
     <div class="actions">
-      <a class="btn" href="#building">What I'm building <span class="arrow" aria-hidden="true">↓</span></a>
-      <a class="btn btn-quiet" href="#done">What I've done <span class="arrow" aria-hidden="true">↓</span></a>
+      <a class="btn" href="#building">Scroll to see what I'm building <span class="arrow" aria-hidden="true">↓</span></a>
       <a class="btn-link" href={site.links.match} {...linkAttrs(site.links.match)}>Check my fit for your job</a>
     </div>
   </div>
@@ -37,7 +36,6 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   .facts b { color: var(--pencil); font-weight: 600; }
   .actions { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
   .arrow { font-family: var(--mono); }
-  .btn-quiet { background: transparent; color: var(--ink); }
 
   @media (max-width: 720px) {
     .intro { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 2rem; }

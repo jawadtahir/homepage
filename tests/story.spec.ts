@@ -1,5 +1,5 @@
 // The scroll-played figures (Fig. 1 in §1, Fig. 2 in §2): each plays as its story scrolls past,
-// ends on its final frame, and shows that final frame at once with reduced motion.
+// ends on its final frame, and keeps its dots flowing, for every visitor.
 import { expect, type Page, test } from "@playwright/test";
 
 type At = "before" | "middle" | "after";
@@ -42,14 +42,14 @@ test("Fig. 1 ends on its final frame once scrolled past", async ({ page }) => {
   expect(await page.locator("#now .s-strike").evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
 });
 
-test("Fig. 1 shows the final frame with reduced motion", async ({ page }) => {
+test("Fig. 1 plays even for visitors who ask for reduced motion", async ({ page }) => {
+  // Jawad's call: the figures are the story, so they move for everyone.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await scrollToStory(page, "airel", "before");
+  expect(await opacity(page, "#now .s-out")).toBeLessThan(0.5);
+  await scrollToStory(page, "airel", "after");
   expect(await opacity(page, "#now .s-out")).toBe(1);
-  const dots = await page.locator("#now .fig-dot").evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
-  expect(dots.length).toBeGreaterThan(0);
-  for (const dot of dots) expect(dot).toBe(0);
 });
 
 test("at 320px the story text is not hidden under the figure", async ({ page }) => {
@@ -71,13 +71,37 @@ test("Fig. 2 takes a node down mid-story and ends with all three up", async ({ p
   expect(await opacity(page, "#platform .s-cpB")).toBe(1);
 });
 
-test("Fig. 2 shows all three nodes up with reduced motion", async ({ page }) => {
+test("Fig. 2 takes a node down even for visitors who ask for reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await scrollToStory(page, "cluster", "middle");
-  expect(await opacity(page, "#platform .s-down")).toBe(0);
-  expect(await opacity(page, "#platform .s-cpB")).toBe(1);
+  expect(await opacity(page, "#platform .s-down")).toBeGreaterThan(0.5);
 });
+
+test("cloud B's packets stop while it is down", async ({ page }) => {
+  await page.goto("/");
+  await scrollToStory(page, "cluster", "middle");
+  expect(await opacity(page, "#platform .s-flowB")).toBe(0);
+  await scrollToStory(page, "cluster", "after");
+  expect(await opacity(page, "#platform .s-flowB")).toBe(1);
+});
+
+for (const motion of ["no-preference", "reduce"] as const) {
+  test(`the figures keep moving without scrolling (${motion} motion)`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto("/");
+    for (const [name, id] of [["airel", "#now"], ["cluster", "#platform"]] as const) {
+      await scrollToStory(page, name, "after");
+      const positions = () =>
+        page.locator(`${id} .fig-flow`).evaluateAll((dots) => dots.map((dot) => `${getComputedStyle(dot).cx},${getComputedStyle(dot).cy}`));
+      const first = await positions();
+      expect(first.length, name).toBeGreaterThanOrEqual(3);
+      await page.waitForTimeout(400);
+      const moved = (await positions()).filter((position, i) => position !== first[i]);
+      expect(moved.length, name).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
 
 test("a figure opened mid-page is not blank", async ({ page }) => {
   for (const [hash, steps] of [["#now", [".s-job"]], ["#platform", [".s-cpB", ".s-ha"]]] as const) {

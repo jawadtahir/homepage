@@ -5,10 +5,12 @@
  * workers on-prem and in the cloud. Halfway through, cloud B goes down and the traffic keeps
  * flowing through the other two; then it comes back.
  *
- * The target design, deliberately without sizes or vendor names. Every element is drawn in
- * its final state (all three up); the keyframes below only run on the story's scroll timeline
- * (`--cluster`, see Story.astro) for visitors who have not asked for reduced motion.
- * Animation longhands only (see AirelFigure.astro). Drawn 320 units wide for phones.
+ * The target design, deliberately without sizes or vendor names. Two layers of motion, for
+ * every visitor (see AirelFigure.astro): packets loop from the internet through each
+ * control-plane node to the workers; the story, played on the scroll timeline (`--cluster`,
+ * see Story.astro), takes cloud B down and its packets with it. Every element is drawn in its
+ * final state (all three up). Scroll-driven rules use animation longhands only. Drawn 320
+ * units wide for phones.
  */
 ---
 <figure class="fig">
@@ -66,11 +68,10 @@
       </g>
       <text x="160" y="252" text-anchor="middle">one Kubernetes cluster</text>
 
-      <circle class="fig-dot step s-p1" cx="160" cy="16" r="3.5" />
-      <circle class="fig-dot step s-p2" cx="160" cy="16" r="3.5" />
-      <circle class="fig-dot step s-p3" cx="160" cy="16" r="3.5" />
-      <circle class="fig-dot step s-p4" cx="160" cy="16" r="3.5" />
-      <circle class="fig-dot step s-p5" cx="160" cy="16" r="3.5" />
+      <!-- The flow: packets loop through each control-plane node; cloud B's stop while it is down. -->
+      <circle class="fig-dot fig-flow flow-a" cx="160" cy="16" r="3.5" />
+      <g class="step s-flowB"><circle class="fig-dot fig-flow flow-b" cx="160" cy="16" r="3.5" /></g>
+      <circle class="fig-dot fig-flow flow-c" cx="160" cy="16" r="3.5" />
     </g>
   </svg>
   <figcaption class="label fig-caption">Fig. 2: the platform I build and run</figcaption>
@@ -81,33 +82,28 @@
   .s-down { opacity: 0; }
 
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .step { animation-timeline: --cluster; animation-range: cover 10% cover 70%; animation-duration: auto;
-              animation-fill-mode: both; animation-timing-function: linear; }
-      .s-cpB { animation-name: cluster-cpB; }
-      .s-ha { animation-name: cluster-ha; }
-      .s-down { animation-name: cluster-down; }
-      .s-p1 { animation-name: cluster-p1; }
-      .s-p2 { animation-name: cluster-p2; }
-      .s-p3 { animation-name: cluster-p3; }
-      .s-p4 { animation-name: cluster-p4; }
-      .s-p5 { animation-name: cluster-p5; }
-    }
+    .step { animation-timeline: --cluster; animation-range: cover 10% cover 70%; animation-duration: auto;
+            animation-fill-mode: both; animation-timing-function: linear; }
+    .s-cpB { animation-name: cluster-cpB; }
+    .s-ha { animation-name: cluster-ha; }
+    .s-down { animation-name: cluster-down; }
+    .s-flowB { animation-name: cluster-flowB; }
   }
 
-  /* Cloud B goes down from 40% to 78% of the story; the packets avoid it meanwhile. */
+  /* Cloud B goes down from 40% to 82% of the story; its packets stop meanwhile. */
   @keyframes cluster-cpB { 0%, 40% { opacity: 1; } 44%, 76% { opacity: .3; } 82%, 100% { opacity: 1; } }
   @keyframes cluster-down { 0%, 40% { opacity: 0; } 44%, 76% { opacity: 1; } 82%, 100% { opacity: 0; } }
   @keyframes cluster-ha { 0%, 40% { opacity: 1; } 44%, 76% { opacity: 0; } 82%, 100% { opacity: 1; } }
-  /* Each packet: internet → a control-plane node → the secure network → a worker pool. */
-  @keyframes cluster-p1 { 0%, 2% { cx: 160px; cy: 16px; opacity: 0; } 3% { opacity: 1; } 10% { cx: 30px; cy: 30px; }
-                          19% { cx: 30px; cy: 110px; } 27% { cx: 82px; cy: 148px; opacity: 1; } 28%, 100% { cx: 82px; cy: 148px; opacity: 0; } }
-  @keyframes cluster-p2 { 0%, 8% { cx: 160px; cy: 16px; opacity: 0; } 9% { opacity: 1; } 16% { cx: 160px; cy: 30px; }
-                          25% { cx: 160px; cy: 110px; } 33% { cx: 238px; cy: 148px; opacity: 1; } 34%, 100% { cx: 238px; cy: 148px; opacity: 0; } }
-  @keyframes cluster-p3 { 0%, 14% { cx: 160px; cy: 16px; opacity: 0; } 15% { opacity: 1; } 22% { cx: 290px; cy: 30px; }
-                          31% { cx: 290px; cy: 110px; } 39% { cx: 238px; cy: 148px; opacity: 1; } 40%, 100% { cx: 238px; cy: 148px; opacity: 0; } }
-  @keyframes cluster-p4 { 0%, 46% { cx: 160px; cy: 16px; opacity: 0; } 47% { opacity: 1; } 54% { cx: 30px; cy: 30px; }
-                          63% { cx: 30px; cy: 110px; } 71% { cx: 82px; cy: 148px; opacity: 1; } 72%, 100% { cx: 82px; cy: 148px; opacity: 0; } }
-  @keyframes cluster-p5 { 0%, 52% { cx: 160px; cy: 16px; opacity: 0; } 53% { opacity: 1; } 60% { cx: 290px; cy: 30px; }
-                          69% { cx: 290px; cy: 110px; } 77% { cx: 238px; cy: 148px; opacity: 1; } 78%, 100% { cx: 238px; cy: 148px; opacity: 0; } }
+  @keyframes cluster-flowB { 0%, 40% { opacity: 1; } 42%, 80% { opacity: 0; } 82%, 100% { opacity: 1; } }
+
+  /* Flow: each packet loops internet → a control-plane node → the secure network → a worker pool. */
+  .flow-a { animation: cluster-run-a 3s linear infinite; }
+  .flow-b { animation: cluster-run-b 3s linear -1s infinite; }
+  .flow-c { animation: cluster-run-c 3s linear -2s infinite; }
+  @keyframes cluster-run-a { 0% { cx: 160px; cy: 16px; opacity: 0; } 8% { opacity: 1; } 30% { cx: 30px; cy: 30px; }
+                             60% { cx: 30px; cy: 110px; } 92% { cx: 82px; cy: 148px; opacity: 1; } 100% { cx: 82px; cy: 148px; opacity: 0; } }
+  @keyframes cluster-run-b { 0% { cx: 160px; cy: 16px; opacity: 0; } 8% { opacity: 1; } 30% { cx: 160px; cy: 30px; }
+                             60% { cx: 160px; cy: 110px; } 92% { cx: 238px; cy: 148px; opacity: 1; } 100% { cx: 238px; cy: 148px; opacity: 0; } }
+  @keyframes cluster-run-c { 0% { cx: 160px; cy: 16px; opacity: 0; } 8% { opacity: 1; } 30% { cx: 290px; cy: 30px; }
+                             60% { cx: 290px; cy: 110px; } 92% { cx: 238px; cy: 148px; opacity: 1; } 100% { cx: 238px; cy: 148px; opacity: 0; } }
 </style>
