@@ -45,6 +45,11 @@ beats. Tokens and dots travel only along drawn lines. Every box and its labels f
 a `<g class="node">` whose first `<rect>` must contain all its text: the tests
 check this, and that the figure has exactly as many beats as its story.
 
+The hero's stack is a list of links, one per layer, to that layer's stories. While
+it plays (on its own clock, pausing off screen, with a Pause/Play button for WCAG
+2.2.2) the ticker shows the lit layer's `ticker` line on the way down and
+`intro.return_step` on the way back up.
+
 The figures move for every visitor, including those who ask for reduced motion
 (a deliberate choice: the figures are the story). `src/scripts/motion.ts` uses
 GSAP (with ScrollTrigger and MotionPathPlugin), bundled into `/_astro/` like every

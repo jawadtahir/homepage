@@ -36,20 +36,28 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   expect(figureBeforeH1).toBe(false);
 });
 
-test("the hero stack lists the six layers in order", async ({ page }) => {
+test("the hero stack lists the six layers as links", async ({ page }) => {
   await page.goto("/");
   const stack = page.getByTestId("hero-stack");
-  await expect(stack.locator("li[data-layer] .layer-name")).toHaveText(["Product", "AI", "Data", "Platform", "Network", "Hardware"]);
-  await expect(stack.locator("li[data-layer] .layer-short")).toHaveText(site.stack.map((layer) => layer.short));
+  await expect(stack.getByRole("list", { name: "The stack, top to bottom" })).toBeVisible();
+  const rows = stack.locator("a.hero-row");
+  await expect(rows).toHaveCount(6);
+  for (const [i, layer] of site.stack.entries()) {
+    await expect(rows.nth(i)).toHaveAttribute("href", `#layer-${layer.id}`);
+    await expect(rows.nth(i)).toHaveAccessibleName(new RegExp(`^${layer.name}\\W+${layer.short}$`));
+  }
   await expect(stack.locator(".hero-ticker li")).toHaveText([...site.stack.map((layer) => layer.ticker), site.intro.return_step]);
-  await expect(stack.getByRole("img")).toHaveAccessibleName(/request/i);
+  await expect(stack.getByRole("img")).toHaveCount(0);
+  await rows.nth(2).click();
+  await expect.poll(() => page.locator("#layer-data").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
+  await expect.poll(() => page.locator("#layer-data").evaluate((el) => el.getBoundingClientRect().top)).toBeLessThanOrEqual(120);
 });
 
 test("the hook fits above the fold on a laptop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const hero = page.getByTestId("hero");
-  const layers = hero.getByTestId("hero-stack").locator("li[data-layer]");
+  const layers = hero.getByTestId("hero-stack").locator("a.hero-row");
   const boxes = [
     await page.getByRole("heading", { level: 1 }).boundingBox(),
     ...(await Promise.all((await hero.getByTestId("fact").all()).map((fact) => fact.boundingBox()))),

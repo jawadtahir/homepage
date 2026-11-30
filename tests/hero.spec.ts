@@ -28,6 +28,30 @@ test("the request travels the stack", async ({ page }) => {
   expect([...lit].sort()).toEqual([...IDS].sort());
 });
 
+test("the ticker describes the lit layer", async ({ page }) => {
+  const { readFileSync } = await import("node:fs");
+  const { parse } = await import("yaml");
+  const site = parse(readFileSync("src/data/site.yaml", "utf8")) as { stack: { id: string; ticker: string }[]; intro: { return_step: string } };
+  await page.goto("/");
+  const stack = page.getByTestId("hero-stack");
+  await expect(stack).toHaveAttribute("data-playing", "true");
+  let checked = 0;
+  for (let i = 0; i < 80; i++) {
+    const state = await stack.evaluate((el) => ({
+      lit: el.querySelector<HTMLElement>("li.is-lit")?.dataset.layer ?? null,
+      direction: (el as HTMLElement).dataset.direction,
+      line: el.querySelector(".hero-ticker li.is-current")?.textContent ?? null,
+    }));
+    if (state.lit) {
+      const expected = state.direction === "up" ? site.intro.return_step : site.stack.find((l) => l.id === state.lit)!.ticker;
+      expect(state.line, `${state.direction} at ${state.lit}`).toBe(expected);
+      checked++;
+    }
+    await page.waitForTimeout(100);
+  }
+  expect(checked).toBeGreaterThan(40);
+});
+
 test("the hero pauses off screen", async ({ page }) => {
   await page.goto("/");
   const stack = page.getByTestId("hero-stack");
@@ -44,7 +68,7 @@ test("without JavaScript the hero shows every layer and every step", async ({ br
   await page.goto("/");
   const stack = page.getByTestId("hero-stack");
   await expect(stack.locator("li[data-layer]")).toHaveCount(6);
-  await expect(stack.locator(".hero-ticker li")).toHaveCount(4);
+  await expect(stack.locator(".hero-ticker li")).toHaveCount(7);
   for (const item of await stack.locator("li[data-layer], .hero-ticker li").all()) await expect(item).toBeVisible();
   await context.close();
 });

@@ -1,23 +1,26 @@
 ---
 /**
- * The hero's stack: the six layers, top to bottom, and the steps of one AIRel request. Without
- * JavaScript it is a plain list of layers and steps. With it, initHero (src/scripts/motion.ts)
- * sends a red dot down to the hardware and back, lighting each layer it passes and showing one
- * step of the ticker at a time; it pauses while the hero is off screen, and a button (shown only
- * when the script runs) lets the visitor pause it for good (WCAG 2.2.2).
+ * The hero's stack: the six layers, top to bottom, each a link to its layer below, and a ticker
+ * with one line per layer (plus the request's way back). Without JavaScript it is a plain list
+ * of links and lines. With it, initHero (src/scripts/motion.ts) sends a red dot down to the
+ * hardware and back, lighting each layer it passes and showing that layer's line; it pauses
+ * while the hero is off screen, and a button (shown only when the script runs) lets the visitor
+ * pause it for good (WCAG 2.2.2). The dot and the ticker are hidden from screen readers: the
+ * links and the layer scenes already say what they show.
  */
 import { site } from "../lib/data";
 
 const steps = [...site.stack.map((layer) => layer.ticker), site.intro.return_step];
-const label = `One request travels down the stack and back: ${site.stack.map((layer) => layer.name).join(", ")}. ${steps.join(" ")}`;
 ---
 <figure class="hero-stack" data-testid="hero-stack" data-playing="false">
-  <div class="hero-diagram" role="img" aria-label={label}>
-    <ol class="hero-layers">
+  <div class="hero-diagram">
+    <nav aria-label="Jump to a layer"><ol class="hero-layers" aria-label="The stack, top to bottom">
       {site.stack.map((layer) => (
-        <li data-layer={layer.id}><span class="layer-name">{layer.name}</span><span class="layer-short">{layer.short}</span></li>
+        <li data-layer={layer.id}>
+          <a class="hero-row" href={`#layer-${layer.id}`}><span class="layer-name">{layer.name}</span> <span class="layer-short">{layer.short}</span></a>
+        </li>
       ))}
-    </ol>
+    </ol></nav>
     <span class="hero-dot" aria-hidden="true"></span>
   </div>
   <figcaption>
@@ -35,11 +38,14 @@ const label = `One request travels down the stack and back: ${site.stack.map((la
   .hero-stack { margin: 1.8rem 0 0; max-width: 34rem; }
   .hero-diagram { position: relative; padding-right: 1.4rem; }
   .hero-layers { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-  .hero-layers li { display: flex; justify-content: space-between; gap: 1rem; padding: .32rem .7rem; border: 1px solid var(--ink);
-                    background: var(--sheet); font: 13px/1.35 var(--mono); transition: border-color .2s, background-color .2s; }
+  .hero-row { display: flex; justify-content: space-between; gap: 1rem; padding: .32rem .7rem; border: 1px solid var(--ink);
+              background: var(--sheet); font: 13px/1.35 var(--mono); color: var(--ink); text-decoration: none;
+              transition: border-color .2s, background-color .2s; }
+  .hero-row:hover, .hero-row:focus-visible { border-color: var(--pencil-mark); }
+  .hero-row:hover .layer-name { color: var(--pencil); text-decoration: underline; text-decoration-color: var(--pencil-mark); }
   .layer-name { font-weight: 600; color: var(--ink); }
   .layer-short { color: var(--muted); text-align: right; }
-  .hero-layers li.is-lit { border-color: var(--pencil-mark); box-shadow: inset 3px 0 0 var(--pencil-mark); }
+  .hero-layers li.is-lit .hero-row { border-color: var(--pencil-mark); box-shadow: inset 3px 0 0 var(--pencil-mark); }
   .hero-layers li.is-lit .layer-name { color: var(--pencil); }
   /* The dot waits beside the top layer until the script moves it. */
   .hero-dot { position: absolute; top: .55rem; right: 0; width: .75rem; height: .75rem; border-radius: 50%;
@@ -55,6 +61,6 @@ const label = `One request travels down the stack and back: ${site.stack.map((la
   .hero-toggle:hover { color: var(--pencil); border-color: var(--pencil); }
   .hero-toggle[hidden] { display: none; }
   @media (max-width: 720px) {
-    .hero-layers li { font-size: 12px; padding: .28rem .55rem; }
+    .hero-row { font-size: 12px; padding: .28rem .55rem; }
   }
 </style>

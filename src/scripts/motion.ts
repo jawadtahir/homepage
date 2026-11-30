@@ -210,28 +210,30 @@ export function initHero(): void {
   if (!figure || !dot) return;
   const layers = [...figure.querySelectorAll<HTMLElement>("li[data-layer]")];
   const ticker = [...figure.querySelectorAll<HTMLElement>(".hero-ticker li")];
-  const index = (id: string) => layers.findIndex((el) => el.dataset.layer === id);
-  // Which ticker step starts at which layer, on the way down; the last step is the way back.
-  const stepAt = new Map([[0, 0], [index("data"), 1], [index("hardware"), 2]]);
   // The dot's offset from its resting place beside the top layer, to sit beside layer i.
   const yOf = (i: number) => () => layers[i].offsetTop + layers[i].offsetHeight / 2 - (layers[0].offsetTop + layers[0].offsetHeight / 2);
+  // On the way down the ticker shows the lit layer's own line; on the way back up, the last line.
+  const back = ticker.length - 1;
 
   figure.classList.add("is-playing");
   const loop = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: "power1.inOut" } });
-  let step = 0;
   layers.forEach((_, i) => {
     loop.to(dot, { y: yOf(i), duration: i === 0 ? 0.01 : 0.45 });
     loop.call(() => {
-      step = stepAt.get(i) ?? step;
-      lightHero(layers, ticker, i, step);
+      figure.dataset.direction = "down";
+      lightHero(layers, ticker, i, i);
     });
-    loop.to({}, { duration: i === layers.length - 1 ? 0.9 : 0.25 });
+    loop.to({}, { duration: i === layers.length - 1 ? 0.9 : 0.6 });
   });
   for (let i = layers.length - 2; i >= 0; i--) {
     loop.to(dot, { y: yOf(i), duration: 0.22 });
-    loop.call(() => lightHero(layers, ticker, i, ticker.length - 1));
+    loop.call(() => {
+      figure.dataset.direction = "up";
+      lightHero(layers, ticker, i, back);
+    });
   }
   loop.to({}, { duration: 1.2 });
+  figure.dataset.direction = "down";
   lightHero(layers, ticker, 0, 0);
 
   // It plays while on screen, unless the visitor paused it (WCAG 2.2.2: anything that moves on
