@@ -42,6 +42,8 @@ export interface Site {
   chapters: Chapter[];
   teaching: { title: string; org: string; when?: string }[];
   toolbox: { group: string; items: string[] }[];
+  /** The sentence above the newest blog posts. */
+  writing_intro: string;
   contact_line: string;
 }
 

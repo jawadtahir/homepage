@@ -2,7 +2,7 @@
  * The newest posts of the blog, read from its RSS feed when the site is built.
  *
  * BLOG_FEED_URL selects the feed (default: the live blog; tests use a file).
- * If the feed cannot be read, the section is simply left out: the homepage
+ * If the feed cannot be read, no posts are listed (the section keeps its intro): the homepage
  * must never fail to build because the blog is down.
  */
 import { readFile } from "node:fs/promises";

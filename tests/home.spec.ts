@@ -258,6 +258,14 @@ test("§4 features three papers and folds the rest", async ({ page }) => {
 
 // --- toolbox, writing, contact ------------------------------------------------------------
 
+test("writing says what the blog covers and links to it", async ({ page }) => {
+  await page.goto("/");
+  const writing = page.locator("#writing");
+  await expect(writing).toContainText(site.writing_intro);
+  await expect(writing).toContainText("research and benchmark work");
+  await expect(writing.getByRole("link", { name: "All posts on the blog" })).toHaveAttribute("href", site.links.blog);
+});
+
 test("the toolbox has four groups from the CV", async ({ page }) => {
   await page.goto("/");
   const groups = page.locator("#toolbox").getByTestId("tool-group");

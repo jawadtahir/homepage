@@ -182,6 +182,11 @@ toolbox:
   - group: Languages & web
     items: [Python, Java, TypeScript, Kotlin, Scala, FastAPI, Next.js, Spring]
 
+# Shown above the newest blog posts (and alone if the feed cannot be read).
+writing_intro: >-
+  I also write about my research and benchmark work: what local LLMs really need,
+  how accurate they are, and what running Kubernetes yourself teaches you.
+
 contact_line: Hiring for AI or platform engineering? Paste your job ad and see how I fit.
 
 # The operator, for the legal notice (§ 5 DDG) and the privacy policy.
