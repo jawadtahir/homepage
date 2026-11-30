@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { title, description = site.description, noindex = false } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — engineer and researcher building fault-tolerant AI and data systems`;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — I build complete AI stacks, and I did a PhD on how they fail`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // The portrait for structured data: a JPEG, which every crawler reads.
 const portraitJpg = await getImage({ src: portrait, width: 400, height: 400, format: "jpg" });
@@ -28,11 +28,10 @@ const portraitUrl = new URL(portraitJpg.src, Astro.site);
 const cardUrl = new URL("/og.png", Astro.site);
 const isHome = Astro.url.pathname === "/";
 const nav = [
-  ["Building", "#now"],
-  ["Platform", "#platform"],
+  ["Stack", "#stack"],
   ["Journey", "#journey"],
-  ["Research", "#research"],
-  ["Writing", "#writing"],
+  ["Publications", "#publications"],
+  ["Blog", "#writing"],
   ["Contact", "#contact"],
 ];
 ---

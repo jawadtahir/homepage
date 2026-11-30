@@ -247,7 +247,7 @@ test("the homepage describes itself with the site description", async ({ page })
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
   expect(description).toBe(
-    "Dr. Jawad Tahir: engineer and researcher in Munich, building performant, fault-tolerant AI and data systems in the cloud and on-prem.",
+    "Dr. Jawad Tahir in Munich: I build complete AI stacks, from the GPU to the answer, and I did a PhD on how they fail.",
   );
 });
 
@@ -333,7 +333,7 @@ test("on a 375px phone the header still links to every section", async ({ page }
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  const sections = { Building: "#now", Platform: "#platform", Journey: "#journey", Research: "#research", Writing: "#writing", Contact: "#contact" };
+  const sections = { Stack: "#stack", Journey: "#journey", Publications: "#publications", Blog: "#writing", Contact: "#contact" };
   for (const [name, href] of Object.entries(sections)) {
     await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
@@ -344,22 +344,13 @@ test("on a 375px phone the header still links to every section", async ({ page }
 
 test("the homepage title names Jawad and the work, with nothing missing", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Dr. Jawad Tahir — engineer and researcher building fault-tolerant AI and data systems");
-});
-
-test("the page has two parts, building then done", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByTestId("part")).toHaveText([/Part I · What I'm building/i, /Part II · What I've done/i]);
-  const order = await page.evaluate(() =>
-    ["building", "now", "platform", "done", "journey"].map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY),
-  );
-  for (let i = 1; i < order.length; i++) expect(order[i]).toBeGreaterThan(order[i - 1]);
+  await expect(page).toHaveTitle("Dr. Jawad Tahir — I build complete AI stacks, and I did a PhD on how they fail");
 });
 
 test("sections appear in the agreed order", async ({ page }) => {
   await page.goto("/");
   const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id));
-  expect(ids).toEqual(["now", "platform", "journey", "research", "writing", "toolbox", "contact"]);
+  expect(ids).toEqual(["stack", "journey", "publications", "writing", "contact"]);
 });
 
 test("structured data names the schools", async ({ page }) => {
@@ -398,8 +389,8 @@ test("every link to another site opens a new tab; in-page links stay", async ({ 
 
 test("clicking an in-page link stays on the page", async ({ page, context }) => {
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Platform", exact: true }).click();
-  await expect(page).toHaveURL(/#platform$/);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journey", exact: true }).click();
+  await expect(page).toHaveURL(/#journey$/);
   expect(context.pages()).toHaveLength(1);
 });
 

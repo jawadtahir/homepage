@@ -6,25 +6,23 @@ site served by unprivileged nginx on the self-hosted cluster
 
 ## Editing content
 
-The page opens with a personal introduction, then has two parts. **Part I · What
-I'm building**: §1 AI and data systems (the Daisytuner work and AIRel, which is
-live) and §2 the platform Jawad builds and runs. **Part II · What I've done**: §3
-Journey, §4 Research and teaching, §5 Writing, then a toolbox appendix and
-contact. Each section is a component in `src/components/`; all text lives in two
-files, so no code changes are needed to edit it:
+The page tells one story: "I build complete AI stacks, and I did a PhD on how
+they fail." The hero introduces Jawad. Then **the stack** goes down six layers
+(Product, AI, Data, Platform, Network, Hardware), one scene each, every scene
+showing what he built there beside what he researched there, with a gauge that
+links to each layer. After it come Journey, Publications, a strip of the newest
+blog posts, and Contact. Each section is a component in `src/components/`; all
+text lives in two files, so no code changes are needed to edit it:
 
 - `src/data/site.yaml`: the hero (`intro`: greeting, headline and its underlined
   `headline_mark`, facts; `hero_steps`, the ticker), `stack` (six layers, top to
   bottom: `id`, `name`, `short` for the hero, `title`, `built { where, text, live,
   link }` and `researched { where, voice, text, venue, url, link_label }`, optional
-  `posts` shown once they have a `url`), `now` (intro, `daisytuner`, `airel` with its
-  `features`), `platform` (intro and `features`; the target design, never with
-  sizes or vendor names), `field_notes` (blog posts; one without a `url` is not
-  shown), `research` (intro and the PhD `tools`), `chapters` (work and study
-  together; shown newest first by each entry's `end`, `YYYY-MM` or `present`;
-  each chapter's `place` and `years` read "Place · years"), `teaching` (`when`
-  optional), `writing_intro`, `toolbox`, `contact_line`, links, the meta
-  `description`, and the operator's address for the legal pages
+  `posts` shown once they have a `url`; facts only, never sizes or vendor names),
+  `chapters` (work and study together, teaching in the notes; shown newest first by
+  each entry's `end`, `YYYY-MM` or `present`; each chapter's `place` and `years`
+  read "Place · years"), `contact_line`, links, the meta `description`, and the
+  operator's address for the legal pages
 - `src/data/publications.yaml`: publications, newest first; `featured: true`
   shows a paper in full, the rest are folded away
 
@@ -77,8 +75,8 @@ after changing it, run `node scripts/make-icons.mjs` to redraw `favicon.ico`
 and `apple-touch-icon.png`. `/sitemap.xml` and `/robots.txt` are generated
 from the pages in `src/pages/`. Latest blog posts are read from the blog's RSS feed
 when the site is built (`BLOG_FEED_URL`, default `https://blog.jawadtahir.de/rss/`);
-if the feed is unreachable the posts are left out, but the Writing section and
-its intro stay.
+if the feed is unreachable the posts are left out, but the blog strip and its link
+to the blog stay.
 
 The legal notice (`src/pages/impressum.astro`) and privacy policy
 (`src/pages/datenschutz.astro`) describe what the site does: no cookies, no

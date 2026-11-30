@@ -9,7 +9,7 @@ import SectionHead from "./SectionHead.astro";
 
 const chapters = newestFirst(site.chapters);
 ---
-<SectionHead id="journey" n="3" label="Journey" when="2009–now" title="Professional journey">
+<SectionHead id="journey" label="Journey" when="2009–now" title="Professional journey">
   <ol class="chapters">
     {chapters.map((chapter) => (
       <li class="chapter reveal" data-testid="chapter">

@@ -26,8 +26,8 @@ links:
 # result that is not in it (see docs/superpowers/specs/2026-11-29-homepage-redesign-design.md).
 
 description: >-
-  Dr. Jawad Tahir: engineer and researcher in Munich, building performant,
-  fault-tolerant AI and data systems in the cloud and on-prem.
+  Dr. Jawad Tahir in Munich: I build complete AI stacks, from the GPU to the answer,
+  and I did a PhD on how they fail.
 
 intro:
   greeting: Hi, I'm Jawad.
@@ -164,106 +164,6 @@ stack:
       venue: IBM Research visit, 2024
       link_label: Visiting researcher, 2024
 
-now:
-  title: AI and data systems that keep working when a piece fails
-  intro: >-
-    I build AI and data systems that show where their answers come from, and keep
-    answering when a model, a provider or a node goes away.
-  daisytuner: >-
-    At Daisytuner I deployed vLLM on on-prem Kubernetes for local LLM inference,
-    with GitHub Actions pipelines that run and benchmark ML workloads.
-  # A live system, not a case study: the page links straight to it.
-  airel:
-    name: AIRel
-    url: https://airel.jawadtahir.de/
-    tagline: >-
-      Paste a job ad and get a grounded CV and cover letter, every claim traced
-      back to a source.
-    features:
-      - label: Hybrid LLMs
-        text: >-
-          Qwen, then Gemini in the cloud, then local Ollama on GPU; an outage fails
-          over to the next tier.
-      - label: RAG
-        text: >-
-          Evidence is retrieved from Qdrant, and every upload is indexed for both
-          embedding tiers.
-      - label: Grounding
-        text: >-
-          Every name, tool or number in a CV or cover letter must appear in its
-          source, or the line is dropped.
-      - label: Distributed processing
-        text: >-
-          Uploads and generation run on distributed workers that scale out over a
-          Redis queue; tasks are safe to retry, and lost work is re-queued.
-      - label: Distributed data
-        text: >-
-          MongoDB, Qdrant and MinIO, replicated across the cluster; the API runs as
-          replicas behind the load balancer.
-      - label: Shipping
-        text: >-
-          GitHub Actions runs the tests on every push, then deploys to staging and
-          production on Kubernetes.
-
-platform:
-  title: A highly available Kubernetes platform across cloud and on-prem
-  # The target design, shown as it will be. Deliberately without sizes (no counts of
-  # nodes, cores or memory) and without naming the providers or the VPN.
-  intro: >-
-    This is the platform I build and run myself, from networking and storage to
-    inference. It is designed so that no single failure takes it down, and so that
-    every workload runs where it fits best: in the cloud, or on hardware I own.
-  features:
-    - label: Kubernetes
-      text: "One cluster runs everything: the apps, their data stores and the models."
-    - label: High availability
-      text: >-
-        The control plane runs on three cloud providers, so losing one keeps the
-        cluster up.
-    - label: Replication
-      text: Storage is replicated across nodes, so losing a disk or a node loses no data.
-    - label: Secure network
-      text: Every node, in the cloud or on-prem, joins one encrypted private network.
-    - label: Worker pool
-      text: Workers run on-prem and in the cloud, and each workload goes where it fits.
-    - label: Local LLMs
-      text: On-prem GPU workers serve open models that I deploy and tune.
-    - label: Everything as code
-      text: Every change goes through the repo and is previewed before it is applied.
-
-# Blog posts about the platform. An entry without a url (an unpublished draft)
-# is not shown; add the url once the post is live.
-field_notes:
-  - { title: Every Megabyte Counts, topic: local LLM }
-  - { title: The Model That Didn't Need Eyes, topic: LLM accuracy }
-  - { title: The Snapshot That Never Arrived, topic: Kubernetes }
-
-research:
-  intro: >-
-    During my PhD at TU Munich I researched how stream-processing systems keep their
-    promises when the infrastructure under them fails.
-  tools:
-    - name: PGVal
-      venue: VLDB '25
-      url: https://github.com/jawadtahir/DSPF-BM
-      text: >-
-        An open-source tool that injects infrastructure faults to test whether Kafka
-        Streams, Flink and Storm keep their processing guarantees, deployed with
-        Terraform and Ansible on AWS.
-    - name: Challenger 2.0
-      venue: ACM DEBS
-      url: https://github.com/jawadtahir/bandency
-      text: >-
-        Co-chair of the ACM DEBS Grand Challenge since 2021. Built its
-        benchmarking platform on multi-tenant Kubernetes, raising resource
-        efficiency by 50%.
-    - name: pTA
-      venue: ACM DataEd '23
-      url: https://doi.org/10.1145/3596673.3596975
-      text: >-
-        A programmable teaching assistant for lab courses that also tests students'
-        submissions for fault tolerance.
-
 # Work and study together. The page shows chapters and entries newest first,
 # ordered by `end` ("YYYY-MM" or "present"); `when` is shown as written.
 chapters:
@@ -294,25 +194,6 @@ chapters:
       - { kind: work, title: Software Engineer, org: NETSOL Technologies, when: 2013–17, end: 2017-03, note: Enterprise Java }
       - { kind: study, title: M.S. Computer Science, org: LUMS, when: 2013–16, end: 2016-06, note: "Major courses: AI, networks, distributed systems, statistics" }
       - { kind: study, title: B.Sc. Computer Engineering, org: UET Lahore, when: 2009–13, end: 2013-08 }
-
-teaching:
-  - { title: Cloud Databases, org: TU Munich, when: 5 semesters }
-  - { title: "Distributed Systems, teaching assistant", org: TU Munich (2 semesters) and University of Toronto (2023) }
-
-toolbox:
-  - group: AI & LLMs
-    items: [RAG, vLLM, Ollama, LangChain, Hugging Face, Qdrant, Faiss]
-  - group: Infrastructure
-    items: [Kubernetes, Terraform, Ansible, Docker/Podman, GitHub Actions, Prometheus/Grafana, AWS/GCP/Azure]
-  - group: Data & streaming
-    items: [Kafka, Kafka Streams, Flink, Spark, MongoDB, PostgreSQL]
-  - group: Languages & web
-    items: [Python, Java, TypeScript, Kotlin, Scala, FastAPI, Next.js, Spring]
-
-# Shown above the newest blog posts (and alone if the feed cannot be read).
-writing_intro: >-
-  I also write about my research and benchmark work: what local LLMs really need,
-  how accurate they are, and what running Kubernetes yourself teaches you.
 
 contact_line: Hiring for AI or platform engineering? Paste your job ad and see how I fit.
 
