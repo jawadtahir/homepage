@@ -6,6 +6,8 @@ location: Munich, Germany
 # The photo is src/assets/portrait.jpg (see README.md); this describes it for
 # screen readers. The name is already in the text next to it.
 portrait_alt: Jawad Tahir smiling, in sunglasses and a blue rain jacket, against a cloudy sky
+# The polaroid's caption under the portrait.
+portrait_caption: Jawad, on a rare day away from the terminal
 availability: Open to AI and platform engineering roles, in Munich or remote.
 
 # Shown as a mailto link; the address is assembled in the browser.
@@ -36,16 +38,18 @@ intro:
     - { value: "13", label: years building software }
     - { value: "4", label: countries }
     - { value: PhD, label: TU Munich }
+    - { value: 8+, label: papers in top-tier venues }
     - { value: "1", label: Intel invention award }
-  line: Today I work on AI and LLM infrastructure, in the cloud and on hardware I can touch.
+  line: Today I work across distributed systems, AI and data processing, in the cloud and on hardware I can touch.
 
 contents:
-  - { id: now, title: What I'm building now }
-  - { id: platform, title: The cluster under my desk }
+  - { id: now, title: AI systems and their infrastructure }
+  - { id: platform, title: The platform behind it }
   - { id: roots, title: Why I break things on purpose }
   - { id: journey, title: The road from Lahore }
 
 now:
+  title: AI systems, and the infrastructure they run on
   intro: >-
     Since December 2026 I work independently, building AI that has to show where
     its answers come from, and the infrastructure it runs on.
@@ -56,7 +60,8 @@ now:
   case:
     name: AIRel
     url: https://airel.jawadtahir.de/
-    title: "AIRel: a job-application assistant that has to show its sources"
+    # Shown as "Case study: <title>".
+    title: AIRel, a job-application assistant that has to show its sources
     notes:
       - label: Grounded
         text: >-
@@ -72,12 +77,14 @@ now:
           my cluster.
 
 platform:
-  title: One Kubernetes cluster, from a cloud server to a GPU under my desk
+  title: A hybrid Kubernetes platform, from the cloud edge to on-prem compute
+  # Deliberately without sizes (no counts of nodes, cores or memory).
   intro: >-
-    A small arm64 server in the cloud takes the public traffic and runs the
-    control plane. The work happens at home, on a GPU worker and a second
-    machine, joined to it over WireGuard. Running it myself is how I learn what
-    local inference really costs, and what it takes to keep a small cluster healthy.
+    Public traffic enters at a cloud edge that also runs the control plane; the
+    workloads run on on-prem compute, joined to the edge over WireGuard. There I
+    deploy and tune open models for local GPU inference, next to the apps that
+    use them. Running the whole stack myself, from networking and storage to
+    inference, is how I learn what it really costs and what keeps it healthy.
 
 # Blog posts about the platform. An entry without a url (an unpublished draft)
 # is not shown; add the url once the post is live.

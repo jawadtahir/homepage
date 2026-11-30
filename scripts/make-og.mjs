@@ -30,6 +30,12 @@ const lines = [
   [["actually work?”", true]],
 ];
 
+// The lines are broken by hand, so check they still say what the headline in site.yaml says.
+const cardHeadline = lines.map((runs) => runs.map(([text]) => text).join(" ")).join(" ").replace(/[“”]/g, '"');
+if (cardHeadline !== site.intro.headline) {
+  throw new Error(`the card's lines say\n  ${cardHeadline}\nbut intro.headline in site.yaml says\n  ${site.intro.headline}\nupdate the lines in scripts/make-og.mjs`);
+}
+
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="${paper}"/>
   <text x="80" y="62" font-family="${serif}" font-size="26" font-weight="700" fill="${ink}">${escape(site.short_name)}</text>
@@ -44,7 +50,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
           .join("")}</text>`,
     )
     .join("\n  ")}
-  <text x="80" y="510" font-family="${mono}" font-size="22" fill="${ink}">AI &amp; LLM infrastructure · Kubernetes · RAG</text>
+  <text x="80" y="510" font-family="${mono}" font-size="22" fill="${ink}">Distributed systems · AI · Data processing</text>
   <rect x="80" y="550" width="1040" height="2" fill="${ink}"/>
   <text x="80" y="590" font-family="${mono}" font-size="20" fill="${ink}">jawadtahir.de</text>
 </svg>`;

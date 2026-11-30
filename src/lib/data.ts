@@ -8,6 +8,7 @@ export interface Site {
   name: string;
   short_name: string;
   portrait_alt: string;
+  portrait_caption: string;
   location: string;
   availability: string;
   email_user: string;
@@ -22,6 +23,7 @@ export interface Site {
   /** The "In this report" list under the hero. */
   contents: { id: string; title: string }[];
   now: {
+    title: string;
     intro: string;
     recent: string;
     case: { name: string; url: string; title: string; notes: { label: string; text: string }[] };

@@ -39,7 +39,9 @@ node scripts/crop-portrait.mjs source/portrait-original.jpg <left> <top> <size>
 
 Its alt text is `portrait_alt` in `src/data/site.yaml`. The link-preview image
 (`og:image`) is `public/og.png`, a 1200×630 card with the hook and the portrait;
-after changing either, run `node scripts/make-og.mjs` and check the result. The icon is `public/favicon.svg`;
+after changing either, run `node scripts/make-og.mjs` and check the result. Its
+headline lines are broken by hand; the script stops if they no longer match
+`intro.headline`, or if the text would run under the portrait. The icon is `public/favicon.svg`;
 after changing it, run `node scripts/make-icons.mjs` to redraw `favicon.ico`
 and `apple-touch-icon.png`. `/sitemap.xml` and `/robots.txt` are generated
 from the pages in `src/pages/`. Latest blog posts are read from the blog's RSS feed

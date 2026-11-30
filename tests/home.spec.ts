@@ -19,9 +19,10 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
     /^13\s*years building software$/,
     /^4\s*countries$/,
     /^PhD\s*TU Munich$/,
+    /^8\+\s*papers in top-tier venues$/,
     /^1\s*Intel invention award$/,
   ]);
-  await expect(hero.getByText("Today I work on AI and LLM infrastructure, in the cloud and on hardware I can touch.")).toBeVisible();
+  await expect(hero.getByText("Today I work across distributed systems, AI and data processing, in the cloud and on hardware I can touch.")).toBeVisible();
   await expect(hero.getByRole("link", { name: "Start reading" })).toHaveAttribute("href", "#now");
   await expect(hero.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
   // No work (figures, diagrams) before the introduction.
@@ -68,7 +69,9 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
   // The layout size: the polaroid's 2° tilt makes the bounding box a little larger.
   const size = () => portrait.evaluate((img: HTMLImageElement) => ({ width: img.offsetWidth, height: img.offsetHeight }));
   expect(await size()).toEqual({ width: 240, height: 240 });
-  await expect(page.getByText("Fig. 0: the author, Munich")).toBeVisible();
+  // A caption about the person in the photo, not a numbered figure.
+  const caption = page.locator(".polaroid figcaption");
+  await expect(caption).toHaveText("Jawad, on a rare day away from the terminal");
 
   const alt = (await portrait.getAttribute("alt")) ?? "";
   const h1 = await page.getByRole("heading", { level: 1 }).textContent();
@@ -89,7 +92,9 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
 test("§1 shows AIRel with its three notes and actions", async ({ page }) => {
   await page.goto("/");
   const now = page.locator("#now");
-  await expect(now.getByRole("heading", { level: 2 })).toContainText("AIRel");
+  // The heading covers all of §1 (the Daisytuner work and AIRel); AIRel is a case study under it.
+  await expect(now.getByRole("heading", { level: 2 })).toHaveText("AI systems, and the infrastructure they run on");
+  await expect(now.getByRole("heading", { level: 3 })).toHaveText("Case study: AIRel, a job-application assistant that has to show its sources");
   await expect(now.getByTestId("note-label")).toHaveText(["Grounded", "Hybrid", "Shipped"]);
   await expect(now.getByText(/Daisytuner.*vLLM/)).toBeVisible();
   await expect(now.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
@@ -116,12 +121,12 @@ test("figures switch colours in dark mode", async ({ page }) => {
 
 // --- §2 Platform ------------------------------------------------------------------------
 
-test("§2 shows the cluster figure", async ({ page }) => {
+test("§2 shows the platform figure", async ({ page }) => {
   await page.goto("/");
   const figure = page.locator("#platform figure");
-  await expect(figure.getByRole("img", { name: /cluster/i })).toBeVisible();
+  await expect(figure.getByRole("img", { name: /platform/i })).toBeVisible();
   await expect(figure.locator("figcaption")).toHaveText(/^Fig\. 2:/);
-  for (const word of ["WireGuard", "Envoy", "Ollama"]) await expect(figure.locator("svg")).toContainText(word);
+  for (const word of ["WireGuard", "Envoy", "local LLMs", "Longhorn"]) await expect(figure.locator("svg")).toContainText(word);
 });
 
 test("field notes only show entries that have a URL", async ({ page }) => {
@@ -264,17 +269,31 @@ test("a tall section is fully visible soon after it enters, not only once it fit
   await expect.poll(() => chapter.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
 });
 
-test("the AI story matches production: Qwen, then Gemini, then Ollama on the CPU", async ({ page }) => {
+test("the AI story matches production: Qwen, then Gemini, then Ollama on the GPU", async ({ page }) => {
   await page.goto("/");
   const hybrid = page.locator("#now li", { has: page.getByTestId("note-label").getByText("Hybrid") });
   await expect(hybrid).toContainText("Qwen, then Gemini");
   await expect(hybrid).toContainText("Ollama");
   await expect(page.locator("#now svg")).toContainText("Qwen");
-  const cluster = page.locator("#platform svg");
-  await expect(cluster).toContainText("Ollama · 32 CPU cores");
-  await expect(cluster).not.toContainText("4 GB card");
-  // Longhorn keeps a replica on each home worker.
-  expect(((await cluster.textContent()) ?? "").match(/Longhorn/g)).toHaveLength(2);
+  await expect(page.locator("#now svg")).toContainText("local Ollama on GPU");
+});
+
+test("the platform says what runs locally without giving away its size", async ({ page }) => {
+  await page.goto("/");
+  const platform = page.locator("#platform");
+  await expect(platform.getByRole("heading", { level: 2 })).toHaveText("A hybrid Kubernetes platform, from the cloud edge to on-prem compute");
+  // The local-model work stays: deployed and tuned on GPU.
+  await expect(platform.locator("svg")).toContainText("local LLMs, deployed and tuned");
+  await expect(platform).toContainText("deploy and tune open models for local GPU inference");
+  // No sizes: no counts of cores, memory, cards, nodes or machines, and no "under my desk".
+  const text = (await platform.textContent()) ?? "";
+  expect(text).not.toMatch(/\b\d+\s*(GB|CPU|cores?|nodes?|workers?|machines?|networks?)\b/i);
+  expect(text).not.toMatch(/worker 2|two networks|under my desk|a second machine|small cluster/i);
+});
+
+test("the writing section is numbered §6", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#writing .section-label")).toContainText("§6");
 });
 
 for (const [width, min, max] of [[320, 9, 99], [375, 10, 99], [1280, 0, 18]] as const) {
@@ -307,4 +326,17 @@ test("the roots introduction claims only the faults the research covered", async
   const intro = page.locator("#roots .intro");
   await expect(intro).toContainText("when the infrastructure underneath them fails");
   await expect(intro).not.toContainText("disk");
+});
+
+test("figure text stays inside its figure", async ({ page }) => {
+  await page.goto("/");
+  const overflows = await page.locator(".fig svg").evaluateAll((svgs) =>
+    svgs.flatMap((svg) => {
+      const width = (svg as SVGSVGElement).viewBox.baseVal.width;
+      return [...svg.querySelectorAll("text")]
+        .map((text) => ({ text: text.textContent, right: text.getBBox().x + text.getBBox().width }))
+        .filter(({ right }) => right > width);
+    }),
+  );
+  expect(overflows).toEqual([]);
 });

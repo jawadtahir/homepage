@@ -6,11 +6,12 @@ import SectionHead from "./SectionHead.astro";
 
 const { now } = site;
 ---
-<SectionHead id="now" n="1" label="Now" when="2026–" title={now.case.title}>
+<SectionHead id="now" n="1" label="Now" when="2026–" title={now.title}>
   <div class="now-intro">
     <p>{now.intro}</p>
     <p class="recent">{now.recent}</p>
   </div>
+  <h3 class="case-title">Case study: {now.case.title}</h3>
   <div class="case">
     <AirelFigure />
     <div>
@@ -31,6 +32,7 @@ const { now } = site;
   .now-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; color: var(--ink-soft); margin-bottom: 1.6rem; }
   .now-intro p { margin: 0; }
   .recent { font-size: .95em; }
+  .case-title { font: 700 1.25rem/1.3 var(--serif); margin: 0 0 1rem; }
   .case { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.2rem; align-items: start; }
   .notes { list-style: none; margin: 0 0 1.6rem; padding: 0; }
   .notes li { border-left: 3px solid var(--pencil-mark); padding: 0 0 0 .9rem; margin-bottom: 1.1rem; }

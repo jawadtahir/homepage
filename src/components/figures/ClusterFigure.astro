@@ -1,38 +1,35 @@
 ---
 /**
- * Fig. 2: the cluster behind this site. A cloud edge (public traffic, TLS, control plane)
- * joined over WireGuard to two machines at home that run the apps. Facts from
- * self-hosting-blog (README, k8s/base/ollama). Drawn 320 units wide so it stays legible on phones.
+ * Fig. 2: the platform behind this site. A cloud edge (public traffic, TLS, control plane)
+ * joined over WireGuard to an on-prem worker pool that runs the local LLMs, the apps and
+ * replicated storage. Deliberately without sizes: no counts of nodes, cores or memory.
+ * Drawn 320 units wide so it stays legible on phones.
  */
 ---
 <figure class="fig reveal">
-  <svg viewBox="0 0 320 204" role="img" aria-labelledby="fig-cluster-title">
-    <title id="fig-cluster-title">The cluster: a cloud edge server joined over WireGuard to a GPU worker and a second worker at home</title>
+  <svg viewBox="0 0 320 222" role="img" aria-labelledby="fig-cluster-title">
+    <title id="fig-cluster-title">The platform: a cloud edge joined over WireGuard to an on-prem worker pool running local LLMs, the apps and replicated storage</title>
     <g class="fig-text">
       <text x="160" y="12" text-anchor="middle">internet</text>
       <line class="fig-line" x1="160" y1="16" x2="160" y2="26" />
       <rect class="fig-box" x="50" y="26" width="220" height="40" />
-      <text x="58" y="42">cloud edge · arm64 server</text>
+      <text x="58" y="42">cloud edge</text>
       <text class="fig-muted" x="58" y="58">Envoy · TLS · control plane</text>
 
-      <line class="fig-line fig-note" x1="160" y1="66" x2="160" y2="98" stroke-dasharray="4 3" />
-      <text class="fig-note" x="168" y="86">WireGuard</text>
-      <line class="fig-line" x1="80" y1="98" x2="240" y2="98" />
-      <line class="fig-line" x1="80" y1="98" x2="80" y2="110" />
-      <line class="fig-line" x1="240" y1="98" x2="240" y2="110" />
+      <line class="fig-line fig-note" x1="160" y1="66" x2="160" y2="100" stroke-dasharray="4 3" />
+      <text class="fig-note" x="168" y="88">WireGuard</text>
 
-      <rect class="fig-box" x="2" y="110" width="156" height="52" />
-      <text x="8" y="126">home · GPU worker</text>
-      <text class="fig-muted" x="8" y="140">Ollama · 32 CPU cores</text>
-      <text class="fig-muted" x="8" y="154">Longhorn replica</text>
-      <rect class="fig-box" x="164" y="110" width="154" height="52" />
-      <text x="170" y="126">home · worker 2</text>
-      <text class="fig-muted" x="170" y="140">apps</text>
-      <text class="fig-muted" x="170" y="154">Longhorn replica</text>
+      <!-- The pool, drawn as stacked cards. -->
+      <rect class="fig-box fig-card" x="14" y="100" width="300" height="84" />
+      <rect class="fig-box fig-card" x="8" y="106" width="300" height="84" />
+      <rect class="fig-box fig-card" x="2" y="112" width="300" height="84" />
+      <text x="10" y="130">on-prem worker pool</text>
+      <text class="fig-muted" x="10" y="148">GPU: local LLMs, deployed and tuned</text>
+      <text class="fig-muted" x="10" y="166">apps: AIRel · Open WebUI · blog</text>
+      <text class="fig-muted" x="10" y="184">storage: Longhorn, replicated</text>
 
-      <text x="2" y="182">runs: AIRel · Open WebUI · blog · this site</text>
-      <text class="fig-note" x="2" y="198">one Kubernetes cluster, two networks</text>
+      <text class="fig-note" x="2" y="216">one cluster across cloud and on-prem</text>
     </g>
   </svg>
-  <figcaption class="label fig-caption">Fig. 2: one cluster, from a cloud server to the machines under my desk</figcaption>
+  <figcaption class="label fig-caption">Fig. 2: one platform across the cloud edge and on-prem compute</figcaption>
 </figure>
