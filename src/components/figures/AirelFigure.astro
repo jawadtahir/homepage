@@ -82,7 +82,7 @@
   .s-cloud, .s-drop { fill: var(--muted); }
 
   @supports (animation-timeline: view()) {
-    .step { animation-timeline: --airel; animation-range: cover 15% cover 60%; animation-duration: auto;
+    .step { animation-timeline: --airel; animation-range: cover 15% cover calc(100% - 520px); animation-duration: auto;
             animation-fill-mode: both; animation-timing-function: linear; }
     .s-job { animation-name: airel-job; }
     .s-ret { animation-name: airel-ret; }

@@ -3,7 +3,9 @@
  * Text beside a figure that tells its story as the visitor scrolls past. Wide screens: two
  * columns, the figure sticky beside the text. Phones: the figure first, sticky at the top,
  * with the text scrolling beneath it (unless the screen is too short to leave room). The
- * figure's keyframes run on this element's view timeline (`--airel` or `--cluster`, declared below).
+ * figure's keyframes run on this element's view timeline (`--airel` or `--cluster`, declared below),
+ * ending at `cover calc(100% - 520px)`: when the story's bottom is 520px from the top, the
+ * pinned figure (about 480px tall, 24px from the top) is about to scroll away.
  */
 interface Props {
   name: "airel" | "cluster";

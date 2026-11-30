@@ -92,7 +92,7 @@ platform:
     every workload runs where it fits best: in the cloud, or on hardware I own.
   features:
     - label: Kubernetes
-      text: One cluster runs everything, the apps, their data stores and the models.
+      text: "One cluster runs everything: the apps, their data stores and the models."
     - label: High availability
       text: >-
         The control plane runs on three cloud providers, so losing one keeps the
@@ -131,7 +131,7 @@ research:
       venue: ACM DEBS
       url: https://github.com/jawadtahir/bandency
       text: >-
-        Co-chaired the ACM DEBS Grand Challenge since 2021 and built its
+        Co-chair of the ACM DEBS Grand Challenge since 2021. Built its
         benchmarking platform on multi-tenant Kubernetes, raising resource
         efficiency by 50%.
     - name: pTA

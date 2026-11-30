@@ -82,7 +82,7 @@
   .s-down { opacity: 0; }
 
   @supports (animation-timeline: view()) {
-    .step { animation-timeline: --cluster; animation-range: cover 10% cover 70%; animation-duration: auto;
+    .step { animation-timeline: --cluster; animation-range: cover 20% cover calc(100% - 520px); animation-duration: auto;
             animation-fill-mode: both; animation-timing-function: linear; }
     .s-cpB { animation-name: cluster-cpB; }
     .s-ha { animation-name: cluster-ha; }

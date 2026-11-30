@@ -134,3 +134,27 @@ for (const [width, height] of [[667, 375], [700, 500]] as const) {
     }
   });
 }
+
+for (const [width, height] of [[1280, 800], [1920, 1080]] as const) {
+  test(`on a ${width}×${height} screen each story plays on while its figure is pinned and ends as it unpins`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    for (const [name, step] of [["airel", ".s-out"], ["cluster", ".s-cpB"]] as const) {
+      const story = page.getByTestId(`story-${name}`);
+      const progressWhen = async (where: "pins" | "unpins") => {
+        await story.evaluate((el, where) => {
+          const box = el.getBoundingClientRect();
+          const figure = el.querySelector("figure")!.getBoundingClientRect().height;
+          // The figure is sticky 24px from the top: it pins when the story's top reaches 24px
+          // and unpins when the story's bottom reaches 24px + its height.
+          const top = where === "pins" ? 24 : 24 + figure - box.height;
+          window.scrollTo({ top: box.top + window.scrollY - top, behavior: "instant" });
+        }, where);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        return story.locator(step).first().evaluate((el) => Number(el.getAnimations()[0].effect!.getComputedTiming().progress ?? 0));
+      };
+      expect(await progressWhen("pins"), `${name} when it pins`).toBeLessThan(0.75);
+      expect(await progressWhen("unpins"), `${name} when it unpins`).toBe(1);
+    }
+  });
+}

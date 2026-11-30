@@ -11,7 +11,7 @@ import SectionHead from "./SectionHead.astro";
 const posts = await latestPosts(3);
 const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "short" });
 ---
-<SectionHead id="writing" n="5" label="Writing" title="Latest from the blog">
+<SectionHead id="writing" n="5" label="Writing" title="From the blog">
   <p class="intro">{site.writing_intro}</p>
   {posts.length > 0 && (
     <ul class="posts">

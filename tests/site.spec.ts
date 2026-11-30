@@ -436,3 +436,12 @@ test("the image builds for both processor types and reads the blog's feed", asyn
   expect(workflow).toContain("packages: write");
   expect(workflow).toContain("GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}");
 });
+
+test("screen readers hear that a link opens a new tab", async ({ page }) => {
+  await page.goto("/");
+  const external = page.locator('a[target="_blank"]');
+  expect(await external.count()).toBeGreaterThan(5);
+  const undescribed = await external.evaluateAll((links) => links.filter((a) => a.getAttribute("aria-describedby") !== "new-tab").length);
+  expect(undescribed).toBe(0);
+  await expect(page.locator("#contact").getByRole("link", { name: "GitHub", exact: true })).toHaveAccessibleDescription("opens in a new tab");
+});

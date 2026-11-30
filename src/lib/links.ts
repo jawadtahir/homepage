@@ -3,9 +3,11 @@
 export interface LinkAttrs {
   target?: "_blank";
   rel?: "noopener";
+  /** Points at the hidden "opens in a new tab" text in Base.astro, for screen readers. */
+  "aria-describedby"?: "new-tab";
 }
 
-/** `{ target: "_blank", rel: "noopener" }` for an http(s) URL, `{}` for `#…`, `/…` and `mailto:` links. */
+/** New-tab attributes for an http(s) URL; `{}` for `#…`, `/…` and `mailto:` links. */
 export function linkAttrs(href: string): LinkAttrs {
-  return /^https?:\/\//.test(href) ? { target: "_blank", rel: "noopener" } : {};
+  return /^https?:\/\//.test(href) ? { target: "_blank", rel: "noopener", "aria-describedby": "new-tab" } : {};
 }

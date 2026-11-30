@@ -186,7 +186,7 @@ test("research opens with the three tools from the PhD", async ({ page }) => {
   await expect(tools.nth(2)).toContainText("pTA");
   await expect(tools.nth(0)).toContainText("VLDB '25");
   await expect(tools.nth(0).getByRole("link", { name: "PGVal" })).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
-  await expect(tools.nth(1)).toContainText("Co-chaired the ACM DEBS Grand Challenge since 2021");
+  await expect(tools.nth(1)).toContainText("Co-chair of the ACM DEBS Grand Challenge since 2021. Built its benchmarking platform");
   await expect(tools.nth(1)).toContainText("50%");
   await expect(tools.nth(2).getByRole("link", { name: "pTA" })).toHaveAttribute("href", "https://doi.org/10.1145/3596673.3596975");
   await expect(tools.nth(2)).toContainText("fault tolerance");
@@ -273,11 +273,18 @@ test("§4 features three papers and folds the rest", async ({ page }) => {
 
 // --- toolbox, writing, contact ------------------------------------------------------------
 
+test("the copy reads cleanly: no comma splice, no tense mix", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#platform")).toContainText("One cluster runs everything: the apps, their data stores and the models.");
+  await expect(page.locator("#research")).not.toContainText("Co-chaired");
+});
+
 test("writing says what the blog covers and links to it", async ({ page }) => {
   await page.goto("/");
   const writing = page.locator("#writing");
   await expect(writing).toContainText(site.writing_intro);
   await expect(writing).toContainText("research and benchmark work");
+  await expect(writing.getByRole("heading", { level: 2 })).toHaveText("From the blog");
   await expect(writing.getByRole("link", { name: "All posts on the blog" })).toHaveAttribute("href", site.links.blog);
 });
 

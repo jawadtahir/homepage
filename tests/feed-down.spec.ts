@@ -19,6 +19,7 @@ test("the writing section stays when the blog feed is down", () => {
     expect(html.includes(intro), "the writing intro").toBe(true);
     expect(html.includes("All posts on the blog"), "the blog link").toBe(true);
     expect(html.includes('data-testid="post"'), "no posts").toBe(false);
+    expect(html.includes("Latest from the blog"), "no promise of latest posts").toBe(false);
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
