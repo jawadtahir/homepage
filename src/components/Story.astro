@@ -1,0 +1,25 @@
+---
+/**
+ * Text beside a figure that tells its story as the visitor scrolls past. Wide screens: two
+ * columns, the figure sticky beside the text. Phones: the figure first, sticky at the top,
+ * with the text scrolling beneath it. The figure's keyframes run on this element's view
+ * timeline (`--airel` or `--cluster`, set in global.css).
+ */
+interface Props {
+  name: "airel" | "cluster";
+}
+const { name } = Astro.props;
+---
+<div class={`story story-${name}`} data-testid={`story-${name}`}>
+  <div class="story-text"><slot /></div>
+  <div class="story-fig"><slot name="figure" /></div>
+</div>
+
+<style>
+  .story { display: grid; grid-template-columns: 1fr 1.15fr; gap: 2.4rem; align-items: start; }
+  .story-fig { position: sticky; top: 1.5rem; }
+  @media (max-width: 720px) {
+    .story { grid-template-columns: 1fr; gap: 1rem; }
+    .story-fig { order: -1; top: 0; z-index: 1; background: var(--paper); padding: .5rem 0; }
+  }
+</style>

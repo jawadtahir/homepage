@@ -4,6 +4,12 @@ import type { Chapter } from "./journey";
 import publicationsYaml from "../data/publications.yaml?raw";
 import siteYaml from "../data/site.yaml?raw";
 
+/** One salient feature: a short label and a sentence. */
+export interface Feature {
+  label: string;
+  text: string;
+}
+
 export interface Site {
   name: string;
   short_name: string;
@@ -20,11 +26,12 @@ export interface Site {
   description: string;
   /** The hero: greeting, headline (headline_mark is the underlined phrase in it) and fact row. */
   intro: { greeting: string; headline: string; headline_mark: string; facts: { value: string; label: string }[] };
+  /** §1: what Jawad builds, the Daisytuner work, and AIRel as a live system. */
   now: {
     title: string;
     intro: string;
-    recent: string;
-    case: { name: string; url: string; title: string; notes: { label: string; text: string }[] };
+    daisytuner: string;
+    airel: { name: string; url: string; tagline: string; features: Feature[] };
   };
   platform: { title: string; intro: string };
   /** Blog posts shown under the platform; entries without a url (unpublished drafts) are not shown. */

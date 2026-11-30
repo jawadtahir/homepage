@@ -84,16 +84,30 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
 
 // --- §1 Now -----------------------------------------------------------------------------
 
-test("§1 shows AIRel with its three notes and actions", async ({ page }) => {
+test("§1 opens with what Jawad builds, not who employs him", async ({ page }) => {
   await page.goto("/");
   const now = page.locator("#now");
-  // The heading covers all of §1 (the Daisytuner work and AIRel); AIRel is a case study under it.
-  await expect(now.getByRole("heading", { level: 2 })).toHaveText("AI systems, and the infrastructure they run on");
-  await expect(now.getByRole("heading", { level: 3 })).toHaveText("Case study: AIRel, a job-application assistant that has to show its sources");
-  await expect(now.getByTestId("note-label")).toHaveText(["Grounded", "Hybrid", "Shipped"]);
-  await expect(now.getByText(/Daisytuner.*vLLM/)).toBeVisible();
-  await expect(now.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
+  await expect(now.getByRole("heading", { level: 2 })).toHaveText("AI and data systems that keep working when a piece fails");
+  await expect(now.locator("p:not(.label)").first()).not.toHaveText(/independent|since december|employ/i);
+  await expect(now).toContainText("Daisytuner");
+  await expect(now).toContainText("vLLM");
+});
+
+test("AIRel is live and one click away", async ({ page }) => {
+  await page.goto("/");
+  const now = page.locator("#now");
+  await expect(now.getByRole("heading", { level: 3 })).toHaveText("AIRel");
+  await expect(now.getByTestId("live")).toHaveText("Live");
+  const tryIt = now.getByRole("link", { name: "Try it now" });
+  await expect(tryIt).toHaveAttribute("href", "https://airel.jawadtahir.de/");
+  await expect(tryIt).toHaveAttribute("target", "_blank");
+  await expect(now.getByTestId("feature-label")).toHaveText(["Hybrid LLMs", "RAG", "Grounding", "Distributed processing", "Shipping"]);
   await expect(now.getByRole("link", { name: "View my CV" })).toHaveAttribute("href", site.links.cv);
+});
+
+test("no case study anywhere", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("body")).not.toContainText(/case study/i);
 });
 
 test("figure 1 has an accessible name and a caption marked as illustration", async ({ page }) => {
@@ -281,13 +295,10 @@ test("a tall section is fully visible soon after it enters, not only once it fit
   await expect.poll(() => chapter.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
 });
 
-test("the AI story matches production: Qwen, then Gemini, then Ollama on the GPU", async ({ page }) => {
+test("the hybrid feature matches production: Qwen, then Gemini, then Ollama on the GPU", async ({ page }) => {
   await page.goto("/");
-  const hybrid = page.locator("#now li", { has: page.getByTestId("note-label").getByText("Hybrid") });
-  await expect(hybrid).toContainText("Qwen, then Gemini");
-  await expect(hybrid).toContainText("Ollama");
-  await expect(page.locator("#now svg")).toContainText("Qwen");
-  await expect(page.locator("#now svg")).toContainText("local Ollama on GPU");
+  const hybrid = page.locator("#now li", { has: page.getByTestId("feature-label").getByText("Hybrid LLMs") });
+  for (const word of ["Qwen", "Gemini", "Ollama", "GPU"]) await expect(hybrid).toContainText(word);
 });
 
 test("the platform says what runs locally without giving away its size", async ({ page }) => {

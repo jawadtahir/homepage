@@ -42,32 +42,41 @@ intro:
     - { value: "1", label: Intel invention award }
 
 now:
-  title: AI systems, and the infrastructure they run on
+  title: AI and data systems that keep working when a piece fails
   intro: >-
-    Since December 2026 I work independently, building AI that has to show where
-    its answers come from, and the infrastructure it runs on.
-  recent: >-
-    Before that, at Daisytuner, I deployed vLLM on an on-prem Kubernetes cluster
-    for local LLM inference, with GitHub Actions pipelines to run and benchmark ML
-    workloads.
-  case:
+    I build AI and data systems that show where their answers come from, and keep
+    answering when a model, a provider or a node goes away.
+  daisytuner: >-
+    At Daisytuner I deployed vLLM on on-prem Kubernetes for local LLM inference,
+    with GitHub Actions pipelines that run and benchmark ML workloads.
+  # A live system, not a case study: the page links straight to it.
+  airel:
     name: AIRel
     url: https://airel.jawadtahir.de/
-    # Shown as "Case study: <title>".
-    title: AIRel, a job-application assistant that has to show its sources
-    notes:
-      - label: Grounded
+    # Grounding covers the CV, not the cover letter (see AIRel's grounding.py).
+    tagline: >-
+      Paste a job ad and get a tailored CV where every claim traces back to a
+      source, plus a cover letter.
+    features:
+      - label: Hybrid LLMs
         text: >-
-          Every name, tool or number in a generated line must appear in its
-          source, or the line is dropped.
-      - label: Hybrid
+          Qwen, then Gemini in the cloud, then local Ollama on GPU; an outage fails
+          over to the next tier.
+      - label: RAG
         text: >-
-          Qwen, then Gemini in the cloud, then local Ollama as the last
-          fallback; every upload is indexed for both embedding tiers.
-      - label: Shipped
+          Evidence is retrieved from Qdrant, and every upload is indexed for both
+          embedding tiers.
+      - label: Grounding
         text: >-
-          FastAPI, Next.js and arq workers; every push is tested and deployed to
-          my cluster.
+          A name, tool or number in the CV that is not in its source drops the line.
+      - label: Distributed processing
+        text: >-
+          Uploads and generation run on background workers over a Redis queue; tasks
+          are safe to retry, and lost work is re-queued.
+      - label: Shipping
+        text: >-
+          GitHub Actions runs the tests on every push, then deploys to staging and
+          production on Kubernetes.
 
 platform:
   title: A hybrid Kubernetes platform, from the cloud edge to on-prem compute
