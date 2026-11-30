@@ -41,7 +41,7 @@ test("the hero stack lists the six layers in order", async ({ page }) => {
   const stack = page.getByTestId("hero-stack");
   await expect(stack.locator("li[data-layer] .layer-name")).toHaveText(["Product", "AI", "Data", "Platform", "Network", "Hardware"]);
   await expect(stack.locator("li[data-layer] .layer-short")).toHaveText(site.stack.map((layer) => layer.short));
-  await expect(stack.locator(".hero-ticker li")).toHaveText(site.hero_steps);
+  await expect(stack.locator(".hero-ticker li")).toHaveText([...site.stack.map((layer) => layer.ticker), site.intro.return_step]);
   await expect(stack.getByRole("img")).toHaveAccessibleName(/request/i);
 });
 

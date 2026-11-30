@@ -1,5 +1,5 @@
-// The stack's content, checked in site.yaml itself: six layers, each built and researched,
-// with only claims the CV backs. No page is needed.
+// The stack's content, checked in site.yaml itself: six layers, two stories each, told in
+// generic terms and with only claims the CV and the code back. No page is needed.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { parse } from "yaml";
@@ -7,28 +7,52 @@ import type { Site } from "../src/lib/data";
 
 const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
 const layer = (id: string) => site.stack.find((l) => l.id === id)!;
+/** Product names the figures and beats must not use (generic terms instead). */
+export const BANNED = /Qdrant|BM25|Redis|Kafka|Flink|Storm|Envoy|WireGuard|Ollama|vLLM|Gemini|Qwen/;
 
-test("the stack has six layers, product to hardware", () => {
+test("every layer tells two stories", () => {
   expect(site.stack.map((l) => l.id)).toEqual(["product", "ai", "data", "platform", "network", "hardware"]);
   for (const l of site.stack) {
-    const required = [l.name, l.short, l.title, l.built.where, l.built.text, l.researched.where,
-      l.researched.voice, l.researched.text, l.researched.venue, l.researched.link_label];
-    for (const value of required) expect(value?.trim(), `${l.id}: every field filled`).toBeTruthy();
+    expect(l.ticker?.trim(), l.id).toBeTruthy();
+    expect(l.stories, l.id).toHaveLength(2);
+    for (const story of l.stories) {
+      expect(["built", "researched"]).toContain(story.kind);
+      expect(story.title?.trim(), `${l.id}: title`).toBeTruthy();
+      expect(story.intro?.trim(), `${l.id}: intro`).toBeTruthy();
+      expect(story.beats.length, `${l.id}: ${story.title}`).toBeGreaterThanOrEqual(3);
+      expect(story.beats.length, `${l.id}: ${story.title}`).toBeLessThanOrEqual(6);
+      for (const beat of story.beats) expect(beat.trim()).toBeTruthy();
+    }
   }
 });
 
-test("every research half names a venue and links somewhere", () => {
-  for (const l of site.stack.filter((l) => l.id !== "hardware")) {
-    expect(l.researched.url, l.id).toMatch(/^https:\/\//);
+test("the kinds follow the spec", () => {
+  expect(site.stack.map((l) => l.stories.map((s) => s.kind))).toEqual([
+    ["built", "researched"], ["built", "built"], ["researched", "built"],
+    ["built", "researched"], ["researched", "built"], ["built", "researched"],
+  ]);
+});
+
+test("researched stories name a venue and link to it", () => {
+  for (const l of site.stack) {
+    for (const story of l.stories.filter((s) => s.kind === "researched")) {
+      if (l.id === "hardware") {
+        expect(story.venue).toContain("IBM");
+        continue;
+      }
+      expect(story.venue?.trim(), story.title).toBeTruthy();
+      expect(story.link?.url, story.title).toMatch(/^https:\/\//);
+    }
   }
 });
 
-test("research venues match the spec", () => {
-  const venues = { product: "DataEd", ai: "Middleware", data: "VLDB", platform: "DEBS", network: "Middleware", hardware: "IBM" };
-  for (const [id, venue] of Object.entries(venues)) expect(layer(id).researched.venue).toContain(venue);
+test("figures and beats use generic terms", () => {
+  for (const l of site.stack) {
+    for (const story of l.stories) expect(`${story.title} ${story.beats.join(" ")}`, story.title).not.toMatch(BANNED);
+  }
 });
 
-test("the stack keeps the platform claims sized-free", () => {
+test("the stack keeps its claims sized-free", () => {
   const text = JSON.stringify(site.stack);
   expect(text).not.toMatch(/\b\d+\s*(GB|CPU|cores?|nodes?|workers?|machines?|networks?|GPUs)\b/i);
   expect(text).not.toMatch(/wireguard|case study|under my desk/i);
@@ -36,15 +60,20 @@ test("the stack keeps the platform claims sized-free", () => {
   expect(text).not.toMatch(/GPU (workers|machines|nodes)/i); // one GPU worker, not a fleet
 });
 
-test("the AI layer names the real failover order", () => {
-  expect(layer("ai").built.text).toMatch(/Qwen.*Gemini.*Ollama/s);
+test("the hero's lines", () => {
+  for (const l of site.stack) expect(l.ticker, l.id).toMatch(/^→/);
+  expect(site.intro.return_step).toMatch(/^←/);
+  expect(layer("hardware").ticker).toMatch(/cloud or on my GPU/);
 });
 
-test("the hero's model step admits the cloud", () => {
-  expect(site.hero_steps).toHaveLength(4);
-  expect(site.hero_steps[0]).toMatch(/^→/);
-  expect(site.hero_steps[3]).toMatch(/^←/);
-  expect(site.hero_steps.some((step) => /cloud or on my GPU/.test(step))).toBe(true);
+test("the AI pipeline is the real one", () => {
+  expect(layer("ai").stories[0].beats.join(" ")).toMatch(/meaning.*keyword.*fused.*reranker.*gap.*LLM.*[Gg]rounding/s);
+});
+
+test("PGVal's throughput stays down until the worker restarts", () => {
+  const beats = layer("data").stories[0].beats.join(" ");
+  expect(beats).toMatch(/crash/);
+  expect(beats).toMatch(/restarts/);
 });
 
 test("teaching lives in the journey", () => {

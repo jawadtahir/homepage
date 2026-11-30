@@ -34,6 +34,8 @@ intro:
   headline: I build complete AI stacks, and I did a PhD on how they fail.
   # The phrase in the headline that gets the red-pencil underline.
   headline_mark: PhD
+  # The hero ticker's last line, shown while the request travels back up the stack.
+  return_step: ← a grounded CV comes back
   facts:
     - { value: "13", label: years building software }
     - { value: "4", label: countries }
@@ -41,128 +43,187 @@ intro:
     - { value: 8+, label: papers in top-tier venues }
     - { value: "1", label: Intel invention award }
 
-# The hero's ticker: one request on its way down the stack and back.
-hero_steps:
-  - → a job ad is pasted
-  - → evidence is retrieved from Qdrant
-  - → an LLM answers, in the cloud or on my GPU
-  - ← a grounded CV comes back
-
-# The stack, top to bottom: what Jawad built and what he researched at each layer. Facts
-# only from the CV and the spec's layer table; no sizes, no vendor names, no "WireGuard".
-# `short` labels the layer in the hero; a research half without a url is shown unlinked;
-# `posts` (optional) are blog posts about the layer, shown once they have a url.
+# The stack, top to bottom. Each layer tells two visual stories, one after the other: an intro,
+# a figure, and beats, each beat one change in the figure (see README). Figures and beats use
+# generic terms (vector database, not the product's name); facts only from the CV, the code and
+# the spec. `short` labels the layer in the hero, `ticker` is the hero's line while it is lit.
 stack:
   - id: product
     name: Product
-    short: AIRel, live
-    title: A live system you can use now
-    built:
-      where: AIRel
-      live: true
-      text: >-
-        Paste a job ad and get a grounded CV and cover letter, every claim traced back to
-        a source. It is live: try it with your own job ad.
-      link: { label: Try it, url: "https://airel.jawadtahir.de/" }
-    researched:
-      where: TU Munich
-      voice: I also built a teaching assistant that breaks students' code on purpose.
-      text: >-
-        pTA, a programmable teaching assistant for lab courses, runs students' submissions
-        and tests them for fault tolerance.
-      venue: ACM DataEd '23
-      url: https://doi.org/10.1145/3596673.3596975
-      link_label: "pTA: A Programmable Teaching Assistant for Lab Courses"
+    short: AIRel, shipped
+    ticker: → AIRel takes your job ad
+    stories:
+      - kind: built
+        title: "AIRel: every commit, tested, built and live"
+        intro: >-
+          AIRel turns a job ad into a CV and cover letter where every line is traced to a
+          source. It is live, and here is how a change reaches it.
+        beats:
+          - I commit on my machine, and the tests run before anything leaves it.
+          - A push to GitHub queues the pipeline.
+          - GitHub hands the job to my own runner, inside the cluster, which runs the whole suite again.
+          - It builds the images into the cluster's own registry, tagged with the date and commit.
+          - The new version rolls out. A failing test would have stopped it a step earlier.
+          - Live, minutes later.
+        link: { label: Try AIRel, url: "https://airel.jawadtahir.de/" }
+      - kind: researched
+        title: "pTA: grading code by breaking it"
+        intro: >-
+          In lab courses at TU Munich I built pTA, a programmable teaching assistant that checks
+          not only whether students' code works, but whether it keeps working when things fail.
+        beats:
+          - A student submits their distributed system.
+          - pTA deploys it and runs the tests.
+          - pTA injects a fault by stopping a node.
+          - It checks whether the submission still gives correct answers.
+          - The student gets a grade, with feedback on fault tolerance.
+        venue: ACM DataEd '23
+        link: { label: "pTA: A Programmable Teaching Assistant for Lab Courses", url: "https://doi.org/10.1145/3596673.3596975" }
   - id: ai
     name: AI
-    short: RAG · grounding · hybrid LLMs
-    title: Answers that show their sources
-    built:
-      where: AIRel
-      text: >-
-        Evidence is retrieved from Qdrant, and every upload is indexed for both embedding
-        tiers. Qwen, then Gemini in the cloud, then local Ollama on GPU: an outage fails
-        over to the next tier. Every name, tool or number must appear in its source, or the
-        line is dropped.
-    researched:
-      where: PhD, TU Munich
-      voice: I looked at letting a learning agent tune stream processors instead of a person.
-      text: >-
-        Config 2.0 explores reinforcement learning to configure stream-processing systems.
-      venue: ACM Middleware Doctoral Symposium
-      url: https://scholar.google.com/citations?user=7bbJS58AAAAJ
-      link_label: "Config 2.0: Towards Reinforcement Learning Based Configuration of Stream Processing Systems"
+    short: the RAG pipeline
+    ticker: → hybrid search finds the evidence; an LLM drafts
+    stories:
+      - kind: built
+        title: "A RAG pipeline: evidence first, then words"
+        intro: >-
+          AIRel finds evidence for every requirement in what you uploaded, with two kinds of
+          search, a fused ranking and a reranker, before a model writes a single line. Any line
+          the evidence does not support is dropped.
+        beats:
+          - The job ad is split into the requirements it asks for.
+          - Each one is searched two ways, by meaning in a vector database and by keyword.
+          - The two rankings are fused into one list of candidates.
+          - A reranker scores them. Weak matches are cut, and a requirement with no evidence is flagged as a gap instead of being invented.
+          - An LLM drafts each role's bullets from the evidence that survived.
+          - Grounding checks every name, tool and number against its source, and drops what it cannot find.
+      - kind: built
+        title: When a model goes down, the answer still comes back
+        intro: >-
+          AIRel tries a cloud model first, then a second cloud model, then an open model running
+          on my own GPU. Only a real outage triggers the switch, never a bad answer.
+        beats:
+          - Each request goes to the first cloud model.
+          - It fails with a timeout, a server error or a rate limit.
+          - AIRel switches to the next tier, here the open model on my GPU, and the request still completes.
+          - The failed tier is skipped for a cooldown, so later requests do not wait on it.
+          - After the cooldown it is tried again.
   - id: data
     name: Data
-    short: queue · workers · replicated stores
-    title: Work that survives a crash
-    built:
-      where: AIRel
-      text: >-
-        Uploads and generation run on distributed workers behind a Redis queue. Tasks are
-        safe to retry: when a worker dies mid-task, the work is re-queued and another worker
-        finishes it. MongoDB, Qdrant and MinIO are replicated across the cluster.
-    researched:
-      where: PhD, TU Munich
-      voice: I spent my PhD breaking exactly this.
-      text: >-
-        PGVal injects infrastructure faults to test whether Kafka Streams, Flink and Storm
-        keep their processing guarantees.
-      venue: VLDB '25
-      url: https://www.vldb.org/pvldb/vol18/p585-tahir.pdf
-      link_label: How reliable are streams?
+    short: stream processing
+    ticker: → a worker takes the job off the queue
+    stories:
+      - kind: researched
+        title: Do stream processors keep their promises?
+        intro: >-
+          Distributed stream processors promise not to lose or duplicate your data, even when
+          part of them fails. In my PhD I built PGVal to check that by breaking the
+          infrastructure under them, and to measure what the failure costs.
+        beats:
+          - Events flow from a generator, through an event log, into a stream processor spread over several workers, and on to a sink.
+          - The processor promises a guarantee, for example exactly-once.
+          - PGVal crashes one of the workers, and throughput drops and stays low while it is down.
+          - The worker restarts and rejoins, and throughput climbs back.
+          - PGVal compares every event that went in with what came out.
+          - Was the promise kept, and what did the failure cost? Three widely used stream processors went through this.
+        venue: VLDB '25
+        link: { label: How reliable are streams?, url: "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf" }
+      - kind: built
+        title: Work that survives a crash
+        intro: >-
+          The same idea, in production: AIRel's uploads and generation run on workers behind a
+          queue, and a crash in the middle of a task loses nothing.
+        beats:
+          - An upload or a job lands on the queue.
+          - Worker A takes it.
+          - Worker A dies mid-task.
+          - The task goes back on the queue.
+          - Worker B finishes it. Tasks are safe to run twice.
+          - The result is stored, replicated across the cluster.
   - id: platform
     name: Platform
     short: Kubernetes, highly available
-    title: A cloud goes down; the cluster stays up
-    built:
-      where: The platform I build and run
-      text: >-
-        One Kubernetes cluster runs the apps, their data stores and the models. The control
-        plane runs on three cloud providers, so losing one keeps the cluster up. Storage is
-        replicated, and every change goes through the repo, with GitHub Actions deploying to
-        staging and production.
-    researched:
-      where: ACM DEBS Grand Challenge
-      voice: Every year I run other teams' systems on mine.
-      text: >-
-        Challenger 2.0 benchmarks the Grand Challenge entries on multi-tenant Kubernetes and
-        raised resource efficiency by 50%. I have co-chaired the challenge since 2021.
-      venue: ACM DEBS
-      url: https://doi.org/10.1145/3629104.3666027
-      link_label: "Challenger 2.0: A Step Towards Automated Deployments and Resilient Solutions"
+    ticker: → Kubernetes runs it, on-prem and in the cloud
+    stories:
+      - kind: built
+        title: A cloud goes down; the cluster stays up
+        intro: >-
+          The platform I build and run: one Kubernetes cluster whose control plane runs on three
+          cloud providers, with workers on-prem and in the cloud, so no single failure takes it
+          down.
+        beats:
+          - Requests come in through any of three clouds.
+          - They cross one secure network to the workers, on-prem and in the cloud.
+          - Storage is replicated across nodes.
+          - Cloud B goes down.
+          - Traffic keeps flowing through A and C, and nothing is lost.
+          - B comes back and rejoins.
+      - kind: researched
+        title: "Challenger: every team's system on one shared cluster"
+        intro: >-
+          I have co-chaired the ACM DEBS Grand Challenge since 2021. Challenger is the platform
+          that runs it.
+        beats:
+          - Teams submit their solutions to the challenge.
+          - Challenger deploys each one automatically on shared, multi-tenant Kubernetes.
+          - It streams the benchmark data to every solution.
+          - It measures each one and publishes the results.
+          - Sharing the cluster raised resource efficiency by 50%.
+        venue: ACM DEBS
+        link: { label: "Challenger 2.0: A Step Towards Automated Deployments and Resilient Solutions", url: "https://doi.org/10.1145/3629104.3666027" }
   - id: network
     name: Network
-    short: encrypted, cloud + on-prem
-    title: One private network, cloud and on-prem
-    built:
-      where: The platform I build and run
-      text: >-
-        Every node, in the cloud or on-prem, joins one encrypted private network. Public
-        traffic enters through one edge proxy that terminates TLS.
-    researched:
-      where: PhD, TU Munich
-      voice: I also measured what happens when that network misbehaves.
-      text: I benchmarked Apache Kafka while injecting network faults.
-      venue: ACM Middleware Demos and Posters
-      url: https://scholar.google.com/citations?user=7bbJS58AAAAJ
-      link_label: Benchmarking Apache Kafka under Network Faults
+    short: one encrypted network
+    ticker: → across one encrypted network
+    stories:
+      - kind: researched
+        title: What a network fault does to a message broker
+        intro: >-
+          Message brokers sit at the centre of most streaming systems. I benchmarked one while
+          injecting network faults between its brokers.
+        beats:
+          - Producers send messages through a message broker to consumers.
+          - A network fault is injected between the brokers.
+          - The chart shows how throughput reacts.
+          - The fault clears, and the measurements show how the broker recovers.
+        venue: ACM Middleware Demos and Posters
+        link: { label: Benchmarking Apache Kafka under Network Faults, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
+      - kind: built
+        title: One encrypted network, cloud and on-prem
+        intro: >-
+          Every node of the platform, in the cloud or on-prem, joins one encrypted private
+          network, and public traffic enters at a single edge proxy.
+        beats:
+          - A visitor's request reaches the edge proxy, which terminates TLS.
+          - It travels over the encrypted private network to an on-prem worker.
+          - The app answers.
+          - The response goes back the same way. Every node, cloud or on-prem, is on this one network.
   - id: hardware
     name: Hardware
-    short: GPU · cloud nodes
-    title: Models I deploy and tune myself
-    built:
-      where: On-prem GPU and Daisytuner
-      text: >-
-        An on-prem GPU worker serves open models that I deploy and tune. At Daisytuner I
-        deployed vLLM on on-prem Kubernetes for local LLM inference, with GitHub Actions
-        pipelines that run and benchmark ML workloads.
-    researched:
-      where: IBM T.J. Watson Research Center
-      voice: At IBM I worked on where ML jobs should run.
-      text: As a visiting researcher in 2024 I worked on Kubernetes scheduling for ML workloads.
-      venue: IBM Research visit, 2024
-      link_label: Visiting researcher, 2024
+    short: models on my GPU
+    ticker: → the model answers, in the cloud or on my GPU
+    stories:
+      - kind: built
+        title: Open models on a GPU I run
+        intro: >-
+          An on-prem GPU worker serves open models that I deploy and tune. At Daisytuner I
+          deployed a model server on on-prem Kubernetes for local LLM inference, with pipelines
+          that run and benchmark ML workloads.
+        beats:
+          - AIRel sends a request to the model server.
+          - The open model is loaded into GPU memory.
+          - Tokens stream back.
+          - A pipeline benchmarks each model I deploy and tune.
+      - kind: researched
+        title: Where should each ML job run?
+        intro: >-
+          As a visiting researcher at IBM T.J. Watson in 2024, I worked on Kubernetes scheduling
+          for ML workloads.
+        beats:
+          - ML jobs arrive with different needs.
+          - The Kubernetes scheduler decides where each one runs.
+          - Each job is placed on a node that fits it.
+        venue: IBM Research
 
 # Work and study together. The page shows chapters and entries newest first,
 # ordered by `end` ("YYYY-MM" or "present"); `when` is shown as written.

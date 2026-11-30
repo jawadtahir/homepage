@@ -8,7 +8,8 @@
  */
 import { site } from "../lib/data";
 
-const label = `One request travels down the stack and back: ${site.stack.map((layer) => layer.name).join(", ")}. ${site.hero_steps.join(" ")}`;
+const steps = [...site.stack.map((layer) => layer.ticker), site.intro.return_step];
+const label = `One request travels down the stack and back: ${site.stack.map((layer) => layer.name).join(", ")}. ${steps.join(" ")}`;
 ---
 <figure class="hero-stack" data-testid="hero-stack" data-playing="false">
   <div class="hero-diagram" role="img" aria-label={label}>
@@ -20,7 +21,7 @@ const label = `One request travels down the stack and back: ${site.stack.map((la
     <span class="hero-dot" aria-hidden="true"></span>
   </div>
   <figcaption>
-    <ol class="hero-ticker" aria-hidden="true">{site.hero_steps.map((step) => <li>{step}</li>)}</ol>
+    <ol class="hero-ticker" aria-hidden="true">{steps.map((step) => <li>{step}</li>)}</ol>
     <button type="button" class="hero-toggle" aria-pressed="false" hidden>Pause animation</button>
   </figcaption>
 </figure>

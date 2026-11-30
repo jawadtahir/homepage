@@ -1,12 +1,6 @@
 ---
-/**
- * One layer of the stack: its label and point, then two halves of equal weight, what Jawad
- * built there and what he researched there, each with its figure. Published blog posts about
- * the layer follow. src/scripts/motion.ts plays the figures as the visitor scrolls.
- */
+/** One layer of the stack. (Interim: the two stories arrive with Story.astro.) */
 import type { Layer } from "../lib/data";
-import { linkAttrs } from "../lib/links";
-import { figures } from "./figures";
 
 interface Props {
   layer: Layer;
@@ -14,63 +8,7 @@ interface Props {
   n: number;
 }
 const { layer, n } = Astro.props;
-const { built, researched } = layer;
-const { built: Built, researched: Researched } = figures[layer.id];
-const posts = (layer.posts ?? []).filter((post): post is { title: string; url: string } => Boolean(post.url));
 ---
-<article class="scene" id={`layer-${layer.id}`} data-layer={layer.id} data-testid="scene" aria-labelledby={`layer-${layer.id}-title`}>
+<article class="scene" id={`layer-${layer.id}`} data-layer={layer.id} data-testid="scene">
   <p class="label scene-label"><b>Layer {n}</b> · {layer.name}</p>
-  <h3 id={`layer-${layer.id}-title`}>{layer.title}</h3>
-  <div class="halves">
-    <div class="half built">
-      <h4 class="label">Built · {built.where}{built.live && <span class="live" data-testid="live">Live</span>}</h4>
-      <Built />
-      <p>{built.text}</p>
-      {built.link && <p class="cite"><a href={built.link.url} {...linkAttrs(built.link.url)}>{built.link.label}</a></p>}
-    </div>
-    <div class="half researched">
-      <h4 class="label">Researched · {researched.where}</h4>
-      <Researched />
-      <p class="voice">{researched.voice}</p>
-      <p>{researched.text}</p>
-      <p class="cite">
-        <span class="venue">{researched.venue}</span>
-        {researched.url
-          ? <a href={researched.url} {...linkAttrs(researched.url)}>{researched.link_label}</a>
-          : <span>{researched.link_label}</span>}
-      </p>
-    </div>
-  </div>
-  {posts.length > 0 && (
-    <p class="posts">From the blog: {posts.map((post, i) => <>{i > 0 && " · "}<a href={post.url} {...linkAttrs(post.url)}>{post.title}</a></>)}</p>
-  )}
 </article>
-
-<style>
-  .scene { padding: 2.2rem 0 2.6rem; border-top: 1px solid var(--rule-soft); }
-  .scene-label { margin: 0 0 .3rem; }
-  .scene-label b { color: var(--pencil); font-weight: 600; }
-  h3 { margin: 0 0 1.4rem; font: 700 clamp(1.35rem, 2.6vw, 1.75rem)/1.2 var(--serif); }
-  .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
-  .half { min-width: 0; }
-  .half h4 { margin: 0 0 .7rem; padding-bottom: .45rem; border-bottom: 2px solid var(--ink); color: var(--ink);
-             display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
-  .researched h4 { border-color: var(--pencil-mark); color: var(--pencil); }
-  .half p { margin: .8rem 0 0; font-size: .97em; }
-  .voice { font-style: italic; }
-  .cite { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
-  .venue { font: 600 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pencil);
-           border: 1px solid var(--pencil); border-radius: 2px; padding: .1rem .4rem; }
-  .live { font: 600 11px/1 var(--mono); letter-spacing: .1em; color: var(--pencil); border: 1px solid var(--pencil);
-          border-radius: 2px; padding: .2rem .4rem; }
-  .live::before { content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .4em; border-radius: 50%;
-                  background: var(--pencil-mark); vertical-align: .05em; }
-  @media (prefers-reduced-motion: no-preference) {
-    .live::before { animation: pulse 2s ease-in-out infinite; }
-  }
-  @keyframes pulse { 50% { opacity: .25; } }
-  .posts { margin: 1.4rem 0 0; font-size: .95em; color: var(--ink-soft); }
-  @media (max-width: 720px) {
-    .halves { grid-template-columns: 1fr; gap: 2rem; }
-  }
-</style>

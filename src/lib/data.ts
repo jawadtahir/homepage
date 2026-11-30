@@ -7,20 +7,28 @@ import siteYaml from "../data/site.yaml?raw";
 /** The layers of the stack, top (the product) to bottom (the hardware). */
 export type LayerId = "product" | "ai" | "data" | "platform" | "network" | "hardware";
 
-/** One layer of the stack: what Jawad built there and what he researched there. */
+export type StoryKind = "built" | "researched";
+
+/** One visual story: an intro, a figure, and beats, each beat one change in the figure. */
+export interface Story {
+  kind: StoryKind;
+  title: string;
+  intro: string;
+  beats: string[];
+  /** Researched stories: where it was published or done, e.g. "VLDB '25". */
+  venue?: string;
+  link?: { label: string; url: string };
+}
+
+/** One layer of the stack and its two stories. */
 export interface Layer {
   id: LayerId;
   name: string;
-  /** The layer's label in the hero stack, e.g. "AIRel, live". */
+  /** The layer's label in the hero stack, e.g. "AIRel, shipped". */
   short: string;
-  /** The scene title: one line that states the point. */
-  title: string;
-  /** `live` marks a system visitors can use now. */
-  built: { where: string; text: string; live?: boolean; link?: { label: string; url: string } };
-  /** `voice` is a first-person opening line; without a `url` the work is shown unlinked. */
-  researched: { where: string; voice: string; text: string; venue: string; url?: string; link_label: string };
-  /** Blog posts about the layer; one without a url (an unpublished draft) is not shown. */
-  posts?: { title: string; url?: string }[];
+  /** The hero ticker's line while this layer is lit. */
+  ticker: string;
+  stories: [Story, Story];
 }
 
 export interface Site {
@@ -38,9 +46,8 @@ export interface Site {
   /** The meta and link-preview description. */
   description: string;
   /** The hero: greeting, headline (headline_mark is the underlined phrase in it) and fact row. */
-  intro: { greeting: string; headline: string; headline_mark: string; facts: { value: string; label: string }[] };
-  /** The hero's ticker: the request's steps down the stack and back. */
-  hero_steps: string[];
+  /** `return_step` is the hero ticker's line on the request's way back up. */
+  intro: { greeting: string; headline: string; headline_mark: string; return_step: string; facts: { value: string; label: string }[] };
   /** The stack, top to bottom. */
   stack: Layer[];
   chapters: Chapter[];
