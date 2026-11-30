@@ -33,7 +33,8 @@ export interface Site {
     daisytuner: string;
     airel: { name: string; url: string; tagline: string; features: Feature[] };
   };
-  platform: { title: string; intro: string };
+  /** §2: the platform Jawad builds and runs (the target design, without sizes). */
+  platform: { title: string; intro: string; features: Feature[] };
   /** Blog posts shown under the platform; entries without a url (unpublished drafts) are not shown. */
   field_notes: { title: string; topic: string; url?: string }[];
   /** A root without a url is shown without a link. */

@@ -72,6 +72,7 @@ section { padding: 3.5rem 0; }
 .fig-line { fill: none; stroke: currentColor; stroke-width: 1.2; }
 .fig-note { color: var(--pencil); fill: var(--pencil); }
 .fig-box.fig-note, .fig-line.fig-note { fill: none; stroke: var(--pencil-mark); stroke-width: 1.5; }
+.fig-dashed { stroke-dasharray: 4 3; }
 .fig-chip { fill: var(--pencil-mark); }
 .fig-strike { fill: none; stroke: var(--pencil-mark); stroke-width: 1.6; stroke-dasharray: 100; stroke-dashoffset: 0; }
 .fig-dot { fill: var(--pencil-mark); opacity: 0; } /* travelling dots: only seen while a story plays */

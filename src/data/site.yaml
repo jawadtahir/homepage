@@ -79,14 +79,30 @@ now:
           production on Kubernetes.
 
 platform:
-  title: A hybrid Kubernetes platform, from the cloud edge to on-prem compute
-  # Deliberately without sizes (no counts of nodes, cores or memory).
+  title: A highly available Kubernetes platform across cloud and on-prem
+  # The target design, shown as it will be. Deliberately without sizes (no counts of
+  # nodes, cores or memory) and without naming the providers or the VPN.
   intro: >-
-    Public traffic enters at a cloud edge that also runs the control plane; the
-    workloads run on on-prem compute, joined to the edge over WireGuard. There I
-    deploy and tune open models for local GPU inference, next to the apps that
-    use them. Running the whole stack myself, from networking and storage to
-    inference, is how I learn what it really costs and what keeps it healthy.
+    This is the platform I build and run myself, from networking and storage to
+    inference. It is designed so that no single failure takes it down, and so that
+    every workload runs where it fits best: in the cloud, or on hardware I own.
+  features:
+    - label: Kubernetes
+      text: One cluster runs everything, the apps, their data stores and the models.
+    - label: High availability
+      text: >-
+        The control plane runs on three cloud providers, so losing one keeps the
+        cluster up.
+    - label: Replication
+      text: Storage is replicated across nodes, so losing a disk or a node loses no data.
+    - label: Secure network
+      text: Every node, in the cloud or on-prem, joins one encrypted private network.
+    - label: Worker pool
+      text: Workers run on-prem and in the cloud, and each workload goes where it fits.
+    - label: Local LLMs
+      text: On-prem GPU workers serve open models that I deploy and tune.
+    - label: Everything as code
+      text: Every change goes through the repo and is previewed before it is applied.
 
 # Blog posts about the platform. An entry without a url (an unpublished draft)
 # is not shown; add the url once the post is live.

@@ -131,12 +131,19 @@ test("figures switch colours in dark mode", async ({ page }) => {
 
 // --- §2 Platform ------------------------------------------------------------------------
 
-test("§2 shows the platform figure", async ({ page }) => {
+test("§2 is the platform Jawad builds and runs, on Kubernetes", async ({ page }) => {
   await page.goto("/");
-  const figure = page.locator("#platform figure");
+  const platform = page.locator("#platform");
+  await expect(platform.getByRole("heading", { level: 2 })).toHaveText("A highly available Kubernetes platform across cloud and on-prem");
+  await expect(platform.getByTestId("feature-label")).toHaveText([
+    "Kubernetes", "High availability", "Replication", "Secure network", "Worker pool", "Local LLMs", "Everything as code",
+  ]);
+  const figure = platform.locator("figure");
   await expect(figure.getByRole("img", { name: /platform/i })).toBeVisible();
-  await expect(figure.locator("figcaption")).toHaveText(/^Fig\. 2:/);
-  for (const word of ["WireGuard", "Envoy", "local LLMs", "Longhorn"]) await expect(figure.locator("svg")).toContainText(word);
+  await expect(figure.locator("figcaption")).toHaveText("Fig. 2: the platform I build and run");
+  for (const text of ["cloud A", "cloud B", "cloud C", "secure network", "on-prem workers", "cloud workers", "one Kubernetes cluster", "GPU: local LLMs"]) {
+    await expect(figure.locator("svg")).toContainText(text);
+  }
 });
 
 test("field notes only show entries that have a URL", async ({ page }) => {
@@ -305,12 +312,12 @@ test("the hybrid feature matches production: Qwen, then Gemini, then Ollama on t
 test("the platform says what runs locally without giving away its size", async ({ page }) => {
   await page.goto("/");
   const platform = page.locator("#platform");
-  await expect(platform.getByRole("heading", { level: 2 })).toHaveText("A hybrid Kubernetes platform, from the cloud edge to on-prem compute");
-  // The local-model work stays: deployed and tuned on GPU.
-  await expect(platform.locator("svg")).toContainText("local LLMs, deployed and tuned");
-  await expect(platform).toContainText("deploy and tune open models for local GPU inference");
-  // No sizes: no counts of cores, memory, cards, nodes or machines, and no "under my desk".
+  await expect(platform).toContainText("Kubernetes");
+  // The local-model work stays: open models deployed and tuned on GPU.
+  await expect(platform).toContainText("deploy and tune");
   const text = (await platform.textContent()) ?? "";
+  expect(text).not.toMatch(/wireguard/i);
+  // No sizes: no counts of cores, memory, cards, nodes or machines, and no "under my desk".
   expect(text).not.toMatch(/\b\d+\s*(GB|CPU|cores?|nodes?|workers?|machines?|networks?)\b/i);
   expect(text).not.toMatch(/worker 2|two networks|under my desk|a second machine|small cluster/i);
 });

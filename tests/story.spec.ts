@@ -60,3 +60,27 @@ test("at 320px the story text is not hidden under the figure", async ({ page }) 
   expect(figure!.height).toBeLessThan(640 * 0.6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("Fig. 2 takes a node down mid-story and ends with all three up", async ({ page }) => {
+  await page.goto("/");
+  await scrollToStory(page, "cluster", "middle");
+  expect(await opacity(page, "#platform .s-down")).toBeGreaterThan(0.5);
+  expect(await opacity(page, "#platform .s-cpB")).toBeLessThan(0.6);
+  await scrollToStory(page, "cluster", "after");
+  expect(await opacity(page, "#platform .s-down")).toBe(0);
+  expect(await opacity(page, "#platform .s-cpB")).toBe(1);
+});
+
+test("Fig. 2 shows all three nodes up with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await scrollToStory(page, "cluster", "middle");
+  expect(await opacity(page, "#platform .s-down")).toBe(0);
+  expect(await opacity(page, "#platform .s-cpB")).toBe(1);
+});
+
+test("a figure opened mid-page is not blank", async ({ page }) => {
+  await page.goto("/#platform");
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  for (const selector of [".s-cpA", ".s-cpC", ".s-workers"]) expect(await opacity(page, `#platform ${selector}`)).toBeGreaterThan(0.2);
+});
