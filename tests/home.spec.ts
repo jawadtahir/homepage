@@ -110,11 +110,12 @@ test("no case study anywhere", async ({ page }) => {
   await expect(page.locator("body")).not.toContainText(/case study/i);
 });
 
-test("figure 1 has an accessible name and a caption marked as illustration", async ({ page }) => {
+test("figure 1 has an accessible name, a caption and the steps of the story", async ({ page }) => {
   await page.goto("/");
   const figure = page.locator("#now figure");
   await expect(figure.getByRole("img", { name: /AIRel/ })).toBeVisible();
-  await expect(figure.locator("figcaption")).toHaveText(/^Fig\. 1: .*\(illustration\)/);
+  await expect(figure.locator("figcaption")).toHaveText(/^Fig\. 1: what AIRel does with a job ad$/);
+  for (const text of ["Qwen", "Ollama · GPU", "grounding check", "every line sourced"]) await expect(figure.locator("svg")).toContainText(text);
 });
 
 test("figures switch colours in dark mode", async ({ page }) => {
