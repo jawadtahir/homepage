@@ -1,53 +1,71 @@
 /**
- * The stack's motion. Every figure is drawn in its final frame (see figures/Figure.astro); this
- * module only adds the story on top, so a visitor without JavaScript, or whose script fails,
- * still sees complete figures. It runs for every visitor, including those who ask for reduced
- * motion (Jawad's call: the figures are the story).
+ * The site's motion. Every story figure is drawn in its final frame (see figures/Figure.astro);
+ * this module only adds the story on top, so a visitor without JavaScript, or whose script
+ * fails, still sees complete figures and reads every beat. It runs for every visitor, including
+ * those who ask for reduced motion (Jawad's call: the figures are the story).
+ *
+ * A story's figure stays in view (CSS sticky) while its beats scroll past. Its current beat is
+ * the number of beats whose top has passed the trigger line (55% of the screen height, 72% on
+ * phones, below the sticky figure). Moving one beat plays that beat's transition; a bigger jump
+ * (a fast scroll, a link, a reload) sets the state at once. Only one story animates at a time.
  *
  * GSAP writes styles through the CSSOM (`el.style.x = …`), which the site's
  * Content-Security-Policy (`style-src 'self'`) allows; it adds no inline <style> or style="".
  */
 import { gsap } from "gsap";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
-const stepOf = (el: Element, name: "step" | "until") => Number((el as HTMLElement | SVGElement).dataset[name]);
+/** How long one beat's transition takes, in seconds. */
+const BEAT_SECONDS = 0.8;
+
+const numbers = (el: Element, name: string) =>
+  ((el as HTMLElement | SVGElement).dataset[name] ?? "").split(" ").filter(Boolean).map(Number);
 
 /**
- * A paused timeline, one second long, that plays a figure's story from its markup: `.step`
- * elements fade in at their `data-step` (a `data-draw` one is also drawn along its stroke), and
- * `.transient` elements show from `data-step` to `data-until`, and `.interrupted` ones (drawn
- * visible) hide over the same span. Steps are spread evenly, so the
- * two figures of a scene play side by side whatever their number of steps.
+ * A paused timeline for a figure, with labels "beat-0" (the start state) to "beat-N" (the final
+ * frame), one second apart; beat n's changes play between "beat-(n−1)" and "beat-n". Built from
+ * the markup: `[data-beat]` elements fade in (a `data-draw` path is also drawn), transients show
+ * from `data-beat` to `data-until`, interrupted elements hide over the same span, and tokens
+ * travel along their paths. Focus outlines and flows are set per beat by `goTo`.
  */
-export function stepTimeline(figure: Element): gsap.core.Timeline {
-  const steps = [...figure.querySelectorAll(".step")];
-  const transients = [...figure.querySelectorAll(".transient")];
-  const interrupted = [...figure.querySelectorAll(".interrupted")];
-  const spans = [...transients, ...interrupted];
-  const count = Math.max(1, ...steps.map((el) => stepOf(el, "step")), ...spans.map((el) => stepOf(el, "until")));
-  const at = (n: number) => (n - 1) / count;
-  const length = 0.6 / count;
-  const timeline = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+export function storyTimeline(figure: Element): gsap.core.Timeline {
+  const beats = Number((figure as HTMLElement).dataset.beats);
+  const timeline = gsap.timeline({ paused: true, defaults: { ease: "power1.inOut", duration: 0.7 } });
+  for (let n = 0; n <= beats; n++) timeline.addLabel(`beat-${n}`, n);
+  // Beat n's changes run from just after label n−1 to well before label n, so every label is a
+  // clean resting state (no tween of the next beat has started on it).
+  const at = (n: number) => n - 1 + 0.05;
 
-  for (const el of steps) {
-    timeline.fromTo(el, { opacity: 0 }, { opacity: 1, duration: length }, at(stepOf(el, "step")));
+  for (const el of figure.querySelectorAll("[data-beat]:not(.token):not(.transient):not(.interrupted)")) {
+    const start = at(numbers(el, "beat")[0]);
+    timeline.fromTo(el, { opacity: 0 }, { opacity: 1 }, start);
     if (el.hasAttribute("data-draw") && el instanceof SVGGeometryElement) {
-      const total = el.getTotalLength();
-      timeline.fromTo(el, { strokeDasharray: total, strokeDashoffset: total }, { strokeDashoffset: 0, duration: length }, at(stepOf(el, "step")));
+      const length = el.getTotalLength();
+      timeline.fromTo(el, { strokeDasharray: length, strokeDashoffset: length }, { strokeDashoffset: 0 }, start);
     }
   }
-  for (const el of transients) {
-    timeline.fromTo(el, { opacity: 0 }, { opacity: 1, duration: length / 2 }, at(stepOf(el, "step")));
-    timeline.to(el, { opacity: 0, duration: length / 2 }, at(stepOf(el, "until")));
+  for (const el of figure.querySelectorAll(".transient")) {
+    timeline.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at(numbers(el, "beat")[0]));
+    timeline.to(el, { opacity: 0, duration: 0.4 }, at(numbers(el, "until")[0]));
   }
-  for (const el of interrupted) {
-    timeline.fromTo(el, { opacity: 1 }, { opacity: 0, duration: length / 2, immediateRender: false }, at(stepOf(el, "step")));
-    timeline.to(el, { opacity: 1, duration: length / 2 }, at(stepOf(el, "until")));
+  for (const el of figure.querySelectorAll(".interrupted")) {
+    timeline.fromTo(el, { opacity: 1 }, { opacity: 0, duration: 0.4, immediateRender: false }, at(numbers(el, "beat")[0]));
+    timeline.to(el, { opacity: 1, duration: 0.4 }, at(numbers(el, "until")[0]));
   }
-  // Pad to exactly one second, so a figure whose last step is short still ends at the scene's end.
-  timeline.set({}, {}, 1);
+  for (const token of figure.querySelectorAll<SVGGElement>(".token")) {
+    const paths = (token.dataset.path ?? "").split(" ");
+    const hops = numbers(token, "beat");
+    const first = (id: string) => figure.querySelector<SVGPathElement>(`path[id="${id}"]`)!;
+    const motion = (id: string, end: number) => ({ path: first(id), align: first(id), alignOrigin: [0.5, 0.5], start: 0, end });
+    // Waiting at its first path's start from the beat before its first hop (from beat 1 at the earliest).
+    timeline.set(token, { motionPath: motion(paths[0], 0) }, 0);
+    timeline.fromTo(token, { opacity: 0 }, { opacity: 1, duration: 0.3 }, at(Math.max(1, hops[0] - 1)));
+    hops.forEach((beat, i) => timeline.to(token, { motionPath: motion(paths[i], 1) }, at(beat)));
+  }
+  timeline.seek("beat-0");
   return timeline;
 }
 
@@ -62,114 +80,114 @@ function markGauge(id: string | null) {
   }
 }
 
-/** Each scene's triggers, for the test hook below. Rebuilt with the stack. */
-const sceneTriggers = new Map<HTMLElement, ScrollTrigger[]>();
+interface StoryState {
+  el: HTMLElement;
+  beats: HTMLElement[];
+  timeline: gsap.core.Timeline;
+  current: number;
+  tween: gsap.core.Tween | null;
+}
 
-/**
- * Records each scene's scroll range, in px from the top, as `data-scroll-start` and
- * `data-scroll-end`: a documented hook for the tests (tests/motion.spec.ts).
- */
-function recordRanges() {
-  for (const [scene, triggers] of sceneTriggers) {
-    scene.dataset.scrollStart = String(Math.round(Math.min(...triggers.map((t) => t.start))));
-    scene.dataset.scrollEnd = String(Math.round(Math.max(...triggers.map((t) => t.end))));
+/** The story animating right now, if any: only one at a time. */
+let animating: StoryState | null = null;
+
+const triggerLine = () => window.innerHeight * (window.innerWidth <= 720 ? 0.72 : 0.55);
+
+/** How many of a story's beats have reached the trigger line. */
+const beatAtLine = (story: StoryState) => story.beats.filter((beat) => beat.getBoundingClientRect().top <= triggerLine()).length;
+
+/** Marks the current beat, the focused boxes and the running flows for beat n. */
+function decorate(story: StoryState, n: number) {
+  story.el.dataset.beatCurrent = String(n);
+  story.beats.forEach((beat, i) => beat.classList.toggle("is-current", i + 1 === n));
+  for (const el of story.el.querySelectorAll("[data-focus]")) el.classList.toggle("is-focus", numbers(el, "focus").includes(n));
+  const box = story.el.querySelector("figure")!.getBoundingClientRect();
+  const inView = box.bottom > 0 && box.top < window.innerHeight;
+  for (const flow of story.el.querySelectorAll(".flow")) {
+    const from = numbers(flow, "beat")[0];
+    const until = numbers(flow, "until")[0] ?? Infinity;
+    flow.classList.toggle("is-flowing", inView && n >= from && n < until);
   }
 }
 
-/** Marks the layer whose scene is playing, or was the last to start. */
-function markCurrent() {
-  const y = window.scrollY;
-  let current: string | null = null;
-  for (const [scene] of sceneTriggers) if (Number(scene.dataset.scrollStart) <= y + 1) current = scene.dataset.layer ?? null;
-  markGauge(current);
-}
-
-/**
- * Where a link to a scene should land: a pinned scene at the end of its pin, so it shows its
- * finished figures with the scene in place; `null` for any other scene, which lands at its top
- * as the browser would put it.
- */
-function landingFor(scene: HTMLElement): number | null {
-  const [trigger] = sceneTriggers.get(scene) ?? [];
-  return trigger?.pin ? trigger.end - 1 : null;
-}
-
-/**
- * Builds every scene's triggers. A scene that fits the screen is pinned while both its figures
- * play side by side. A taller one scrolls normally, and each figure plays as it passes, so on
- * a phone, where the halves are stacked, the research figure is not half played on arrival.
- */
-function buildStack() {
-  sceneTriggers.clear();
-  for (const scene of document.querySelectorAll<HTMLElement>(".scene[data-layer]")) {
-    const figures = [...scene.querySelectorAll("figure.fig")];
-    if (scene.offsetHeight <= window.innerHeight - 48) {
-      const story = gsap.timeline({ defaults: { ease: "none" } });
-      for (const figure of figures) story.add(stepTimeline(figure).play(), 0);
-      sceneTriggers.set(scene, [
-        ScrollTrigger.create({ trigger: scene, start: "top 24px", end: "+=100%", pin: true, scrub: true, animation: story }),
-      ]);
-    } else {
-      sceneTriggers.set(scene, figures.map((figure) =>
-        ScrollTrigger.create({ trigger: figure, start: "top 80%", end: "bottom 40%", scrub: true, animation: stepTimeline(figure).play() }),
-      ));
-    }
+/** Brings a story to beat n: one beat away plays the transition; further, or `animate` false, jumps. */
+function goTo(story: StoryState, n: number, animate: boolean) {
+  if (n === story.current && !story.tween) {
+    decorate(story, n);
+    return;
   }
-  // The gauge marks the last scene whose scroll range has begun, so exactly one layer is marked
-  // at a time and a scene stays marked through its pin and until the next one starts.
-  ScrollTrigger.create({ trigger: ".scenes", start: "top bottom", end: "bottom top", onUpdate: markCurrent, onRefresh: markCurrent });
-  recordRanges();
+  if (n === story.current) return;
+  const step = Math.abs(n - story.current) === 1;
+  story.tween?.kill();
+  story.tween = null;
+  story.current = n;
+  decorate(story, n);
+  if (!animate || !step) {
+    story.timeline.seek(`beat-${n}`);
+    story.el.dataset.animating = "false";
+    if (animating === story) animating = null;
+    return;
+  }
+  if (animating && animating !== story) {
+    animating.tween?.progress(1);
+  }
+  animating = story;
+  story.el.dataset.animating = "true";
+  story.tween = story.timeline.tweenTo(`beat-${n}`, {
+    duration: BEAT_SECONDS,
+    ease: "none",
+    onComplete: () => {
+      story.tween = null;
+      story.el.dataset.animating = "false";
+      if (animating === story) animating = null;
+    },
+  });
 }
 
 /**
- * Plays the stack: each scene's two figures scrub with the scroll, scenes that fit the screen
- * pin while they play, and the gauge marks the layer on screen. Rebuilt after a resize, since
- * whether a scene fits depends on the screen. A page opened at a `#layer-…` link (or any
- * anchor) is scrolled back to it once the pins have changed the page's length.
+ * Wires every story: its beats move it one transition at a time as they reach the trigger
+ * line, and the gauge marks the layer whose top has passed the middle of the screen. Hooks for
+ * the tests: `data-beat-current` and `data-animating` on each story, `.is-current` on its beat.
  */
 export function initStack(): void {
-  if (!document.querySelector(".scene[data-layer]")) return;
-  ScrollTrigger.addEventListener("refresh", () => {
-    recordRanges();
-    markCurrent();
-  });
-  let context = gsap.context(buildStack);
+  const stories: StoryState[] = [...document.querySelectorAll<HTMLElement>(".story[data-story]")].map((el) => ({
+    el,
+    beats: [...el.querySelectorAll<HTMLElement>(".beat")],
+    timeline: storyTimeline(el.querySelector("figure.fig")!),
+    current: 0,
+    tween: null,
+  }));
+  for (const story of stories) {
+    story.el.classList.add("is-live");
+    story.el.dataset.animating = "false";
+  }
+  // One handler for the whole page: every story follows its own beats, even one a jump skipped
+  // past, and its flows stop once it leaves the screen.
+  const inView = new Map<StoryState, boolean>();
+  const update = (animate: boolean) => {
+    for (const story of stories) {
+      const box = story.el.getBoundingClientRect();
+      const visible = box.bottom > 0 && box.top < window.innerHeight;
+      const n = beatAtLine(story);
+      if (n !== story.current) goTo(story, n, animate && visible);
+      else if (inView.get(story) !== visible) decorate(story, n);
+      inView.set(story, visible);
+    }
+  };
+  ScrollTrigger.create({ start: 0, end: "max", onUpdate: () => update(true) });
+  // After a load, a resize or late fonts, every story jumps to the state its position calls for.
+  ScrollTrigger.addEventListener("refresh", () => update(false));
+  update(false);
 
-  let timer: number | undefined;
-  let width = window.innerWidth;
-  let height = window.innerHeight;
-  window.addEventListener("resize", () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      if (window.innerWidth === width && window.innerHeight === height) return;
-      [width, height] = [window.innerWidth, window.innerHeight];
-      context.revert();
-      context = gsap.context(buildStack);
-      ScrollTrigger.refresh();
-    }, 150);
-  });
-
-  // Links to a pinned scene (the gauge, a shared #layer-… link) land at the end of its pin.
-  document.addEventListener("click", (event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#layer-"]');
-    const scene = link && document.getElementById(link.hash.slice(1));
-    const y = scene && landingFor(scene);
-    if (y === null || y === undefined || !link) return;
-    event.preventDefault();
-    history.pushState(null, "", link.hash);
-    window.scrollTo({ top: y });
-  });
-  // A page opened at an anchor is scrolled back to it once the pins have changed its length:
-  // after load, when ScrollTrigger has refreshed and the browser has made its own jump.
-  const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-  if (target) {
-    const back = () => requestAnimationFrame(() => {
-      const y = target.matches(".scene") ? landingFor(target) : null;
-      if (y === null) target.scrollIntoView({ behavior: "instant" });
-      else window.scrollTo({ top: y, behavior: "instant" });
+  for (const scene of document.querySelectorAll<HTMLElement>(".scene[data-layer]")) {
+    ScrollTrigger.create({
+      trigger: scene,
+      start: "top 50%",
+      end: "bottom 50%",
+      onToggle: (self) => {
+        if (self.isActive) markGauge(scene.dataset.layer ?? null);
+      },
     });
-    if (document.readyState === "complete") back();
-    else window.addEventListener("load", back, { once: true });
   }
 }
 

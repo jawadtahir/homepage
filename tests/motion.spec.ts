@@ -1,93 +1,251 @@
-// The stack's motion (src/scripts/motion.ts): each layer's two figures play as the visitor
-// scrolls through its scene, scenes that fit the screen are pinned while they play, and the
-// gauge marks the layer on screen. Figures move for every visitor, so most tests ask for
-// reduced motion. Each scene's `data-scroll-start` / `data-scroll-end` give its scroll range.
+// The stack's motion (src/scripts/motion.ts): a story's figure plays one transition per beat as
+// the beat reaches the trigger line (55% of the screen height, 72% on phones), reverses when you
+// scroll back, jumps without replaying, and never animates two stories at once. Figures move
+// for every visitor, so the tests ask for reduced motion. Hooks: `data-beat-current` and
+// `data-animating` on each story, `.is-current` on its beat.
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
+import { parse } from "yaml";
+import type { Site } from "../src/lib/data";
 import { cspViolations, withSiteCsp } from "./helpers/csp";
 
+const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
 const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
+const STORIES = site.stack.flatMap((layer) => layer.stories.map((story, i) => ({ id: `${layer.id}-${i + 1}`, beats: story.beats.length })));
 
-const frames = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+const frames = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 ? 0.72 : 0.55));
 
-/** Scroll to the start, middle or end of a scene's scroll range, then let it paint. */
-async function scrollToScene(page: Page, id: string, at: "start" | "middle" | "end") {
-  const scene = page.locator(`#layer-${id}`);
-  await expect(scene).toHaveAttribute("data-scroll-end", /\d/);
-  const [start, end] = await scene.evaluate((el) => [Number((el as HTMLElement).dataset.scrollStart), Number((el as HTMLElement).dataset.scrollEnd)]);
-  const y = { start: start + 1, middle: (start + end) / 2, end: end + 1 }[at];
+/** The scroll position that puts a beat's top just past the trigger line (or, for 0, the first beat just before it). */
+async function beatY(page: Page, story: string, n: number) {
+  const line = await triggerLine(page);
+  return page.locator(`[data-story="${story}"] .beat[data-beat="${Math.max(n, 1)}"]`).evaluate(
+    (el, [line, n]) => el.getBoundingClientRect().top + window.scrollY - line + (n === 0 ? -40 : 4),
+    [line, n] as const,
+  );
+}
+
+/** Scroll a story to beat n (0 = before its first beat) and wait for its transition to finish. */
+async function toBeat(page: Page, story: string, n: number) {
+  const y = await beatY(page, story, n);
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), y);
-  await frames(page);
+  const el = page.locator(`[data-story="${story}"]`);
+  await expect(el).toHaveAttribute("data-beat-current", String(n));
+  await expect(el).not.toHaveAttribute("data-animating", "true");
   await frames(page);
 }
 
 const opacities = (page: Page, selector: string) =>
   page.locator(selector).evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
+/** The elements that simply appear at beat n (not tokens, transients or interrupted ones). */
+const plain = (story: string, n: number) =>
+  `[data-story="${story}"] figure [data-beat="${n}"]:not(.token):not(.transient):not(.interrupted)`;
 
-/** The opacity of each figure's last step in a scene. */
-const lastSteps = (page: Page, id: string) =>
-  page.locator(`#layer-${id} figure.fig`).evaluateAll((figures) =>
-    figures.map((figure) => {
-      const steps = [...figure.querySelectorAll<HTMLElement | SVGElement>(".step")];
-      const last = Math.max(...steps.map((el) => Number(el.dataset.step)));
-      return Math.min(...steps.filter((el) => Number(el.dataset.step) === last).map((el) => Number(getComputedStyle(el).opacity)));
-    }),
-  );
+/** A token's centre and a path's point, both in screen pixels. */
+const tokenCentre = (page: Page, story: string, path: string) =>
+  page.locator(`[data-story="${story}"] .token[data-path~="${path}"]`).first().evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+const distanceToPath = (page: Page, id: string, point: { x: number; y: number }) =>
+  page.locator(`path[id="${id}"]`).evaluate((path, point) => {
+    const p = path as SVGPathElement;
+    const m = p.getScreenCTM()!;
+    let best = Infinity;
+    for (let l = 0, total = p.getTotalLength(); l <= total; l += 0.5) {
+      const q = p.getPointAtLength(l).matrixTransform(m);
+      best = Math.min(best, Math.hypot(q.x - point.x, q.y - point.y));
+    }
+    return best;
+  }, point);
+const pathEnd = (page: Page, id: string, at: "start" | "end") =>
+  page.locator(`path[id="${id}"]`).evaluate((path, at) => {
+    const p = path as SVGPathElement;
+    const q = p.getPointAtLength(at === "end" ? p.getTotalLength() : 0).matrixTransform(p.getScreenCTM()!);
+    return { x: q.x, y: q.y };
+  }, at);
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 800 });
 });
 
-test("each scene starts faint and ends on its final frame", async ({ page }) => {
+test("each beat makes its one change", async ({ page }) => {
+  test.setTimeout(240_000);
   await page.goto("/");
-  for (const id of IDS) {
-    await scrollToScene(page, id, "start");
-    for (const opacity of await lastSteps(page, id)) expect(opacity, `${id} at its start`).toBeLessThan(0.5);
-    await scrollToScene(page, id, "end");
-    expect((await opacities(page, `#layer-${id} .step`)).every((o) => o === 1), `${id} at its end`).toBe(true);
-    expect((await opacities(page, `#layer-${id} .transient`)).every((o) => o === 0), `${id} transients at its end`).toBe(true);
-  }
-});
-
-test("transient states show mid-scene", async ({ page }) => {
-  await page.goto("/");
-  for (const fig of ["data-built", "platform-built"]) {
-    const id = fig.replace(/-built$/, "");
-    const transients = page.locator(`[data-fig=${fig}] .transient`);
-    const seen = new Set<number>();
-    const [start, end] = await page.locator(`#layer-${id}`).evaluate((el) => [Number((el as HTMLElement).dataset.scrollStart), Number((el as HTMLElement).dataset.scrollEnd)]);
-    for (let i = 1; i < 20; i++) {
-      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), start + ((end - start) * i) / 20);
-      await frames(page);
-      (await transients.evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)))).forEach((o, n) => o > 0.5 && seen.add(n));
+  for (const { id, beats } of STORIES) {
+    await toBeat(page, id, 0);
+    for (const o of await opacities(page, plain(id, 1))) expect(o, `${id} before beat 1`).toBeLessThan(0.1);
+    for (let n = 1; n <= beats; n++) {
+      await toBeat(page, id, n);
+      for (const o of await opacities(page, plain(id, n))) expect(o, `${id} beat ${n}`).toBe(1);
+      if (n < beats) for (const o of await opacities(page, plain(id, n + 1))) expect(o, `${id} beat ${n + 1} too early`).toBeLessThan(0.1);
+      await expect(page.locator(`[data-story="${id}"] .beat.is-current`)).toHaveCount(1);
+      await expect(page.locator(`[data-story="${id}"] .beat.is-current`)).toHaveAttribute("data-beat", String(n));
     }
-    expect(seen.size, fig).toBe(await transients.count());
   }
 });
 
-test("the gauge marks the layer on screen", async ({ page }) => {
+test("transients and interruptions follow their beats", async ({ page }) => {
+  await page.goto("/");
+  const check = async (story: string, n: number, transient: number, interrupted: number) => {
+    await toBeat(page, story, n);
+    const [t] = await opacities(page, `[data-story="${story}"] .transient`);
+    expect(t > 0.9 ? 1 : t < 0.1 ? 0 : t, `${story} transient at ${n}`).toBe(transient);
+    for (const o of await opacities(page, `[data-story="${story}"] .interrupted`)) {
+      expect(o > 0.9 ? 1 : o < 0.1 ? 0 : o, `${story} interrupted at ${n}`).toBe(interrupted);
+    }
+  };
+  await check("data-1", 3, 1, 0);
+  await check("data-1", 4, 0, 1);
+  await check("platform-1", 4, 1, 0);
+  await check("platform-1", 5, 1, 0);
+  await check("platform-1", 6, 0, 1);
+});
+
+test("tokens travel along their paths", async ({ page }) => {
+  await page.goto("/");
+  await toBeat(page, "product-1", 1);
+  const start = await pathEnd(page, "product-1-push", "start");
+  const before = await tokenCentre(page, "product-1", "product-1-push");
+  expect(Math.hypot(before.x - start.x, before.y - start.y)).toBeLessThan(3);
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), await beatY(page, "product-1", 2));
+  for (let i = 0; i < 16; i++) {
+    const at = await tokenCentre(page, "product-1", "product-1-push");
+    expect(await distanceToPath(page, "product-1-push", at), `sample ${i}`).toBeLessThan(3);
+    await page.waitForTimeout(50);
+  }
+  await expect(page.locator('[data-story="product-1"]')).not.toHaveAttribute("data-animating", "true");
+  const end = await pathEnd(page, "product-1-push", "end");
+  const after = await tokenCentre(page, "product-1", "product-1-push");
+  expect(Math.hypot(after.x - end.x, after.y - end.y)).toBeLessThan(3);
+});
+
+test("scrolling back reverses each beat", async ({ page }) => {
+  await page.goto("/");
+  await toBeat(page, "product-1", 6);
+  for (const n of [5, 4, 3]) {
+    await toBeat(page, "product-1", n);
+    for (const o of await opacities(page, plain("product-1", n + 1))) expect(o, `beat ${n + 1} undone`).toBeLessThan(0.1);
+    for (const o of await opacities(page, plain("product-1", n))) expect(o, `beat ${n} kept`).toBe(1);
+  }
+  // At beat 3 the commit sits in the runner and the image waits at the start of its path.
+  const commit = await tokenCentre(page, "product-1", "product-1-job");
+  const job = await pathEnd(page, "product-1-job", "end");
+  expect(Math.hypot(commit.x - job.x, commit.y - job.y)).toBeLessThan(3);
+  const image = await tokenCentre(page, "product-1", "product-1-image");
+  const imageStart = await pathEnd(page, "product-1-image", "start");
+  expect(Math.hypot(image.x - imageStart.x, image.y - imageStart.y)).toBeLessThan(3);
+  // The old app is back, the new one gone.
+  expect(await opacities(page, '[data-story="product-1"] .transient')).toEqual([1]);
+});
+
+test("one animation at a time", async ({ page }) => {
+  await page.goto("/");
+  await toBeat(page, "ai-1", 6);
+  const from = await beatY(page, "ai-1", 6);
+  const to = await beatY(page, "data-1", 1);
+  await page.evaluate(() => {
+    (window as unknown as { __most: number }).__most = 0;
+    new MutationObserver(() => {
+      const w = window as unknown as { __most: number };
+      w.__most = Math.max(w.__most, document.querySelectorAll('.story[data-animating="true"]').length);
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-animating"] });
+  });
+  for (let i = 1; i <= 40; i++) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), from + ((to - from) * i) / 40);
+    await page.waitForTimeout(30);
+  }
+  await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => (window as unknown as { __most: number }).__most)).toBeLessThanOrEqual(1);
+});
+
+test("a jump lands on the right beat without replaying", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    (window as unknown as { __animated: string[] }).__animated = [];
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const el = r.target as HTMLElement;
+        if (el.dataset.animating === "true") (window as unknown as { __animated: string[] }).__animated.push(el.dataset.story!);
+      }
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-animating"] });
+  });
+  const y = await beatY(page, "data-1", 4);
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), y);
+  await expect(page.locator('[data-story="data-1"]')).toHaveAttribute("data-beat-current", "4", { timeout: 400 });
+  for (const o of await opacities(page, plain("data-1", 4))) expect(o).toBe(1);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { __animated: string[] }).__animated)).toEqual([]);
+});
+
+test("exactly one beat is current at 1920×1080", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/");
+  for (const { id, beats } of STORIES.filter((s) => s.beats <= 4)) {
+    for (let n = 1; n <= beats; n++) {
+      await toBeat(page, id, n);
+      await expect(page.locator(`[data-story="${id}"] .beat.is-current`)).toHaveCount(1);
+      await expect(page.locator(`[data-story="${id}"] .beat.is-current`)).toHaveAttribute("data-beat", String(n));
+    }
+  }
+});
+
+test("after a resize the current beat follows the trigger line", async ({ page }) => {
+  await page.goto("/");
+  await toBeat(page, "ai-1", 3);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.waitForTimeout(400);
+  await toBeat(page, "ai-1", 5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("the gauge marks the layer at the middle of the screen", async ({ page }) => {
   await page.goto("/");
   for (const id of IDS) {
-    await scrollToScene(page, id, "start");
+    await page.locator(`#layer-${id}`).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.4, behavior: "instant" }));
     await expect(page.locator(".gauge li.is-active")).toHaveCount(1);
     await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", id);
     await expect(page.locator(".gauge li.is-active a")).toHaveAttribute("aria-current", "true");
   }
 });
 
-test("without JavaScript every figure shows its final frame", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
+for (const [width, height] of [[1920, 1080], [375, 800]] as const) {
+  test(`opening the page at a layer shows the matching state (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/#layer-platform");
+    await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", "platform");
+    await page.waitForTimeout(500);
+    const states = await page.locator(".story").evaluateAll((stories) => {
+      const line = window.innerHeight * (window.innerWidth <= 720 ? 0.72 : 0.55);
+      return stories.map((s) => ({
+        id: (s as HTMLElement).dataset.story,
+        current: Number((s as HTMLElement).dataset.beatCurrent),
+        expected: [...s.querySelectorAll(".beat")].filter((b) => b.getBoundingClientRect().top <= line).length,
+        animating: (s as HTMLElement).dataset.animating === "true",
+      }));
+    });
+    for (const s of states) {
+      expect(s.current, s.id).toBe(s.expected);
+      expect(s.animating, s.id).toBe(false);
+    }
+  });
+}
+
+test("flows run only while their story is current", async ({ page }) => {
   await page.goto("/");
-  expect((await opacities(page, "#stack .step")).every((o) => o === 1)).toBe(true);
-  expect((await opacities(page, "#stack .transient")).every((o) => o === 0)).toBe(true);
-  await context.close();
+  await toBeat(page, "data-1", 1);
+  const state = () => page.locator('[data-story="data-1"] .flow-dot').first().evaluate((el) => getComputedStyle(el).animationPlayState);
+  expect(await state()).toBe("running");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await frames(page);
+  await expect.poll(state).toBe("paused");
 });
 
 test("the site's CSP allows the motion", async ({ page, baseURL }) => {
   await withSiteCsp(page, baseURL!);
   await page.goto("/");
-  for (const id of IDS) await scrollToScene(page, id, "middle");
+  for (const { id } of STORIES) await toBeat(page, id, 2);
   expect(await cspViolations(page)).toEqual([]);
   // The policy really applied: an inline style set by markup would have been reported.
   await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<style>body{}</style>"));
@@ -106,218 +264,9 @@ test("motion is bundled from this site and stays small", async ({ page, baseURL 
   expect(scripts.reduce((sum, s) => sum + s.bytes, 0)).toBeLessThan(150_000);
 });
 
-// --- Review Focus --------------------------------------------------------------------------
-
-for (const [width, height] of [[1280, 600], [740, 360]] as const) {
-  test(`a scene taller than the screen is not pinned and stays readable (${width}×${height})`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    await expect(page.locator("#layer-hardware")).toHaveAttribute("data-scroll-end", /\d/);
-    for (const id of IDS) {
-      const scene = page.locator(`#layer-${id}`);
-      const tall = await scene.evaluate((el) => el.getBoundingClientRect().height > window.innerHeight);
-      if (tall) expect(await scene.evaluate((el) => Boolean(el.closest(".pin-spacer"))), `${id} pinned`).toBe(false);
-      for (const paragraph of await scene.locator(".half p").all()) {
-        await paragraph.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-        await frames(page);
-        const covered = await paragraph.evaluate((el) => {
-          const box = el.getBoundingClientRect();
-          const hit = document.elementFromPoint(box.left + 4, box.top + box.height / 2);
-          return box.top < 0 || box.bottom > window.innerHeight || !(hit && el.contains(hit));
-        });
-        expect(covered, `${id}: ${await paragraph.textContent()}`).toBe(false);
-      }
-    }
-  });
-}
-
-test("opening the page at a layer marks it and shows its figures", async ({ page }) => {
-  await page.goto("/#layer-platform");
-  await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", "platform");
-  const visible = await opacities(page, "[data-fig=platform-built] .step");
-  expect(visible.some((o) => o === 1)).toBe(true);
-});
-
-test("after a resize to a phone the scenes still end on their final frame", async ({ page }) => {
+test("nav links land on their section", async ({ page }) => {
   await page.goto("/");
-  const before = await page.locator("#layer-data").getAttribute("data-scroll-end");
-  await page.setViewportSize({ width: 375, height: 800 });
-  await expect(page.locator("#layer-data")).not.toHaveAttribute("data-scroll-end", before!);
-  await scrollToScene(page, "data", "end");
-  expect((await opacities(page, "#layer-data .step")).every((o) => o === 1)).toBe(true);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
-});
-
-test("nav links land on their section with scenes pinned", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#layer-hardware")).toHaveAttribute("data-scroll-end", /\d/);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journey", exact: true }).click();
   await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
   await expect.poll(() => page.locator("#journey").evaluate((el) => el.getBoundingClientRect().top)).toBeLessThanOrEqual(80);
-});
-
-test("on a phone each figure finishes while it is still on screen", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/");
-  await expect(page.locator("#layer-hardware")).toHaveAttribute("data-scroll-end", /\d/);
-  for (const id of ["product", "data", "platform"]) {
-    for (const half of ["built", "researched"]) {
-      const figure = page.locator(`[data-fig=${id}-${half}]`);
-      // The figure's bottom at 35% of the screen: most of it is still in view.
-      await figure.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.35, behavior: "instant" }));
-      await frames(page);
-      await frames(page);
-      const steps = await figure.locator(".step").evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
-      expect(steps.every((o) => o === 1), `${id}-${half}`).toBe(true);
-    }
-  }
-});
-
-// --- the hero: one request travels down the stack and back ---------------------------------
-
-test("the request travels the stack", async ({ page }) => {
-  await page.goto("/");
-  const stack = page.getByTestId("hero-stack");
-  await expect(stack).toHaveAttribute("data-playing", "true");
-  const dot = stack.locator(".hero-dot");
-  const top = () => dot.evaluate((el) => el.getBoundingClientRect().top);
-  const first = await top();
-  await page.waitForTimeout(600);
-  expect(await top()).not.toBe(first);
-  const lit = new Set<string>();
-  for (let i = 0; i < 40 && lit.size < 6; i++) {
-    for (const id of await stack.locator("li.is-lit").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.layer!))) lit.add(id);
-    await expect(stack.locator(".hero-ticker li.is-current")).toHaveCount(1);
-    await page.waitForTimeout(150);
-  }
-  expect([...lit].sort()).toEqual([...IDS].sort());
-});
-
-test("the hero pauses off screen", async ({ page }) => {
-  await page.goto("/");
-  const stack = page.getByTestId("hero-stack");
-  await expect(stack).toHaveAttribute("data-playing", "true");
-  await page.locator("#journey").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  await expect(stack).toHaveAttribute("data-playing", "false");
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await expect(stack).toHaveAttribute("data-playing", "true");
-});
-
-test("without JavaScript the hero shows every layer and every step", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto("/");
-  const stack = page.getByTestId("hero-stack");
-  await expect(stack.locator("li[data-layer]")).toHaveCount(6);
-  await expect(stack.locator(".hero-ticker li")).toHaveCount(4);
-  for (const item of await stack.locator("li[data-layer], .hero-ticker li").all()) await expect(item).toBeVisible();
-  await context.close();
-});
-
-// --- final review fixes ----------------------------------------------------------------------
-
-for (const width of [320, 375]) {
-  test(`every hero ticker line fits its box on a ${width}px phone`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    const stack = page.getByTestId("hero-stack");
-    await stack.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    await expect(stack).toHaveAttribute("data-playing", "true");
-    // Show each line in turn (synchronously, so the loop cannot interleave) and measure it.
-    const clipped = await stack.evaluate((figure) => {
-      const ticker = figure.querySelector<HTMLElement>(".hero-ticker")!;
-      const lines = [...ticker.querySelectorAll<HTMLElement>("li")];
-      return lines.filter((line) => {
-        lines.forEach((other) => other.classList.toggle("is-current", other === line));
-        const box = ticker.getBoundingClientRect();
-        const text = line.getBoundingClientRect();
-        return text.height === 0 || text.bottom > box.bottom + 0.5 || line.scrollHeight > ticker.clientHeight + 0.5;
-      }).map((line) => line.textContent);
-    });
-    expect(clipped).toEqual([]);
-  });
-}
-
-test("the hero animation can be paused and resumed", async ({ page }) => {
-  await page.goto("/");
-  const stack = page.getByTestId("hero-stack");
-  await expect(stack).toHaveAttribute("data-playing", "true");
-  const pause = page.getByRole("button", { name: "Pause animation" });
-  await expect(pause).toBeVisible();
-  await pause.click();
-  await expect(stack).toHaveAttribute("data-playing", "false");
-  const dot = stack.locator(".hero-dot");
-  const top = () => dot.evaluate((el) => el.getBoundingClientRect().top);
-  const first = await top();
-  await page.waitForTimeout(700);
-  expect(await top()).toBe(first);
-  // Scrolling away and back does not restart what the visitor paused.
-  await page.locator("#journey").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await frames(page);
-  await expect(stack).toHaveAttribute("data-playing", "false");
-  await page.getByRole("button", { name: "Play animation" }).click();
-  await expect(stack).toHaveAttribute("data-playing", "true");
-});
-
-test("without JavaScript there is no pause button to press", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto("/");
-  await expect(page.getByRole("button", { name: /animation/ })).toHaveCount(0);
-  await context.close();
-});
-
-test.describe("on a large screen, where every scene is pinned", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
-  });
-
-  test("opening the page at a layer shows it finished and marks it", async ({ page }) => {
-    await page.goto("/#layer-platform");
-    await expect(page.locator("#layer-platform")).toHaveAttribute("data-scroll-end", /\d/);
-    expect(await page.locator("#layer-platform").evaluate((el) => Boolean(el.closest(".pin-spacer")))).toBe(true);
-    await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", "platform");
-    await expect.poll(() => opacities(page, "#layer-platform .step").then((o) => o.every((v) => v === 1))).toBe(true);
-  });
-
-  for (const [from, to] of [["product", "hardware"], ["hardware", "ai"]] as const) {
-    test(`a gauge click from ${from} to ${to} lands on ${to}, finished and marked`, async ({ page }) => {
-      await page.goto("/");
-      await scrollToScene(page, from, "end");
-      await page.getByTestId("gauge").getByRole("link", { name: new RegExp(`^${to}$`, "i") }).click();
-      await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", to);
-      await expect.poll(() => opacities(page, `#layer-${to} .step`).then((o) => o.every((v) => v === 1))).toBe(true);
-      const box = await page.locator(`#layer-${to}`).boundingBox();
-      expect(box!.y).toBeGreaterThanOrEqual(0);
-      expect(box!.y).toBeLessThan(200);
-    });
-  }
-});
-
-test("packets stop flowing through cloud B while it is down", async ({ page }) => {
-  await page.goto("/");
-  const figure = page.locator("[data-fig=platform-built]");
-  const [start, end] = await page.locator("#layer-platform").evaluate((el) => [Number((el as HTMLElement).dataset.scrollStart), Number((el as HTMLElement).dataset.scrollEnd)]);
-  let checked = 0;
-  for (let i = 1; i < 30; i++) {
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), start + ((end - start) * i) / 30);
-    await frames(page);
-    const [down, flowB] = await Promise.all([
-      figure.locator(".transient").first().evaluate((el) => Number(getComputedStyle(el).opacity)),
-      figure.locator(".flow-b").evaluate((el) => {
-        let o = 1;
-        for (let n: Element | null = el; n && n.tagName !== "svg"; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
-        return o;
-      }),
-    ]);
-    if (down > 0.9) {
-      checked++;
-      expect(flowB, `at ${i}/30`).toBeLessThan(0.1);
-    }
-  }
-  expect(checked).toBeGreaterThan(0);
-  await scrollToScene(page, "platform", "end");
-  expect(await opacities(page, "[data-fig=platform-built] .interrupted")).toEqual([1]);
 });

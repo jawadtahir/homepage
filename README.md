@@ -47,21 +47,21 @@ check this, and that the figure has exactly as many beats as its story.
 
 The figures move for every visitor, including those who ask for reduced motion
 (a deliberate choice: the figures are the story). `src/scripts/motion.ts` uses
-GSAP with ScrollTrigger, bundled into `/_astro/` like every script (the
-Content-Security-Policy allows GSAP's CSSOM style writes, and `tests/motion.spec.ts`
-checks this under the real policy from `nginx.conf`). It turns each figure's
-`step` markup into a timeline. A scene that fits the screen is pinned while its two
-figures play side by side; a taller one scrolls normally and each figure plays as it
-passes, finishing while it is still on screen. The gauge marks the layer whose
-scene started last; a link to a pinned scene (the gauge, a shared `#layer-…` URL)
-lands at the end of its pin, so the visitor sees it finished. The hero's request
-loops on its own clock, pauses off screen, and has a Pause/Play button (WCAG
-2.2.2), shown only when the script runs.
-Everything is rebuilt after a resize. The script only sets the starting states, so
-without it every figure shows its final frame. Each scene carries
-`data-scroll-start` and `data-scroll-end`, its scroll range in px, for the tests.
-The `.fig-flow` dots loop along connectors on ordinary CSS animations. Section
-fade-ins (`.reveal`) still respect reduced motion.
+GSAP (with ScrollTrigger and MotionPathPlugin), bundled into `/_astro/` like every
+script; the Content-Security-Policy allows GSAP's CSSOM style writes, and
+`tests/motion.spec.ts` checks this under the real policy from `nginx.conf`. A
+story's figure stays in view with CSS `position: sticky` (it scrolls normally on
+screens under 700px tall) while its beats scroll past. The story's current beat is
+the number of beats whose top has passed the trigger line, at 55% of the screen
+height (72% on phones, below the figure). Moving on by one beat plays that beat's
+transition, and scrolling back reverses it. A bigger jump (a fast scroll, a link, a
+reload) sets the state at once without replaying. Only one story animates at a
+time, and flows run only while their story is on screen. Nothing is pinned. Each
+story carries `data-beat-current` and `data-animating` for the tests, and its
+current beat gets `.is-current`. The gauge marks the layer whose top has passed
+the middle of the screen. The script only sets the starting states, so without it
+every figure shows its final frame. Section fade-ins (`.reveal`) still respect
+reduced motion.
 
 Links to other sites open in a new tab and show a small "↗": spread
 `linkAttrs(href)` (`src/lib/links.ts`) on every `<a>`. Links in the page body
