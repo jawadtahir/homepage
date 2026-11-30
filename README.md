@@ -67,7 +67,7 @@ headline lines are broken by hand; the script stops if they no longer match
 after changing it, run `node scripts/make-icons.mjs` to redraw `favicon.ico`
 and `apple-touch-icon.png`. `/sitemap.xml` and `/robots.txt` are generated
 from the pages in `src/pages/`. Latest blog posts are read from the blog's RSS feed
-when the site is built (`BLOG_FEED_URL`, default `https://jawadtahir.de/rss/`);
+when the site is built (`BLOG_FEED_URL`, default `https://blog.jawadtahir.de/rss/`);
 if the feed is unreachable the posts are left out, but the Writing section and
 its intro stay.
 

@@ -416,3 +416,12 @@ test("external links show an arrow that is not part of their name", async ({ pag
   const github = page.locator("#contact").getByRole("link", { name: "GitHub", exact: true });
   expect(await github.evaluate((a) => getComputedStyle(a, "::after").content)).toContain("↗");
 });
+
+test("the blog lives at blog.jawadtahir.de", async ({ page }) => {
+  const { readFileSync } = await import("node:fs");
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "All posts on the blog" })).toHaveAttribute("href", "https://blog.jawadtahir.de/");
+  expect(readFileSync("src/lib/feed.ts", "utf8")).toContain('"https://blog.jawadtahir.de/rss/"');
+  await page.goto("/404.html");
+  await expect(page.getByRole("link", { name: "blog.jawadtahir.de" })).toHaveAttribute("href", "https://blog.jawadtahir.de/");
+});

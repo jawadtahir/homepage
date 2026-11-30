@@ -1,7 +1,7 @@
 /**
  * The newest posts of the blog, read from its RSS feed when the site is built.
  *
- * BLOG_FEED_URL selects the feed (default: the live blog; tests use a file).
+ * BLOG_FEED_URL selects the feed (default: the live blog at blog.jawadtahir.de; tests use a file).
  * If the feed cannot be read, no posts are listed (the section keeps its intro): the homepage
  * must never fail to build because the blog is down.
  */
@@ -14,7 +14,7 @@ export interface Post {
   date: Date;
 }
 
-const DEFAULT_FEED = "https://jawadtahir.de/rss/";
+const DEFAULT_FEED = "https://blog.jawadtahir.de/rss/";
 
 function decode(text: string): string {
   return text
