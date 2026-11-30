@@ -1,14 +1,13 @@
 ---
 /**
- * The opening: who Jawad is, before any work. Greeting, the hook headline with its
- * red-pencil phrase, a row of plain facts, one line about today, two actions, the
- * polaroid portrait, and an "In this report" list that gives a reason to scroll.
+ * The opening: who Jawad is, before any work. Greeting, the headline with its red-pencil
+ * phrase, a row of plain facts, a way into each part of the page, and the polaroid portrait.
  */
-import { linkAttrs } from "../lib/links";
 import { site } from "../lib/data";
+import { linkAttrs } from "../lib/links";
 import Polaroid from "./Polaroid.astro";
 
-const { intro, contents } = site;
+const { intro } = site;
 const [before, after = ""] = intro.headline.split(intro.headline_mark);
 ---
 <header class="intro" data-testid="hero">
@@ -18,44 +17,30 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
     <ul class="facts" aria-label="At a glance">
       {intro.facts.map((fact) => <li data-testid="fact"><b>{fact.value}</b> {fact.label}</li>)}
     </ul>
-    <p class="line">{intro.line}</p>
     <div class="actions">
-      <a class="btn" href="#now">Start reading <span class="arrow" aria-hidden="true">↓</span></a>
+      <a class="btn" href="#building">What I'm building <span class="arrow" aria-hidden="true">↓</span></a>
+      <a class="btn btn-quiet" href="#done">What I've done <span class="arrow" aria-hidden="true">↓</span></a>
       <a class="btn-link" href={site.links.match} {...linkAttrs(site.links.match)}>Check my fit for your job</a>
     </div>
   </div>
   <Polaroid caption={site.portrait_caption} />
 </header>
-<nav class="contents" aria-label="In this report">
-  <p class="label">In this report</p>
-  <ol>
-    {contents.map((item, i) => <li><span class="n">§{i + 1}</span><a href={`#${item.id}`}>{item.title}</a></li>)}
-  </ol>
-</nav>
 
 <style>
   .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; align-items: center; padding: 3rem 0 2rem; }
   .greeting { font: 600 15px/1.2 var(--mono); color: var(--pencil); letter-spacing: .04em; margin: 0 0 .8rem; }
-  h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.08; letter-spacing: -.015em; margin: 0 0 1.4rem; font-weight: 700; }
+  h1 { font-size: clamp(1.9rem, 3.9vw, 2.9rem); line-height: 1.08; letter-spacing: -.015em; margin: 0 0 1.4rem; font-weight: 700; }
   .mark { text-decoration: underline; text-decoration-color: var(--pencil-mark); text-decoration-thickness: .12em;
           text-underline-offset: .14em; text-decoration-skip-ink: none; }
-  .facts { list-style: none; margin: 0 0 1.2rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem;
+  .facts { list-style: none; margin: 0 0 1.8rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem;
            font: 14px/1.4 var(--mono); color: var(--ink-soft); }
   .facts b { color: var(--pencil); font-weight: 600; }
-  .line { margin: 0 0 1.6rem; font-size: 1.15rem; color: var(--ink-soft); max-width: 46ch; }
   .actions { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
   .arrow { font-family: var(--mono); }
+  .btn-quiet { background: transparent; color: var(--ink); }
 
-  .contents { border-top: 1px solid var(--ink); padding: .8rem 0 0; margin-bottom: 1rem; }
-  .contents .label { margin: 0 0 .3rem; }
-  .contents ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem 1.5rem; }
-  .contents .n { font: 600 13px var(--mono); color: var(--pencil); margin-right: .5rem; }
-  .contents a:hover { text-decoration: underline; text-decoration-color: var(--pencil-mark); }
-
-  @media (max-width: 900px) { .contents ol { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 720px) {
     .intro { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 2rem; }
     .intro :global(.polaroid) { order: -1; }
-    .contents ol { grid-template-columns: 1fr; }
   }
 </style>

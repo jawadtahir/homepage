@@ -24,10 +24,11 @@ const mono = "'DejaVu Sans Mono', monospace";
 // The hook, broken by hand into lines that fit beside the portrait (the guard below checks);
 // each line is a list of [text, isMark, dx?] runs, the mark being the red-pencil phrase.
 const lines = [
-  [["Engineer, researcher,", false]],
-  [["and the person who", false]],
-  [["asks", false], ["“but does it", true, 16]], // librsvg drops spaces between runs: dx instead
-  [["actually work?”", true]],
+  [["Engineer and researcher", false]],
+  [["building performant,", false]],
+  [["fault-tolerant", true], ["AI and data", false, 13]], // librsvg drops spaces between runs: dx instead
+  [["systems, in the cloud", false]],
+  [["and on-prem.", false]],
 ];
 
 // The lines are broken by hand, so check they still say what the headline in site.yaml says.
@@ -39,13 +40,13 @@ if (cardHeadline !== site.intro.headline) {
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="${paper}"/>
   <text x="80" y="62" font-family="${serif}" font-size="26" font-weight="700" fill="${ink}">${escape(site.short_name)}</text>
-  <text x="1120" y="62" text-anchor="end" font-family="${mono}" font-size="18" letter-spacing="2" fill="${ink}">FIELD REPORT · MUNICH</text>
+  <text x="1120" y="62" text-anchor="end" font-family="${mono}" font-size="18" letter-spacing="2" fill="${ink}">MUNICH · REMOTE</text>
   <rect x="80" y="80" width="1040" height="3" fill="${ink}"/>
   <text x="80" y="150" font-family="${mono}" font-size="26" font-weight="700" fill="${pencil}">${escape(site.intro.greeting)}</text>
   ${lines
     .map(
       (runs, i) =>
-        `<text x="80" y="${220 + i * 66}" font-family="${serif}" font-size="56" font-weight="700">${runs
+        `<text x="80" y="${212 + i * 56}" font-family="${serif}" font-size="48" font-weight="700">${runs
           .map(([text, mark, dx]) => `<tspan${dx ? ` dx="${dx}"` : ""} fill="${mark ? pencil : ink}">${escape(text)}</tspan>`)
           .join("")}</text>`,
     )

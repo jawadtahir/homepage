@@ -26,27 +26,20 @@ links:
 # result that is not in it (see docs/superpowers/specs/2026-11-29-homepage-redesign-design.md).
 
 description: >-
-  Dr. Jawad Tahir: engineer and researcher in Munich, building AI and LLM
-  applications and the hybrid cloud and local Kubernetes infrastructure they run on.
+  Dr. Jawad Tahir: engineer and researcher in Munich, building performant,
+  fault-tolerant AI and data systems in the cloud and on-prem.
 
 intro:
   greeting: Hi, I'm Jawad.
-  headline: Engineer, researcher, and the person who asks "but does it actually work?"
+  headline: Engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.
   # The phrase in the headline that gets the red-pencil underline.
-  headline_mark: '"but does it actually work?"'
+  headline_mark: fault-tolerant
   facts:
     - { value: "13", label: years building software }
     - { value: "4", label: countries }
     - { value: PhD, label: TU Munich }
     - { value: 8+, label: papers in top-tier venues }
     - { value: "1", label: Intel invention award }
-  line: Today I work across distributed systems, AI and data processing, in the cloud and on hardware I can touch.
-
-contents:
-  - { id: now, title: AI systems and their infrastructure }
-  - { id: platform, title: The platform behind it }
-  - { id: roots, title: Why I break things on purpose }
-  - { id: journey, title: The road from Lahore }
 
 now:
   title: AI systems, and the infrastructure they run on

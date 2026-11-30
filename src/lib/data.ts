@@ -18,10 +18,8 @@ export interface Site {
 
   /** The meta and link-preview description. */
   description: string;
-  /** The hero: greeting, hook headline (headline_mark is the underlined phrase in it), fact row, one line. */
-  intro: { greeting: string; headline: string; headline_mark: string; facts: { value: string; label: string }[]; line: string };
-  /** The "In this report" list under the hero. */
-  contents: { id: string; title: string }[];
+  /** The hero: greeting, headline (headline_mark is the underlined phrase in it) and fact row. */
+  intro: { greeting: string; headline: string; headline_mark: string; facts: { value: string; label: string }[] };
   now: {
     title: string;
     intro: string;

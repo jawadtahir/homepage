@@ -236,6 +236,9 @@ test("the homepage describes itself with the site description", async ({ page })
   await page.goto("/");
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
+  expect(description).toBe(
+    "Dr. Jawad Tahir: engineer and researcher in Munich, building performant, fault-tolerant AI and data systems in the cloud and on-prem.",
+  );
 });
 
 test("robots.txt allows crawling and points to the sitemap", async ({ request }) => {
@@ -330,7 +333,7 @@ test("on a 375px phone the header still links to every section", async ({ page }
 
 test("the homepage title names Jawad and the work, with nothing missing", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Dr. Jawad Tahir — AI and distributed-systems engineer in Munich");
+  await expect(page).toHaveTitle("Dr. Jawad Tahir — engineer and researcher building fault-tolerant AI and data systems");
 });
 
 test("sections appear in the agreed order", async ({ page }) => {

@@ -13,8 +13,9 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   const hero = page.getByTestId("hero");
   await expect(hero.getByTestId("greeting")).toHaveText("Hi, I'm Jawad.");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    'Engineer, researcher, and the person who asks "but does it actually work?"',
+    "Engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.",
   );
+  await expect(hero.locator("h1 .mark")).toHaveText("fault-tolerant");
   await expect(hero.getByTestId("fact")).toHaveText([
     /^13\s*years building software$/,
     /^4\s*countries$/,
@@ -22,8 +23,10 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
     /^8\+\s*papers in top-tier venues$/,
     /^1\s*Intel invention award$/,
   ]);
-  await expect(hero.getByText("Today I work across distributed systems, AI and data processing, in the cloud and on hardware I can touch.")).toBeVisible();
-  await expect(hero.getByRole("link", { name: "Start reading" })).toHaveAttribute("href", "#now");
+  await expect(page.getByText("Today I work across")).toHaveCount(0);
+  await expect(page.getByText("In this report")).toHaveCount(0);
+  await expect(hero.getByRole("link", { name: "What I'm building" })).toHaveAttribute("href", "#building");
+  await expect(hero.getByRole("link", { name: "What I've done" })).toHaveAttribute("href", "#done");
   await expect(hero.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
   // No work (figures, diagrams) before the introduction.
   const figureBeforeH1 = await page.evaluate(() => {
@@ -42,19 +45,11 @@ test("the hook fits above the fold on a laptop", async ({ page }) => {
   const boxes = [
     await page.getByRole("heading", { level: 1 }).boundingBox(),
     ...(await Promise.all((await hero.getByTestId("fact").all()).map((fact) => fact.boundingBox()))),
-    await hero.getByRole("link", { name: "Start reading" }).boundingBox(),
+    await hero.getByRole("link", { name: "What I'm building" }).boundingBox(),
+    await hero.getByRole("link", { name: "What I've done" }).boundingBox(),
     await hero.getByRole("link", { name: "Check my fit for your job" }).boundingBox(),
   ];
   for (const box of boxes) expect(box!.y + box!.height).toBeLessThanOrEqual(800);
-});
-
-test("the contents list links to the first four sections", async ({ page }) => {
-  await page.goto("/");
-  const contents = page.getByRole("navigation", { name: "In this report" });
-  for (const { id, title } of site.contents) {
-    await expect(contents.getByRole("link", { name: title })).toHaveAttribute("href", `#${id}`);
-  }
-  expect(site.contents.map((c) => c.id)).toEqual(["now", "platform", "roots", "journey"]);
 });
 
 test("the portrait is a 240px polaroid with a caption, 160px on a phone", async ({ page }) => {
