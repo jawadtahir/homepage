@@ -1,114 +1,259 @@
-// The stack: six layer scenes, top to bottom, each showing what was built and what was
-// researched there, with a gauge that links to every layer.
+// The stack's layout and figures, read without relying on motion: six layers, two stories each,
+// every figure drawn in its final frame, every token on a line, every label inside its box.
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { parse } from "yaml";
 import type { Site } from "../src/lib/data";
+import { BANNED } from "./helpers/terms";
 
 const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
 const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
+const STORIES = site.stack.flatMap((layer) => layer.stories.map((story, i) => ({ id: `${layer.id}-${i + 1}`, layer, story })));
+
+/** Where a beat triggers: 55% of the screen height on wide screens, 82% on phones. */
+const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55));
+
+/** Scroll so a beat's top sits on the trigger line. */
+async function beatToTrigger(page: Page, story: string, n: number) {
+  const line = await triggerLine(page);
+  await page.locator(`[data-story="${story}"] .beat[data-beat="${n}"]`).evaluate((el, line) => {
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - line + 4, behavior: "instant" });
+  }, line);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+const overlaps = (a: DOMRect | { x: number; y: number; width: number; height: number }, b: typeof a) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
 });
 
-test("the stack goes down six layers", async ({ page }) => {
+test("each layer tells two stories in order", async ({ page }) => {
   await page.goto("/");
   const scenes = page.locator("#stack [data-testid=scene]");
   expect(await scenes.evaluateAll((els) => els.map((el) => el.id))).toEqual(IDS.map((id) => `layer-${id}`));
-  await expect(scenes.locator(".scene-label")).toHaveText([
-    /^Layer 6 · Product/, /^Layer 5 · AI/, /^Layer 4 · Data/, /^Layer 3 · Platform/, /^Layer 2 · Network/, /^Layer 1 · Hardware/,
-  ]);
-  const gauge = page.getByTestId("gauge").getByRole("link");
-  expect(await gauge.evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual(IDS.map((id) => `#layer-${id}`));
-});
-
-test("every layer shows what was built and what was researched", async ({ page }) => {
-  await page.goto("/");
-  for (const layer of site.stack) {
-    const scene = page.locator(`#layer-${layer.id}`);
-    await expect(scene.getByRole("heading", { level: 3 })).toHaveText(layer.title);
-    for (const half of [".built", ".researched"]) {
-      await expect(scene.locator(half)).toHaveCount(1);
-      const figure = scene.locator(`${half} figure.fig`);
-      await expect(figure).toHaveCount(1);
-      await expect(figure.locator("svg[role=img]")).toHaveAccessibleName(/.{12,}/);
-      await expect(figure.locator("figcaption")).not.toBeEmpty();
-    }
-    const researched = scene.locator(".researched");
-    await expect(researched).toContainText(layer.researched.venue);
-    await expect(researched).toContainText(layer.researched.voice);
-    if (layer.researched.url) {
-      const link = researched.getByRole("link", { name: layer.researched.link_label });
-      await expect(link).toHaveAttribute("href", layer.researched.url);
+  for (const { id, story } of STORIES) {
+    const el = page.locator(`[data-story="${id}"]`);
+    const index = id.endsWith("-1") ? 1 : 2;
+    await expect(el.locator(".story-kind")).toHaveText(`Story ${index} · ${story.kind}`);
+    await expect(el.getByRole("heading", { level: 3 })).toHaveText(story.title);
+    await expect(el.locator(".story-intro")).toHaveText(story.intro);
+    await expect(el.locator(".beat")).toHaveText(story.beats);
+    if (story.venue) await expect(el.locator(".story-link")).toContainText(story.venue);
+    if (story.link) {
+      const link = el.locator(".story-link").getByRole("link", { name: story.link.label });
+      await expect(link).toHaveAttribute("href", story.link.url);
       await expect(link).toHaveAttribute("target", "_blank");
     }
   }
+  await expect(page.locator(".scene")).toHaveCount(6);
+  for (const scene of await page.locator(".scene").all()) await expect(scene.locator(".story")).toHaveCount(2);
 });
 
-test("built and researched carry equal weight", async ({ page }) => {
+test("every figure has as many beats as its story", async ({ page }) => {
   await page.goto("/");
-  for (const id of IDS) {
-    const built = (await page.locator(`#layer-${id} .built`).boundingBox())!;
-    const researched = (await page.locator(`#layer-${id} .researched`).boundingBox())!;
-    expect(Math.abs(built.width - researched.width) / built.width, id).toBeLessThan(0.02);
-    expect(Math.abs(built.y - researched.y), id).toBeLessThan(4);
-    const size = (half: string) => page.locator(`#layer-${id} ${half} h4`).evaluate((el) => getComputedStyle(el).fontSize);
-    expect(await size(".built"), id).toBe(await size(".researched"));
+  for (const { id, story } of STORIES) {
+    const figure = page.locator(`[data-story="${id}"] figure.fig`);
+    await expect(figure).toHaveAttribute("data-beats", String(story.beats.length));
+    const highest = await figure.evaluate((fig) =>
+      Math.max(...[...fig.querySelectorAll<SVGElement>("[data-beat]")].flatMap((el) => el.dataset.beat!.split(" ").map(Number)),
+        ...[...fig.querySelectorAll<SVGElement>("[data-until]")].map((el) => Number(el.dataset.until) - 1)),
+    );
+    expect(highest, id).toBe(story.beats.length);
+    // Every beat changes something: some element appears, hides, shows or moves at it.
+    const beats = new Set(await figure.evaluate((fig) => [...fig.querySelectorAll<SVGElement>("[data-beat]")].flatMap((el) => el.dataset.beat!.split(" ").map(Number))));
+    for (let n = 1; n <= story.beats.length; n++) expect(beats.has(n), `${id} beat ${n}`).toBe(true);
   }
 });
 
-test("on a phone the halves stack, built first", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
+test("every token rides on a drawn path", async ({ page }) => {
   await page.goto("/");
-  for (const id of IDS) {
-    const built = (await page.locator(`#layer-${id} .built`).boundingBox())!;
-    const researched = (await page.locator(`#layer-${id} .researched`).boundingBox())!;
-    expect(researched.y, id).toBeGreaterThan(built.y + built.height - 1);
-  }
+  const problems = await page.locator(".story svg").evaluateAll((svgs) =>
+    svgs.flatMap((svg) =>
+      [...svg.querySelectorAll<SVGGElement>(".token")].flatMap((token) => {
+        const ids = (token.dataset.path ?? "").split(" ");
+        const beats = (token.dataset.beat ?? "").split(" ");
+        if (!ids[0] || ids.length !== beats.length) return [`${token.closest("figure")?.dataset.fig}: path/beat lists differ`];
+        const paths = ids.map((id) => svg.querySelector<SVGPathElement>(`path[id="${id}"]`));
+        if (paths.some((p) => !p)) return [`${ids.join(" ")}: missing path`];
+        const last = paths.at(-1)!;
+        const end = last.getPointAtLength(last.getTotalLength());
+        const box = token.getBBox();
+        const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+        return Math.hypot(cx - end.x, cy - end.y) > 2 ? [`${ids.at(-1)}: token at ${cx},${cy}, path ends ${end.x},${end.y}`] : [];
+      }),
+    ),
+  );
+  expect(problems).toEqual([]);
+});
+
+for (const width of [320, 375, 768, 1280]) {
+  test(`figure text stays inside its box at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const problems = await page.locator(".story svg").evaluateAll((svgs) =>
+      svgs.flatMap((svg) => {
+        const fig = svg.closest("figure")?.dataset.fig;
+        const view = (svg as SVGSVGElement).viewBox.baseVal;
+        const rects = [...svg.querySelectorAll<SVGGElement>(".node")].map((node) => ({ node, box: node.querySelector("rect")!.getBBox() }));
+        const inside = (t: DOMRect, r: DOMRect) => t.x >= r.x - 0.5 && t.y >= r.y - 0.5 && t.x + t.width <= r.x + r.width + 0.5 && t.y + t.height <= r.y + r.height + 0.5;
+        return [...svg.querySelectorAll<SVGTextElement>("text")].flatMap((text) => {
+          const t = text.getBBox();
+          const label = `${fig}: "${text.textContent}"`;
+          if (t.x < 0 || t.x + t.width > view.width || t.y < 0 || t.y + t.height > view.height) return [`${label} leaves the figure`];
+          const own = text.closest<SVGGElement>(".node");
+          if (own) {
+            const box = own.querySelector("rect")!.getBBox();
+            return inside(t, box) ? [] : [`${label} leaves its box`];
+          }
+          const hit = rects.find(({ box }) => t.x < box.x + box.width && box.x < t.x + t.width && t.y < box.y + box.height && box.y < t.y + t.height);
+          return hit ? [`${label} runs into a box`] : [];
+        });
+      }),
+    );
+    expect(problems).toEqual([]);
+  });
+}
+
+test("figures use generic terms", async ({ page }) => {
+  await page.goto("/");
+  for (const text of await page.locator(".story svg").allTextContents()) expect(text).not.toMatch(BANNED);
 });
 
 test("the final frame needs no script", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  const steps = await page.locator("#stack .step").evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
-  expect(steps.length).toBeGreaterThan(30);
-  expect(steps.every((o) => o === 1)).toBe(true);
-  const transients = await page.locator("#stack .transient").evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
-  expect(transients.length).toBeGreaterThan(5);
-  expect(transients.every((o) => o === 0)).toBe(true);
+  const opacity = (selector: string) => page.locator(selector).evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
+  const shown = await opacity(".story figure [data-beat]:not(.transient):not(.interrupted)");
+  expect(shown.length).toBeGreaterThan(60);
+  expect(shown.every((o) => o === 1)).toBe(true);
+  expect((await opacity(".story .transient")).every((o) => o === 0)).toBe(true);
+  expect((await opacity(".story .interrupted")).every((o) => o === 1)).toBe(true);
+  for (const beat of await page.locator(".beat").all()) await expect(beat).toBeVisible();
   await context.close();
 });
 
-test("AIRel is live and one click away", async ({ page }) => {
+test("the figure stays in view beside its beats", async ({ page }) => {
   await page.goto("/");
-  const product = page.locator("#layer-product");
-  await expect(product.getByTestId("live")).toHaveText("Live");
-  const tryIt = product.getByRole("link", { name: "Try it" });
-  await expect(tryIt).toHaveAttribute("href", "https://airel.jawadtahir.de/");
-  await expect(tryIt).toHaveAttribute("target", "_blank");
-});
-
-test("the platform figure keeps every control-plane node on the secure network", async ({ page }) => {
-  await page.goto("/");
-  const svg = page.locator("[data-fig=platform-built] svg");
-  const boxes = await svg.locator(".cp rect").evaluateAll((rects) =>
-    rects.map((r) => { const b = (r as SVGRectElement).getBBox(); return { left: b.x, right: b.x + b.width, bottom: b.y + b.height }; }),
-  );
-  const links = await svg.locator("line.fig-dashed").evaluateAll((lines) =>
-    lines.map((l) => ({ x1: Number(l.getAttribute("x1")), x2: Number(l.getAttribute("x2")), y1: Number(l.getAttribute("y1")), y2: Number(l.getAttribute("y2")) })),
-  );
-  expect(boxes).toHaveLength(3);
-  for (const box of boxes) {
-    const linked = links.some((l) => l.x1 === l.x2 && l.x1 > box.left && l.x1 < box.right && Math.min(l.y1, l.y2) === box.bottom);
-    expect(linked, JSON.stringify(box)).toBe(true);
+  const figure = page.locator('[data-story="product-1"] .story-fig');
+  for (let n = 1; n <= 6; n++) {
+    await beatToTrigger(page, "product-1", n);
+    const box = (await figure.boundingBox())!;
+    const beat = (await page.locator(`[data-story="product-1"] .beat[data-beat="${n}"]`).boundingBox())!;
+    expect(box.y, `beat ${n}`).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height, `beat ${n}`).toBeLessThanOrEqual(800);
+    expect(overlaps(box, beat), `beat ${n}`).toBe(false);
   }
-  for (const text of ["cloud A", "cloud B", "cloud C", "secure network", "one Kubernetes cluster"]) await expect(svg).toContainText(text);
 });
 
-test("the AI figure tells the failover and the grounding check", async ({ page }) => {
+test("on a phone the figure sits above the beats", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
-  const svg = page.locator("[data-fig=ai-built] svg");
-  for (const text of ["Qwen", "Ollama · GPU", "grounding check", "led 12 people", "every line sourced"]) await expect(svg).toContainText(text);
+  const figure = page.locator('[data-story="data-1"] .story-fig');
+  expect(await figure.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+  for (let n = 1; n <= 6; n++) {
+    await beatToTrigger(page, "data-1", n);
+    const box = (await figure.boundingBox())!;
+    expect(box.height).toBeLessThanOrEqual(800 * 0.45 + 1);
+    const beat = (await page.locator(`[data-story="data-1"] .beat[data-beat="${n}"]`).boundingBox())!;
+    expect(overlaps(box, beat), `beat ${n}`).toBe(false);
+  }
+});
+
+for (const [width, height] of [[1366, 650], [375, 667], [320, 640], [740, 360]] as const) {
+  test(`on short screens the figure stays in view while its beats play (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    for (const story of ["product-1", "ai-1", "data-1"]) {
+      const beats = await page.locator(`[data-story="${story}"] .beat`).count();
+      for (let n = 1; n <= beats; n++) {
+        await beatToTrigger(page, story, n);
+        const shown = await page.locator(`[data-story="${story}"] figure.fig`).evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return (Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)) / box.height;
+        });
+        expect(shown, `${story} beat ${n}`).toBeGreaterThan(0.5);
+      }
+    }
+  });
+}
+
+for (const [width, height] of [[375, 800], [375, 667], [320, 640]] as const) {
+  test(`on a phone the current beat stays readable until the next takes over (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const line = await triggerLine(page);
+    for (const story of ["data-1", "ai-1"]) {
+      const beats = await page.locator(`[data-story="${story}"] .beat`).count();
+      for (let n = 1; n < beats; n++) {
+        // The last moment beat n is current: beat n+1 just short of the trigger line.
+        await page.locator(`[data-story="${story}"] .beat[data-beat="${n + 1}"]`).evaluate((el, line) => {
+          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - line - 2, behavior: "instant" });
+        }, line);
+        const figure = (await page.locator(`[data-story="${story}"] .story-fig`).boundingBox())!;
+        const beat = (await page.locator(`[data-story="${story}"] .beat[data-beat="${n}"]`).boundingBox())!;
+        expect(beat.y, `${story} beat ${n} under the figure`).toBeGreaterThanOrEqual(figure.y + figure.height - 1);
+      }
+    }
+  });
+}
+
+test("Data 1's crash line stays clear of the throughput chart", async ({ page }) => {
+  await page.goto("/");
+  const crossings = await page.locator('[data-fig="data-1"] svg').evaluate((svg) => {
+    const chart = [...svg.querySelectorAll(".node")].find((n) => n.textContent?.includes("throughput"))!.querySelector("rect")!.getBBox();
+    const line = svg.querySelector<SVGPathElement>(".transient path.fig-dashed")!;
+    let hits = 0;
+    for (let l = 0, total = line.getTotalLength(); l <= total; l += 2) {
+      const p = line.getPointAtLength(l);
+      if (p.x > chart.x && p.x < chart.x + chart.width && p.y > chart.y && p.y < chart.y + chart.height) hits++;
+    }
+    return hits;
+  });
+  expect(crossings).toBe(0);
+});
+
+test("Network 2's response goes back through the edge proxy", async ({ page }) => {
+  await page.goto("/");
+  const passes = await page.locator('[data-fig="network-2"] svg').evaluate((svg) => {
+    const edge = [...svg.querySelectorAll(".node")].find((n) => n.textContent?.includes("edge proxy"))!.querySelector("rect")!.getBBox();
+    const token = [...svg.querySelectorAll<SVGGElement>(".token")].find((t) => t.dataset.beat!.split(" ").includes("4"))!;
+    return token.dataset.path!.split(" ").some((id) => {
+      const p = svg.querySelector<SVGPathElement>(`path[id="${id}"]`)!;
+      const end = p.getPointAtLength(p.getTotalLength());
+      return end.x >= edge.x - 1 && end.x <= edge.x + edge.width + 1 && end.y >= edge.y - 1 && end.y <= edge.y + edge.height + 1;
+    });
+  });
+  expect(passes).toBe(true);
+});
+
+test("Platform 1's packets wait for the network before travelling it", async ({ page }) => {
+  await page.goto("/");
+  // The legs from the clouds to the workers flow from beat 2, when the network is drawn.
+  await expect(page.locator('[data-fig="platform-1"] .flow[data-beat="2"]')).toHaveCount(1);
+  const legs = await page.locator('[data-fig="platform-1"] .flow[data-beat="1"] .flow-dot').evaluateAll((dots) =>
+    dots.map((d) => getComputedStyle(d).offsetPath).filter((p) => /V(100|140)/.test(p)),
+  );
+  expect(legs).toEqual([]);
+});
+
+test("stories and the hero have the right accessible names", async ({ page }) => {
+  await page.goto("/");
+  for (const { story } of STORIES) await expect(page.getByRole("group", { name: story.title, exact: true })).toHaveCount(1);
+  await expect(page.getByRole("figure", { name: "Pause animation" })).toHaveCount(0);
+  const rows = page.getByTestId("hero-stack").locator("a.hero-row");
+  for (const [i, layer] of site.stack.entries()) await expect(rows.nth(i)).toHaveAccessibleName(`${layer.name}: ${layer.short}`);
+});
+
+test("AI failover: the request tries cloud model A, then B, then my GPU", async ({ page }) => {
+  await page.goto("/");
+  const tokens = await page.locator('[data-story="ai-2"] .token').evaluateAll((els) =>
+    els.map((el) => `${(el as HTMLElement).dataset.path}@${(el as HTMLElement).dataset.beat}`));
+  expect(tokens).toEqual(["ai-2-first@1", "ai-2-second@3", "ai-2-gpu@5", "ai-2-retry@6"]);
+  // Each cloud model is struck out from its failure until the cooldown ends.
+  const strikes = await page.locator('[data-story="ai-2"] .transient .fig-strike, [data-story="ai-2"] .fig-strike.transient').evaluateAll((els) =>
+    els.map((el) => { const t = el.closest(".transient") as HTMLElement; return `${t.dataset.beat}-${t.dataset.until}`; }));
+  expect(strikes).toEqual(["2-6", "4-6"]);
 });

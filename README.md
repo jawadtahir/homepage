@@ -15,10 +15,11 @@ blog posts, and Contact. Each section is a component in `src/components/`; all
 text lives in two files, so no code changes are needed to edit it:
 
 - `src/data/site.yaml`: the hero (`intro`: greeting, headline and its underlined
-  `headline_mark`, facts; `hero_steps`, the ticker), `stack` (six layers, top to
-  bottom: `id`, `name`, `short` for the hero, `title`, `built { where, text, live,
-  link }` and `researched { where, voice, text, venue, url, link_label }`, optional
-  `posts` shown once they have a `url`; facts only, never sizes or vendor names),
+  `headline_mark`, facts, `return_step` for the ticker's way back up), `stack` (six
+  layers, top to bottom: `id`, `name`, `short` and `ticker` for the hero, and two
+  `stories`, each `kind` (built or researched), `title`, `intro`, `beats` (one per
+  change in its figure), optional `venue` and `link`; generic terms in titles and
+  beats, facts only, never sizes or vendor names),
   `chapters` (work and study together, teaching in the notes; shown newest first by
   each entry's `end`, `YYYY-MM` or `present`; each chapter's `place` and `years`
   read "Place · years"), `contact_line`, links, the meta `description`, and the
@@ -26,36 +27,46 @@ text lives in two files, so no code changes are needed to edit it:
 - `src/data/publications.yaml`: publications, newest first; `featured: true`
   shows a paper in full, the rest are folded away
 
-Facts come from the CV. Each layer has two figures in `src/components/figures/`
-(`<Layer>Built.astro`, `<Layer>Researched.astro`, listed in `index.ts`, framed by
-`Figure.astro`): inline SVG coloured only through the `.fig-*` classes in
-`src/styles/global.css`, so they follow the light and dark themes; never give them
-`style=""` attributes (the Content-Security-Policy blocks them). Colours are in
-`src/styles/tokens.css`. Every figure is drawn in its final frame. Its story is
-marked up, not scripted: `class="step" data-step="n"` elements play in order,
-a `step` line or path with `data-draw` is drawn along its stroke, and
-`class="transient" data-step="n" data-until="m"` elements (a crash, an outage)
-show only from step n to m and are hidden in the final frame; `class="interrupted"`
-elements with the same attributes are the opposite (drawn visible, hidden from
-step n to m, like packets through a cloud that is down).
+Facts come from the CV. Each story has a figure in `src/components/figures/`
+(listed by layer in `index.ts`, framed by `Figure.astro`, 340 units wide): inline SVG
+coloured only through the `.fig-*` classes in `src/styles/global.css`, so it follows
+the light and dark themes; never give it `style=""` attributes (the
+Content-Security-Policy blocks them). Colours are in `src/styles/tokens.css`. Every
+figure is drawn in its final frame and its story is marked up, not scripted:
+`data-beat="n"` elements appear at beat n (a path with `data-draw` is also drawn
+along its stroke); `class="transient" data-beat="n" data-until="m"` elements (a
+crash, an outage) show only for beats n to m−1 and are hidden in the final frame;
+`class="interrupted"` elements with the same attributes are the opposite;
+`data-focus="n …"` outlines a box while those beats are current; a
+`<g class="token" data-path="id …" data-beat="n …">` travels along each named
+`<path id>` at its beat and is drawn at the last one's end; `<g class="flow">`
+dots run along connectors (CSS `offset-path`) only while their story is on those
+beats. Tokens and dots travel only along drawn lines. Every box and its labels form
+a `<g class="node">` whose first `<rect>` must contain all its text: the tests
+check this, and that the figure has exactly as many beats as its story.
+
+The hero's stack is a list of links, one per layer, to that layer's stories. While
+it plays (on its own clock, pausing off screen, with a Pause/Play button for WCAG
+2.2.2) the ticker shows the lit layer's `ticker` line on the way down and
+`intro.return_step` on the way back up.
 
 The figures move for every visitor, including those who ask for reduced motion
 (a deliberate choice: the figures are the story). `src/scripts/motion.ts` uses
-GSAP with ScrollTrigger, bundled into `/_astro/` like every script (the
-Content-Security-Policy allows GSAP's CSSOM style writes, and `tests/motion.spec.ts`
-checks this under the real policy from `nginx.conf`). It turns each figure's
-`step` markup into a timeline. A scene that fits the screen is pinned while its two
-figures play side by side; a taller one scrolls normally and each figure plays as it
-passes, finishing while it is still on screen. The gauge marks the layer whose
-scene started last; a link to a pinned scene (the gauge, a shared `#layer-…` URL)
-lands at the end of its pin, so the visitor sees it finished. The hero's request
-loops on its own clock, pauses off screen, and has a Pause/Play button (WCAG
-2.2.2), shown only when the script runs.
-Everything is rebuilt after a resize. The script only sets the starting states, so
-without it every figure shows its final frame. Each scene carries
-`data-scroll-start` and `data-scroll-end`, its scroll range in px, for the tests.
-The `.fig-flow` dots loop along connectors on ordinary CSS animations. Section
-fade-ins (`.reveal`) still respect reduced motion.
+GSAP (with ScrollTrigger and MotionPathPlugin), bundled into `/_astro/` like every
+script; the Content-Security-Policy allows GSAP's CSSOM style writes, and
+`tests/motion.spec.ts` checks this under the real policy from `nginx.conf`. A
+story's figure stays in view with CSS `position: sticky` (it scrolls normally on
+screens under 700px tall) while its beats scroll past. The story's current beat is
+the number of beats whose top has passed the trigger line, at 55% of the screen
+height (72% on phones, below the figure). Moving on by one beat plays that beat's
+transition, and scrolling back reverses it. A bigger jump (a fast scroll, a link, a
+reload) sets the state at once without replaying. Only one story animates at a
+time, and flows run only while their story is on screen. Nothing is pinned. Each
+story carries `data-beat-current` and `data-animating` for the tests, and its
+current beat gets `.is-current`. The gauge marks the layer whose top has passed
+the middle of the screen. The script only sets the starting states, so without it
+every figure shows its final frame. Section fade-ins (`.reveal`) still respect
+reduced motion.
 
 Links to other sites open in a new tab and show a small "↗": spread
 `linkAttrs(href)` (`src/lib/links.ts`) on every `<a>`. Links in the page body

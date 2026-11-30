@@ -1,0 +1,57 @@
+---
+/**
+ * Platform 1: the platform I build and run (the target design, without sizes or vendor names).
+ * Requests come in through three clouds and cross one secure network to workers on-prem and in
+ * the cloud; cloud B goes down and traffic keeps flowing through A and C; B comes back.
+ */
+import Figure from "./Figure.astro";
+---
+<Figure fig="platform-1" beats={6} height={300} title="The platform: a control plane on three clouds and one secure network to workers on-prem and in the cloud, with replicated storage; when cloud B goes down, traffic keeps flowing through A and C, and B rejoins" caption="A cloud goes down; the cluster stays up">
+  <text x="170" y="14" text-anchor="middle">internet</text>
+  <g class="node"><rect class="fig-box" data-focus="1 5" x="8" y="28" width="92" height="46" /><text x="16" y="46">cloud A</text><text class="fig-muted" x="16" y="64">control</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1 4 6" x="124" y="28" width="92" height="46" /><text x="132" y="46">cloud B</text><text class="fig-muted" x="132" y="64">control</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1 5" x="240" y="28" width="92" height="46" /><text x="248" y="46">cloud C</text><text class="fig-muted" x="248" y="64">control</text></g>
+  <path class="fig-line" d="M170 18 L54 28" /><path class="fig-line" d="M170 18 V28" /><path class="fig-line" d="M170 18 L286 28" />
+
+  <g data-beat="2">
+    <path class="fig-line fig-note fig-dashed" d="M54 74 V100" /><path class="fig-line fig-note fig-dashed" d="M170 74 V100" /><path class="fig-line fig-note fig-dashed" d="M286 74 V100" />
+    <path class="fig-line fig-note fig-dashed" d="M8 100 H332" />
+    <path class="fig-line fig-note fig-dashed" d="M86 100 V140" /><path class="fig-line fig-note fig-dashed" d="M254 100 V140" />
+  </g>
+  <g data-beat="1"><rect class="fig-mask" x="58" y="81" width="224" height="16" />
+    <text class="fig-note" x="170" y="92" text-anchor="middle">highly available control plane</text></g>
+  <text class="fig-note" data-beat="2" x="170" y="120" text-anchor="middle">secure network</text>
+  <g class="node"><rect class="fig-box" data-beat="2" data-focus="2" x="8" y="140" width="156" height="60" /><text data-beat="2" x="16" y="160">on-prem workers</text><text class="fig-muted" data-beat="2" x="16" y="180">with the GPU</text></g>
+  <g class="node"><rect class="fig-box" data-beat="2" data-focus="2" x="176" y="140" width="156" height="60" /><text data-beat="2" x="184" y="160">cloud workers</text><text class="fig-muted" data-beat="2" x="184" y="180">apps: AIRel · blog</text></g>
+  <g class="node"><rect class="fig-box" data-beat="3" data-focus="3" x="8" y="212" width="324" height="36" /><text data-beat="3" x="16" y="235">storage replicated across nodes</text></g>
+  <text x="170" y="270" text-anchor="middle">one Kubernetes cluster</text>
+
+  <g class="transient" data-beat="4" data-until="6">
+    <rect class="fig-mask" x="125" y="29" width="90" height="44" />
+    <line class="fig-strike" x1="126" y1="30" x2="214" y2="72" /><line class="fig-strike" x1="214" y1="30" x2="126" y2="72" />
+    <rect class="fig-mask" x="40" y="80" width="260" height="16" />
+    <text class="fig-note" x="170" y="92" text-anchor="middle">cloud B down</text>
+  </g>
+  <text class="fig-note transient" data-beat="5" data-until="6" x="170" y="292" text-anchor="middle">still serving through A and C</text>
+  <text class="fig-note" data-beat="6" x="170" y="292" text-anchor="middle">B rejoined: all three up</text>
+
+  <!-- Packets into the clouds from beat 1; on to the workers once the network is drawn (beat 2). -->
+  <g class="flow" data-beat="1">
+    <circle class="fig-dot flow-dot p-a1" r="3" /><circle class="fig-dot flow-dot p-c1 later" r="3" />
+    <g class="interrupted" data-beat="4" data-until="6"><circle class="fig-dot flow-dot p-b1" r="3" /></g>
+  </g>
+  <g class="flow" data-beat="2">
+    <circle class="fig-dot flow-dot p-a2" r="3" /><circle class="fig-dot flow-dot p-c2 later" r="3" />
+    <g class="interrupted" data-beat="4" data-until="6"><circle class="fig-dot flow-dot p-b2" r="3" /></g>
+  </g>
+</Figure>
+
+<style>
+  /* Packets ride only on the lines: into a cloud's top, then out of its bottom to a worker pool. */
+  .p-a1 { offset-path: path("M170 18 L54 28"); }
+  .p-a2 { offset-path: path("M54 74 V100 H86 V140"); }
+  .p-b1 { offset-path: path("M170 18 V28"); }
+  .p-b2 { offset-path: path("M170 100 H254 V140"); } /* from under the control-plane label */
+  .p-c1 { offset-path: path("M170 18 L286 28"); }
+  .p-c2 { offset-path: path("M286 74 V100 H254 V140"); }
+</style>

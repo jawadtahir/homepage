@@ -1,25 +1,33 @@
 ---
 /**
- * The frame every layer figure shares: an inline SVG with an accessible name and a caption.
- * Figures are drawn in their final state. Inside, `step` elements carry `data-step="n"` (they
- * play in order), a `step` line or path may carry `data-draw` (drawn by its stroke), and
- * `transient` elements carry `data-step="n" data-until="m"`: shown only from step n to m, and
- * hidden in the final frame; `interrupted` elements (same attributes) are the opposite: drawn
- * visible and hidden only from step n to m. src/scripts/motion.ts plays them as the visitor scrolls.
+ * The frame every story figure shares: an inline SVG, 340 units wide, with an accessible name
+ * and a caption. Figures are drawn in their final frame; src/scripts/motion.ts plays them one
+ * beat at a time. The markup contract (see README):
+ * - `data-beat="n"`: appears at beat n; `data-draw` on a path: also drawn along its stroke.
+ * - `class="transient" data-beat="n" data-until="m"`: shown only for beats n…m−1.
+ * - `class="interrupted" data-beat="n" data-until="m"`: hidden only for beats n…m−1.
+ * - `data-focus="n …"` on a node's rect: outlined in red while one of those beats is current.
+ * - `<g class="token" data-path="id …" data-beat="n …">`: travels along each `<path id>` at its
+ *   beat, drawn at the end of the last one.
+ * - `<g class="flow" data-beat="n" [data-until="m"]>`: dots that run along connectors (CSS
+ *   offset-path) only while the story is on one of those beats.
+ * - `<g class="node">`: its first `<rect>` bounds every `<text>` inside it.
  * Colours only through the `.fig-*` classes in global.css, so figures follow the theme.
  */
 interface Props {
-  /** `${layer}-built` or `${layer}-researched`. */
+  /** `${layer}-1` or `${layer}-2`. */
   fig: string;
+  /** How many beats the story has; the figure's highest beat must equal it. */
+  beats: number;
   height: number;
   /** The figure's accessible name: what it shows, in a sentence. */
   title: string;
   caption: string;
 }
-const { fig, height, title, caption } = Astro.props;
+const { fig, beats, height, title, caption } = Astro.props;
 ---
-<figure class="fig" data-fig={fig}>
-  <svg viewBox={`0 0 320 ${height}`} role="img" aria-labelledby={`fig-${fig}-title`}>
+<figure class="fig" data-fig={fig} data-beats={beats}>
+  <svg viewBox={`0 0 340 ${height}`} role="img" aria-labelledby={`fig-${fig}-title`}>
     <title id={`fig-${fig}-title`}>{title}</title>
     <g class="fig-text"><slot /></g>
   </svg>

@@ -1,0 +1,31 @@
+---
+/** Network 1: messages flow from producers through a message broker to consumers; a network fault is injected between brokers; throughput reacts, then recovers. */
+import Figure from "./Figure.astro";
+---
+<Figure fig="network-1" beats={4} height={270} title="A message broker under a network fault: producers send messages through three brokers to consumers, a network fault is injected between the brokers, and a chart shows how throughput reacts and recovers once the fault clears" caption="Measuring a broker under network faults">
+  <g class="node"><rect class="fig-box" data-focus="1" x="8" y="20" width="88" height="40" /><text x="16" y="44">producers</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1 2" x="122" y="8" width="96" height="112" />
+    <text x="130" y="24">brokers</text>
+    <g class="node"><rect class="fig-box" x="130" y="32" width="80" height="22" /><text x="138" y="47">broker a</text></g>
+    <g class="node"><rect class="fig-box" x="130" y="60" width="80" height="22" /><text x="138" y="75">broker b</text></g>
+    <g class="node"><rect class="fig-box" x="130" y="88" width="80" height="22" /><text x="138" y="103">broker c</text></g>
+  </g>
+  <g class="node"><rect class="fig-box" data-focus="1" x="244" y="20" width="88" height="40" /><text x="252" y="44">consumers</text></g>
+  <path class="fig-line" d="M96 40 H122" /><path class="fig-line" d="M218 40 H244" />
+  <g class="flow" data-beat="1"><circle class="fig-dot flow-dot n-in" r="3" /><circle class="fig-dot flow-dot n-out later" r="3" /></g>
+  <g class="transient" data-beat="2" data-until="4">
+    <path class="fig-line fig-note" d="M212 56 L222 64 L214 70 L224 78" />
+    <text class="fig-note" x="122" y="138">⚡ network fault</text>
+  </g>
+  <g class="node"><rect class="fig-box" data-focus="3 4" x="8" y="150" width="324" height="112" />
+    <text class="fig-muted" x="16" y="168">throughput</text><text class="fig-muted" x="324" y="256" text-anchor="end">time</text>
+    <path class="fig-line" d="M16 244 H324" />
+    <path class="fig-line fig-note" data-beat="1" data-draw d="M18 186 H120" />
+    <path class="fig-line fig-note" data-beat="3" data-draw d="M120 186 L136 226 H210" />
+    <path class="fig-line fig-note" data-beat="4" data-draw d="M210 226 L232 190 H322" /></g>
+</Figure>
+
+<style>
+  .n-in { offset-path: path("M96 40 H122"); }
+  .n-out { offset-path: path("M218 40 H244"); }
+</style>
