@@ -1,0 +1,48 @@
+---
+/**
+ * The stack, top to bottom: one scene per layer, with a gauge beside them (a strip at the top
+ * on phones) that links to every layer and, once the motion script runs, marks the one on screen.
+ */
+import { site } from "../lib/data";
+import Scene from "./Scene.astro";
+import SectionHead from "./SectionHead.astro";
+
+const layers = site.stack;
+---
+<SectionHead id="stack" label="The stack · top to bottom" title="Every layer, built and researched">
+  <div class="stack-body">
+    <nav class="gauge-wrap" aria-label="Layers">
+      <ol class="gauge" data-testid="gauge">
+        {layers.map((layer) => <li data-layer={layer.id}><a href={`#layer-${layer.id}`}>{layer.name}</a></li>)}
+      </ol>
+    </nav>
+    <div class="scenes">
+      {layers.map((layer, i) => <Scene layer={layer} n={layers.length - i} />)}
+    </div>
+  </div>
+</SectionHead>
+
+<script>
+  import { initStack } from "../scripts/motion";
+  initStack();
+</script>
+
+<style>
+  .stack-body { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.6rem; align-items: start; }
+  .gauge-wrap { position: sticky; top: 1.5rem; }
+  .gauge { list-style: none; margin: 2.2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .35rem;
+           font: 13px/1.3 var(--mono); }
+  .gauge li { border-left: 3px solid var(--rule-soft); padding: .2rem 0 .2rem .55rem; }
+  .gauge a { color: var(--muted); text-decoration: none; }
+  .gauge a:hover { color: var(--pencil); }
+  .gauge li.is-active { border-color: var(--pencil-mark); }
+  .gauge li.is-active a { color: var(--pencil); font-weight: 600; }
+  .scenes { min-width: 0; }
+  @media (max-width: 720px) {
+    .stack-body { grid-template-columns: 1fr; gap: 0; }
+    .gauge-wrap { top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--rule-soft); }
+    .gauge { margin: 0; flex-direction: row; gap: .2rem .9rem; flex-wrap: wrap; padding: .45rem 0; font-size: 12px; }
+    .gauge li { border-left: 0; border-bottom: 2px solid transparent; padding: 0; }
+    .gauge li.is-active { border-color: var(--pencil-mark); }
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 /**
- * §5 Writing: what the blog covers, then the three newest posts, read from the feed at build
- * time. If the feed is unreachable only the posts are left out: the header links here.
+ * The blog strip: the three newest posts, read from the feed at build time, and a link to the
+ * blog. If the feed is unreachable only the posts are left out: the header links here.
  */
 import { site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
@@ -11,8 +11,7 @@ import SectionHead from "./SectionHead.astro";
 const posts = await latestPosts(3);
 const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "short" });
 ---
-<SectionHead id="writing" n="5" label="Writing" title="From the blog">
-  <p class="intro">{site.writing_intro}</p>
+<SectionHead id="writing" label="Writing" title="From the blog">
   {posts.length > 0 && (
     <ul class="posts">
       {posts.map((post) => (
@@ -27,7 +26,6 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
 </SectionHead>
 
 <style>
-  .intro { margin: 0 0 1.6rem; max-width: 62ch; }
   .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; }
   .posts li { border-top: 2px solid var(--pencil-mark); padding-top: .7rem; }
   .posts a { display: block; margin-top: .2rem; font-size: 1.15rem; font-weight: 600; }

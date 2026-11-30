@@ -24,11 +24,10 @@ const mono = "'DejaVu Sans Mono', monospace";
 // The hook, broken by hand into lines that fit beside the portrait (the guard below checks);
 // each line is a list of [text, isMark, dx?] runs, the mark being the red-pencil phrase.
 const lines = [
-  [["An engineer and", false]],
-  [["researcher building", false]],
-  [["performant,", false], ["fault-tolerant", true, 13]], // librsvg drops spaces between runs: dx instead
-  [["AI and data systems, in", false]],
-  [["the cloud and on-prem.", false]],
+  [["I build complete", false]],
+  [["AI stacks, and I did", false]],
+  [["a", false], ["PhD", true, 13], ["on how", false, 13]], // librsvg drops spaces between runs: dx instead
+  [["they fail.", false]],
 ];
 
 // The lines are broken by hand, so check they still say what the headline in site.yaml says.

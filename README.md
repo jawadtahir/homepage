@@ -6,41 +6,56 @@ site served by unprivileged nginx on the self-hosted cluster
 
 ## Editing content
 
-The page opens with a personal introduction, then has two parts. **Part I · What
-I'm building**: §1 AI and data systems (the Daisytuner work and AIRel, which is
-live) and §2 the platform Jawad builds and runs. **Part II · What I've done**: §3
-Journey, §4 Research and teaching, §5 Writing, then a toolbox appendix and
-contact. Each section is a component in `src/components/`; all text lives in two
-files, so no code changes are needed to edit it:
+The page tells one story: "I build complete AI stacks, and I did a PhD on how
+they fail." The hero introduces Jawad. Then **the stack** goes down six layers
+(Product, AI, Data, Platform, Network, Hardware), one scene each, every scene
+showing what he built there beside what he researched there, with a gauge that
+links to each layer. After it come Journey, Publications, a strip of the newest
+blog posts, and Contact. Each section is a component in `src/components/`; all
+text lives in two files, so no code changes are needed to edit it:
 
 - `src/data/site.yaml`: the hero (`intro`: greeting, headline and its underlined
-  `headline_mark`, facts), `now` (intro, `daisytuner`, `airel` with its
-  `features`), `platform` (intro and `features`; the target design, never with
-  sizes or vendor names), `field_notes` (blog posts; one without a `url` is not
-  shown), `research` (intro and the PhD `tools`), `chapters` (work and study
-  together; shown newest first by each entry's `end`, `YYYY-MM` or `present`;
-  each chapter's `place` and `years` read "Place · years"), `teaching` (`when`
-  optional), `writing_intro`, `toolbox`, `contact_line`, links, the meta
-  `description`, and the operator's address for the legal pages
+  `headline_mark`, facts; `hero_steps`, the ticker), `stack` (six layers, top to
+  bottom: `id`, `name`, `short` for the hero, `title`, `built { where, text, live,
+  link }` and `researched { where, voice, text, venue, url, link_label }`, optional
+  `posts` shown once they have a `url`; facts only, never sizes or vendor names),
+  `chapters` (work and study together, teaching in the notes; shown newest first by
+  each entry's `end`, `YYYY-MM` or `present`; each chapter's `place` and `years`
+  read "Place · years"), `contact_line`, links, the meta `description`, and the
+  operator's address for the legal pages
 - `src/data/publications.yaml`: publications, newest first; `featured: true`
   shows a paper in full, the rest are folded away
 
-Facts come from the CV. The diagrams (`src/components/figures/`) are inline SVG
-coloured only through the `.fig-*` classes in `src/styles/global.css`, so they
-follow the light and dark themes; never give them `style=""` attributes (the
-Content-Security-Policy blocks them). Colours are in `src/styles/tokens.css`.
+Facts come from the CV. Each layer has two figures in `src/components/figures/`
+(`<Layer>Built.astro`, `<Layer>Researched.astro`, listed in `index.ts`, framed by
+`Figure.astro`): inline SVG coloured only through the `.fig-*` classes in
+`src/styles/global.css`, so they follow the light and dark themes; never give them
+`style=""` attributes (the Content-Security-Policy blocks them). Colours are in
+`src/styles/tokens.css`. Every figure is drawn in its final frame. Its story is
+marked up, not scripted: `class="step" data-step="n"` elements play in order,
+a `step` line or path with `data-draw` is drawn along its stroke, and
+`class="transient" data-step="n" data-until="m"` elements (a crash, an outage)
+show only from step n to m and are hidden in the final frame; `class="interrupted"`
+elements with the same attributes are the opposite (drawn visible, hidden from
+step n to m, like packets through a cloud that is down).
 
-Fig. 1 and Fig. 2 move for every visitor, including those who ask for reduced
-motion (a deliberate choice: the figures are the story). Each sits in a `Story`
-(`src/components/Story.astro`) beside its feature list and has two layers. The
-story: elements carry `step s-*` classes whose keyframes, in the figure's own
-`<style>`, run on the story's view timeline (`--airel`, `--cluster`); every
-element is drawn in its final state, so browsers without scroll-driven animations
-see the finished picture. The flow: `.fig-flow` dots loop along the connectors on
-ordinary time-based animations. For the scroll-driven rules write the animation
-longhands (`animation-name`, `animation-timeline`, …), never the `animation`
-shorthand: the CSS minifier folds the two into a declaration browsers reject.
-Section fade-ins (`.reveal`) still respect reduced motion.
+The figures move for every visitor, including those who ask for reduced motion
+(a deliberate choice: the figures are the story). `src/scripts/motion.ts` uses
+GSAP with ScrollTrigger, bundled into `/_astro/` like every script (the
+Content-Security-Policy allows GSAP's CSSOM style writes, and `tests/motion.spec.ts`
+checks this under the real policy from `nginx.conf`). It turns each figure's
+`step` markup into a timeline. A scene that fits the screen is pinned while its two
+figures play side by side; a taller one scrolls normally and each figure plays as it
+passes, finishing while it is still on screen. The gauge marks the layer whose
+scene started last; a link to a pinned scene (the gauge, a shared `#layer-…` URL)
+lands at the end of its pin, so the visitor sees it finished. The hero's request
+loops on its own clock, pauses off screen, and has a Pause/Play button (WCAG
+2.2.2), shown only when the script runs.
+Everything is rebuilt after a resize. The script only sets the starting states, so
+without it every figure shows its final frame. Each scene carries
+`data-scroll-start` and `data-scroll-end`, its scroll range in px, for the tests.
+The `.fig-flow` dots loop along connectors on ordinary CSS animations. Section
+fade-ins (`.reveal`) still respect reduced motion.
 
 Links to other sites open in a new tab and show a small "↗": spread
 `linkAttrs(href)` (`src/lib/links.ts`) on every `<a>`. Links in the page body
@@ -68,8 +83,8 @@ after changing it, run `node scripts/make-icons.mjs` to redraw `favicon.ico`
 and `apple-touch-icon.png`. `/sitemap.xml` and `/robots.txt` are generated
 from the pages in `src/pages/`. Latest blog posts are read from the blog's RSS feed
 when the site is built (`BLOG_FEED_URL`, default `https://blog.jawadtahir.de/rss/`);
-if the feed is unreachable the posts are left out, but the Writing section and
-its intro stay.
+if the feed is unreachable the posts are left out, but the blog strip and its link
+to the blog stay.
 
 The legal notice (`src/pages/impressum.astro`) and privacy policy
 (`src/pages/datenschutz.astro`) describe what the site does: no cookies, no

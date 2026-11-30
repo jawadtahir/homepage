@@ -1,0 +1,38 @@
+---
+/** Data, built: a worker dies mid-task, the task goes back on the Redis queue, and another worker finishes it. */
+import Figure from "./Figure.astro";
+---
+<Figure fig="data-built" height={210} title="AIRel's workers: a worker dies mid-task, the task is re-queued on Redis and another worker finishes it; MongoDB, Qdrant and MinIO are replicated" caption="A worker dies mid-task; the work is finished anyway">
+  <g class="step" data-step="1">
+    <text x="10" y="16">Redis queue</text>
+    <rect class="fig-box fig-dashed" x="10" y="24" width="110" height="70" />
+    <rect class="fig-chip" x="22" y="64" width="12" height="12" />
+    <rect class="fig-chip" x="42" y="64" width="12" height="12" />
+  </g>
+  <g class="step" data-step="2">
+    <line class="fig-line" x1="120" y1="44" x2="200" y2="34" />
+    <line class="fig-line" x1="120" y1="74" x2="200" y2="94" />
+    <rect class="fig-box" x="200" y="14" width="110" height="40" />
+    <text x="208" y="38">worker A</text>
+    <rect class="fig-box" x="200" y="74" width="110" height="40" />
+    <text x="208" y="98">worker B</text>
+  </g>
+  <g class="transient" data-step="3" data-until="4">
+    <rect class="fig-chip" x="288" y="28" width="12" height="12" />
+  </g>
+  <g class="transient" data-step="4" data-until="5">
+    <rect class="fig-box fig-note" x="200" y="14" width="110" height="40" />
+    <text class="fig-note" x="304" y="38" text-anchor="end">✕</text>
+    <rect class="fig-chip" x="62" y="64" width="12" height="12" />
+    <text class="fig-note" x="65" y="112" text-anchor="middle">↺ re-queued</text>
+  </g>
+  <g class="step" data-step="5">
+    <rect class="fig-chip" x="288" y="88" width="12" height="12" />
+    <text class="fig-note" x="255" y="132" text-anchor="middle">✓ done</text>
+  </g>
+  <g class="step" data-step="6">
+    <rect class="fig-box" x="10" y="146" width="300" height="56" />
+    <text x="18" y="168">MongoDB · Qdrant · MinIO</text>
+    <text class="fig-muted" x="18" y="188">replicated across the cluster</text>
+  </g>
+</Figure>

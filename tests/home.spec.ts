@@ -12,10 +12,8 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByTestId("hero");
   await expect(hero.getByTestId("greeting")).toHaveText("Hi, I'm Jawad.");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "An engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.",
-  );
-  await expect(hero.locator("h1 .mark")).toHaveText("fault-tolerant");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("I build complete AI stacks, and I did a PhD on how they fail.");
+  await expect(hero.locator("h1 .mark")).toHaveText("PhD");
   await expect(hero.getByTestId("fact")).toHaveText([
     /^13\s*years building software$/,
     /^4\s*countries$/,
@@ -23,12 +21,11 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
     /^8\+\s*papers in top-tier venues$/,
     /^1\s*Intel invention award$/,
   ]);
-  await expect(page.getByText("Today I work across")).toHaveCount(0);
-  await expect(page.getByText("In this report")).toHaveCount(0);
-  await expect(hero.getByRole("link", { name: "Scroll to see what I'm building" })).toHaveAttribute("href", "#building");
-  await expect(hero.getByRole("link", { name: "What I've done" })).toHaveCount(0);
+  await expect(hero.getByRole("link", { name: "Scroll down the stack" })).toHaveAttribute("href", "#stack");
   await expect(hero.locator("a.btn")).toHaveCount(1);
-  await expect(hero.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
+  const fit = hero.getByRole("link", { name: "Check my fit for a job" });
+  await expect(fit).toHaveAttribute("href", site.links.match);
+  await expect(fit).toHaveAttribute("target", "_blank");
   // No work (figures, diagrams) before the introduction.
   const figureBeforeH1 = await page.evaluate(() => {
     const h1 = document.querySelector("h1")!;
@@ -39,15 +36,28 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   expect(figureBeforeH1).toBe(false);
 });
 
+test("the hero stack lists the six layers in order", async ({ page }) => {
+  await page.goto("/");
+  const stack = page.getByTestId("hero-stack");
+  await expect(stack.locator("li[data-layer] .layer-name")).toHaveText(["Product", "AI", "Data", "Platform", "Network", "Hardware"]);
+  await expect(stack.locator("li[data-layer] .layer-short")).toHaveText(site.stack.map((layer) => layer.short));
+  await expect(stack.locator(".hero-ticker li")).toHaveText(site.hero_steps);
+  await expect(stack.getByRole("img")).toHaveAccessibleName(/request/i);
+});
+
 test("the hook fits above the fold on a laptop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const hero = page.getByTestId("hero");
+  const layers = hero.getByTestId("hero-stack").locator("li[data-layer]");
   const boxes = [
     await page.getByRole("heading", { level: 1 }).boundingBox(),
     ...(await Promise.all((await hero.getByTestId("fact").all()).map((fact) => fact.boundingBox()))),
-    await hero.getByRole("link", { name: "Scroll to see what I'm building" }).boundingBox(),
-    await hero.getByRole("link", { name: "Check my fit for your job" }).boundingBox(),
+    await hero.getByRole("link", { name: "Scroll down the stack" }).boundingBox(),
+    await hero.getByRole("link", { name: "Check my fit for a job" }).boundingBox(),
+    await layers.nth(0).boundingBox(),
+    await layers.nth(1).boundingBox(),
+    await layers.nth(2).boundingBox(),
   ];
   for (const box of boxes) expect(box!.y + box!.height).toBeLessThanOrEqual(800);
 });
@@ -82,55 +92,11 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
   expect(small!.y + small!.height).toBeLessThanOrEqual(heading!.y);
 });
 
-// --- §1 Now -----------------------------------------------------------------------------
-
-test("§1 opens with what Jawad builds, not who employs him", async ({ page }) => {
-  await page.goto("/");
-  const now = page.locator("#now");
-  await expect(now.getByRole("heading", { level: 2 })).toHaveText("AI and data systems that keep working when a piece fails");
-  await expect(now.locator("p:not(.label)").first()).not.toHaveText(/independent|since december|employ/i);
-  await expect(now).toContainText("Daisytuner");
-  await expect(now).toContainText("vLLM");
-});
-
-test("AIRel is live and one click away", async ({ page }) => {
-  await page.goto("/");
-  const now = page.locator("#now");
-  await expect(now.getByRole("heading", { level: 3 })).toHaveText("AIRel");
-  await expect(now.getByTestId("live")).toHaveText("Live");
-  const fit = now.getByRole("link", { name: "Check my fit for a job" });
-  await expect(fit).toHaveAttribute("href", site.links.match);
-  await expect(fit).toHaveAttribute("target", "_blank");
-  await expect(now.getByRole("link", { name: "Try it now" })).toHaveCount(0);
-  await expect(now.getByTestId("feature-label")).toHaveText([
-    "Hybrid LLMs", "RAG", "Grounding", "Distributed processing", "Distributed data", "Shipping",
-  ]);
-  await expect(now.getByRole("link", { name: "View my CV" })).toHaveAttribute("href", site.links.cv);
-});
-
-test("AIRel promises grounded CVs and cover letters, on distributed workers and data", async ({ page }) => {
-  await page.goto("/");
-  const now = page.locator("#now");
-  const feature = (label: string) => now.locator("li", { has: page.getByTestId("feature-label").getByText(label, { exact: true }) });
-  await expect(now).toContainText("grounded CV and cover letter");
-  await expect(feature("Grounding")).toContainText("CV or cover letter");
-  await expect(feature("Distributed processing")).toContainText("distributed workers");
-  await expect(feature("Distributed data")).toContainText("MongoDB, Qdrant and MinIO");
-  await expect(feature("Distributed data")).toContainText("replicas");
-  await expect(now.locator("svg")).toContainText("CV + cover letter");
-});
+// --- the stack ---------------------------------------------------------------------------
 
 test("no case study anywhere", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("body")).not.toContainText(/case study/i);
-});
-
-test("figure 1 has an accessible name, a caption and the steps of the story", async ({ page }) => {
-  await page.goto("/");
-  const figure = page.locator("#now figure");
-  await expect(figure.getByRole("img", { name: /AIRel/ })).toBeVisible();
-  await expect(figure.locator("figcaption")).toHaveText(/^Fig\. 1: what AIRel does with a job ad$/);
-  for (const text of ["Qwen", "Ollama · GPU", "grounding check", "every line sourced"]) await expect(figure.locator("svg")).toContainText(text);
 });
 
 test("figures switch colours in dark mode", async ({ page }) => {
@@ -144,62 +110,13 @@ test("figures switch colours in dark mode", async ({ page }) => {
   expect(dark).toBe(await page.evaluate(() => getComputedStyle(document.body).color));
 });
 
-// --- §2 Platform ------------------------------------------------------------------------
-
-test("§2 is the platform Jawad builds and runs, on Kubernetes", async ({ page }) => {
-  await page.goto("/");
-  const platform = page.locator("#platform");
-  await expect(platform.getByRole("heading", { level: 2 })).toHaveText("A highly available Kubernetes platform across cloud and on-prem");
-  await expect(platform.getByTestId("feature-label")).toHaveText([
-    "Kubernetes", "High availability", "Replication", "Secure network", "Worker pool", "Local LLMs", "Everything as code",
-  ]);
-  const figure = platform.locator("figure");
-  await expect(figure.getByRole("img", { name: /platform/i })).toBeVisible();
-  await expect(figure.locator("figcaption")).toHaveText("Fig. 2: the platform I build and run");
-  for (const text of ["cloud A", "cloud B", "cloud C", "secure network", "on-prem workers", "cloud workers", "one Kubernetes cluster", "GPU: local LLMs"]) {
-    await expect(figure.locator("svg")).toContainText(text);
-  }
-});
-
-test("field notes only show entries that have a URL", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#platform")).toBeVisible();
-  const published = site.field_notes.filter((note) => note.url);
-  const notes = page.getByTestId("field-note");
-  await expect(notes).toHaveCount(published.length);
-  if (published.length === 0) await expect(page.locator("#platform").getByText("Field notes")).toHaveCount(0);
-  for (const [i, note] of published.entries()) {
-    await expect(notes.nth(i).getByRole("link", { name: note.title })).toHaveAttribute("href", note.url!);
-  }
-});
-
-// --- §4 Research and teaching: the PhD tools --------------------------------------------
-
-test("research opens with the three tools from the PhD", async ({ page }) => {
-  await page.goto("/");
-  const research = page.locator("#research");
-  await expect(research.getByRole("heading", { level: 2 })).toHaveText("What I researched, and what I taught");
-  const tools = research.getByTestId("tool");
-  await expect(tools).toHaveCount(3);
-  await expect(tools.nth(0)).toContainText("PGVal");
-  await expect(tools.nth(1)).toContainText("Challenger 2.0");
-  await expect(tools.nth(2)).toContainText("pTA");
-  await expect(tools.nth(0)).toContainText("VLDB '25");
-  await expect(tools.nth(0).getByRole("link", { name: "PGVal" })).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
-  await expect(tools.nth(1)).toContainText("Co-chair of the ACM DEBS Grand Challenge since 2021. Built its benchmarking platform");
-  await expect(tools.nth(1)).toContainText("50%");
-  await expect(tools.nth(2).getByRole("link", { name: "pTA" })).toHaveAttribute("href", "https://doi.org/10.1145/3596673.3596975");
-  await expect(tools.nth(2)).toContainText("fault tolerance");
-  await expect(research).not.toContainText("IBM");
-});
-
-// --- §3 Journey -------------------------------------------------------------------------
+// --- journey ---------------------------------------------------------------------------
 
 test("the journey reads newest first with consistent chapter headers", async ({ page }) => {
   await page.goto("/");
   const journey = page.locator("#journey");
   await expect(journey.getByRole("heading", { level: 2 })).toHaveText("Professional journey");
-  for (const part of ["§3", "Journey", "2009–now"]) await expect(journey.locator(".section-label")).toContainText(part);
+  for (const part of ["Journey", "2009–now"]) await expect(journey.locator(".section-label")).toContainText(part);
   const chapters = journey.getByTestId("chapter");
   await expect(chapters).toHaveCount(4);
   const places = await journey.getByTestId("place").allTextContents();
@@ -225,7 +142,7 @@ test("the journey reads newest first with consistent chapter headers", async ({ 
 
 test("journey tags and places do not share the accent colour", async ({ page }) => {
   await page.goto("/");
-  const pencil = await page.locator(".section-label b").first().evaluate((el) => getComputedStyle(el).color);
+  const pencil = await page.locator(".scene-label b").first().evaluate((el) => getComputedStyle(el).color);
   const colours = await page.locator("#journey").locator("[data-testid=kind], [data-testid=place]").evaluateAll((els) =>
     els.map((el) => getComputedStyle(el).color),
   );
@@ -245,16 +162,16 @@ test("degrees say what was studied", async ({ page }) => {
   }
 });
 
-// --- §4 Research and teaching: papers and teaching ---------------------------------------
+// --- publications ----------------------------------------------------------------------
 
-test("§4 features three papers and folds the rest", async ({ page }) => {
+test("publications feature three papers and fold the rest", async ({ page }) => {
   await page.goto("/");
-  const research = page.locator("#research");
-  const featured = research.getByTestId("featured");
+  const publications = page.locator("#publications");
+  const featured = publications.getByTestId("featured");
   await expect(featured).toHaveCount(3);
   await expect(featured.first().getByRole("link")).toHaveAttribute("href", "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf");
 
-  const details = research.locator("details");
+  const details = publications.locator("details");
   await expect(details).not.toHaveAttribute("open", /.*/);
   const rest = details.getByTestId("publication");
   await expect(rest).toHaveCount(7);
@@ -263,44 +180,38 @@ test("§4 features three papers and folds the rest", async ({ page }) => {
   await expect(rest.first()).toBeHidden();
   await details.locator("summary").click();
   for (const pub of await rest.all()) await expect(pub).toBeVisible();
-
-  await expect(research.getByTestId("teaching")).toHaveText([
-    /^Cloud Databases\s*TU Munich · 5 semesters$/,
-    /^Distributed Systems, teaching assistant\s*TU Munich \(2 semesters\) and University of Toronto \(2023\)$/,
-  ]);
-  await expect(research.getByRole("link", { name: "All publications on Google Scholar", exact: true })).toBeVisible();
+  await expect(publications.getByRole("link", { name: "All publications on Google Scholar", exact: true })).toBeVisible();
 });
 
-// --- toolbox, writing, contact ------------------------------------------------------------
+test("the journey folds teaching in", async ({ page }) => {
+  await page.goto("/");
+  const journey = page.locator("#journey");
+  await expect(journey).toContainText("Cloud Databases");
+  await expect(journey).toContainText("TA for Distributed Systems");
+});
+
+// --- blog, contact -----------------------------------------------------------------------
 
 test("the copy reads cleanly: no comma splice, no tense mix", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#platform")).toContainText("One cluster runs everything: the apps, their data stores and the models.");
-  await expect(page.locator("#research")).not.toContainText("Co-chaired");
+  await expect(page.locator("#layer-platform")).toContainText("One Kubernetes cluster runs the apps, their data stores and the models.");
+  await expect(page.locator("main")).not.toContainText("Co-chaired");
 });
 
-test("writing says what the blog covers and links to it", async ({ page }) => {
+test("the blog strip shows the three newest posts and links to the blog", async ({ page }) => {
   await page.goto("/");
   const writing = page.locator("#writing");
-  await expect(writing).toContainText(site.writing_intro);
-  await expect(writing).toContainText("research and benchmark work");
   await expect(writing.getByRole("heading", { level: 2 })).toHaveText("From the blog");
+  await expect(writing.getByTestId("post")).toHaveCount(3);
+  await expect(writing).not.toContainText("research and benchmark work"); // a strip: no intro
   await expect(writing.getByRole("link", { name: "All posts on the blog" })).toHaveAttribute("href", site.links.blog);
-});
-
-test("the toolbox has four groups from the CV", async ({ page }) => {
-  await page.goto("/");
-  const groups = page.locator("#toolbox").getByTestId("tool-group");
-  await expect(groups.getByRole("heading")).toHaveText(["AI & LLMs", "Infrastructure", "Data & streaming", "Languages & web"]);
-  await expect(groups.first()).toContainText("vLLM");
-  await expect(groups.first()).toContainText("RAG");
 });
 
 test("contact leads with the fit check", async ({ page }) => {
   await page.goto("/");
   const contact = page.locator("#contact");
   await expect(contact).toContainText(site.contact_line);
-  await expect(contact.getByRole("link", { name: "Check my fit for your job" })).toHaveAttribute("href", site.links.match);
+  await expect(contact.getByRole("link", { name: "Check my fit for a job" })).toHaveAttribute("href", site.links.match);
   for (const name of ["Email me", "GitHub", "LinkedIn", "Google Scholar"]) {
     await expect(contact.getByRole("link", { name, exact: true })).toBeVisible();
   }
@@ -369,45 +280,18 @@ test("a tall section is fully visible soon after it enters, not only once it fit
   await expect.poll(() => chapter.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
 });
 
-test("the hybrid feature matches production: Qwen, then Gemini, then Ollama on the GPU", async ({ page }) => {
-  await page.goto("/");
-  const hybrid = page.locator("#now li", { has: page.getByTestId("feature-label").getByText("Hybrid LLMs") });
-  for (const word of ["Qwen", "Gemini", "Ollama", "GPU"]) await expect(hybrid).toContainText(word);
-});
-
-test("every control-plane node in Fig. 2 is connected to the secure network", async ({ page }) => {
-  await page.goto("/");
-  const svg = page.locator("#platform svg");
-  const boxes = await svg.locator(".s-cpA rect, .s-cpB rect, .s-cpC rect").evaluateAll((rects) =>
-    rects.map((r) => { const b = (r as SVGRectElement).getBBox(); return { left: b.x, right: b.x + b.width, bottom: b.y + b.height }; }),
-  );
-  const links = await svg.locator("line.fig-dashed").evaluateAll((lines) =>
-    lines.map((l) => ({ x1: Number(l.getAttribute("x1")), x2: Number(l.getAttribute("x2")), y1: Number(l.getAttribute("y1")), y2: Number(l.getAttribute("y2")) })),
-  );
-  expect(boxes).toHaveLength(3);
-  for (const box of boxes) {
-    const linked = links.some((l) => l.x1 === l.x2 && l.x1 > box.left && l.x1 < box.right && Math.min(l.y1, l.y2) === box.bottom);
-    expect(linked, JSON.stringify(box)).toBe(true);
-  }
-});
-
 test("the platform says what runs locally without giving away its size", async ({ page }) => {
   await page.goto("/");
-  const platform = page.locator("#platform");
+  const platform = page.locator("#layer-platform");
+  const hardware = page.locator("#layer-hardware");
   await expect(platform).toContainText("Kubernetes");
   // The local-model work stays: open models deployed and tuned on GPU.
-  await expect(platform).toContainText("deploy and tune");
-  const text = (await platform.textContent()) ?? "";
+  await expect(hardware).toContainText("deploy and tune");
+  const text = `${await platform.textContent()} ${await hardware.textContent()}`;
   expect(text).not.toMatch(/wireguard/i);
   // No sizes: no counts of cores, memory, cards, nodes or machines, and no "under my desk".
   expect(text).not.toMatch(/\b\d+\s*(GB|CPU|cores?|nodes?|workers?|machines?|networks?)\b/i);
   expect(text).not.toMatch(/worker 2|two networks|under my desk|a second machine|small cluster/i);
-});
-
-test("sections are numbered through both parts", async ({ page }) => {
-  await page.goto("/");
-  const labels = { now: "§1", platform: "§2", journey: "§3", research: "§4", writing: "§5", toolbox: "Appendix A" };
-  for (const [id, label] of Object.entries(labels)) await expect(page.locator(`#${id} .section-label`)).toContainText(label);
 });
 
 for (const [width, min, max] of [[320, 9, 99], [375, 10, 99], [1280, 0, 18]] as const) {
@@ -430,18 +314,9 @@ for (const [width, min, max] of [[320, 9, 99], [375, 10, 99], [1280, 0, 18]] as 
 
 test("the folded publications are counted as what they hold", async ({ page }) => {
   await page.goto("/");
-  const details = page.locator("#research details");
+  const details = page.locator("#publications details");
   const count = await details.getByTestId("publication").count();
   await expect(details.locator("summary")).toHaveText(`${count} more publications`);
-});
-
-test("the research introduction speaks of the PhD and claims only the faults it covered", async ({ page }) => {
-  await page.goto("/");
-  const intro = page.locator("#research .intro");
-  await expect(intro).toContainText("During my PhD");
-  await expect(intro).toContainText("when the infrastructure under them fails");
-  await expect(intro).not.toContainText("Before AI");
-  await expect(intro).not.toContainText("disk");
 });
 
 test("figure text stays inside its figure", async ({ page }) => {

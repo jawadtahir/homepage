@@ -26,14 +26,14 @@ links:
 # result that is not in it (see docs/superpowers/specs/2026-11-29-homepage-redesign-design.md).
 
 description: >-
-  Dr. Jawad Tahir: engineer and researcher in Munich, building performant,
-  fault-tolerant AI and data systems in the cloud and on-prem.
+  Dr. Jawad Tahir in Munich: I build complete AI stacks, from the GPU to the answer,
+  and I did a PhD on how they fail.
 
 intro:
   greeting: Hi, I'm Jawad.
-  headline: An engineer and researcher building performant, fault-tolerant AI and data systems, in the cloud and on-prem.
+  headline: I build complete AI stacks, and I did a PhD on how they fail.
   # The phrase in the headline that gets the red-pencil underline.
-  headline_mark: fault-tolerant
+  headline_mark: PhD
   facts:
     - { value: "13", label: years building software }
     - { value: "4", label: countries }
@@ -41,105 +41,128 @@ intro:
     - { value: 8+, label: papers in top-tier venues }
     - { value: "1", label: Intel invention award }
 
-now:
-  title: AI and data systems that keep working when a piece fails
-  intro: >-
-    I build AI and data systems that show where their answers come from, and keep
-    answering when a model, a provider or a node goes away.
-  daisytuner: >-
-    At Daisytuner I deployed vLLM on on-prem Kubernetes for local LLM inference,
-    with GitHub Actions pipelines that run and benchmark ML workloads.
-  # A live system, not a case study: the page links straight to it.
-  airel:
-    name: AIRel
-    url: https://airel.jawadtahir.de/
-    tagline: >-
-      Paste a job ad and get a grounded CV and cover letter, every claim traced
-      back to a source.
-    features:
-      - label: Hybrid LLMs
-        text: >-
-          Qwen, then Gemini in the cloud, then local Ollama on GPU; an outage fails
-          over to the next tier.
-      - label: RAG
-        text: >-
-          Evidence is retrieved from Qdrant, and every upload is indexed for both
-          embedding tiers.
-      - label: Grounding
-        text: >-
-          Every name, tool or number in a CV or cover letter must appear in its
-          source, or the line is dropped.
-      - label: Distributed processing
-        text: >-
-          Uploads and generation run on distributed workers that scale out over a
-          Redis queue; tasks are safe to retry, and lost work is re-queued.
-      - label: Distributed data
-        text: >-
-          MongoDB, Qdrant and MinIO, replicated across the cluster; the API runs as
-          replicas behind the load balancer.
-      - label: Shipping
-        text: >-
-          GitHub Actions runs the tests on every push, then deploys to staging and
-          production on Kubernetes.
+# The hero's ticker: one request on its way down the stack and back.
+hero_steps:
+  - → a job ad is pasted
+  - → evidence is retrieved from Qdrant
+  - → an LLM answers, in the cloud or on my GPU
+  - ← a grounded CV comes back
 
-platform:
-  title: A highly available Kubernetes platform across cloud and on-prem
-  # The target design, shown as it will be. Deliberately without sizes (no counts of
-  # nodes, cores or memory) and without naming the providers or the VPN.
-  intro: >-
-    This is the platform I build and run myself, from networking and storage to
-    inference. It is designed so that no single failure takes it down, and so that
-    every workload runs where it fits best: in the cloud, or on hardware I own.
-  features:
-    - label: Kubernetes
-      text: "One cluster runs everything: the apps, their data stores and the models."
-    - label: High availability
+# The stack, top to bottom: what Jawad built and what he researched at each layer. Facts
+# only from the CV and the spec's layer table; no sizes, no vendor names, no "WireGuard".
+# `short` labels the layer in the hero; a research half without a url is shown unlinked;
+# `posts` (optional) are blog posts about the layer, shown once they have a url.
+stack:
+  - id: product
+    name: Product
+    short: AIRel, live
+    title: A live system you can use now
+    built:
+      where: AIRel
+      live: true
       text: >-
-        The control plane runs on three cloud providers, so losing one keeps the
-        cluster up.
-    - label: Replication
-      text: Storage is replicated across nodes, so losing a disk or a node loses no data.
-    - label: Secure network
-      text: Every node, in the cloud or on-prem, joins one encrypted private network.
-    - label: Worker pool
-      text: Workers run on-prem and in the cloud, and each workload goes where it fits.
-    - label: Local LLMs
-      text: On-prem GPU workers serve open models that I deploy and tune.
-    - label: Everything as code
-      text: Every change goes through the repo and is previewed before it is applied.
-
-# Blog posts about the platform. An entry without a url (an unpublished draft)
-# is not shown; add the url once the post is live.
-field_notes:
-  - { title: Every Megabyte Counts, topic: local LLM }
-  - { title: The Model That Didn't Need Eyes, topic: LLM accuracy }
-  - { title: The Snapshot That Never Arrived, topic: Kubernetes }
-
-research:
-  intro: >-
-    During my PhD at TU Munich I researched how stream-processing systems keep their
-    promises when the infrastructure under them fails.
-  tools:
-    - name: PGVal
-      venue: VLDB '25
-      url: https://github.com/jawadtahir/DSPF-BM
+        Paste a job ad and get a grounded CV and cover letter, every claim traced back to
+        a source. It is live: try it with your own job ad.
+      link: { label: Try it, url: "https://airel.jawadtahir.de/" }
+    researched:
+      where: TU Munich
+      voice: I also built a teaching assistant that breaks students' code on purpose.
       text: >-
-        An open-source tool that injects infrastructure faults to test whether Kafka
-        Streams, Flink and Storm keep their processing guarantees, deployed with
-        Terraform and Ansible on AWS.
-    - name: Challenger 2.0
-      venue: ACM DEBS
-      url: https://github.com/jawadtahir/bandency
-      text: >-
-        Co-chair of the ACM DEBS Grand Challenge since 2021. Built its
-        benchmarking platform on multi-tenant Kubernetes, raising resource
-        efficiency by 50%.
-    - name: pTA
+        pTA, a programmable teaching assistant for lab courses, runs students' submissions
+        and tests them for fault tolerance.
       venue: ACM DataEd '23
       url: https://doi.org/10.1145/3596673.3596975
+      link_label: "pTA: A Programmable Teaching Assistant for Lab Courses"
+  - id: ai
+    name: AI
+    short: RAG · grounding · hybrid LLMs
+    title: Answers that show their sources
+    built:
+      where: AIRel
       text: >-
-        A programmable teaching assistant for lab courses that also tests students'
-        submissions for fault tolerance.
+        Evidence is retrieved from Qdrant, and every upload is indexed for both embedding
+        tiers. Qwen, then Gemini in the cloud, then local Ollama on GPU: an outage fails
+        over to the next tier. Every name, tool or number must appear in its source, or the
+        line is dropped.
+    researched:
+      where: PhD, TU Munich
+      voice: I looked at letting a learning agent tune stream processors instead of a person.
+      text: >-
+        Config 2.0 explores reinforcement learning to configure stream-processing systems.
+      venue: ACM Middleware Doctoral Symposium
+      url: https://scholar.google.com/citations?user=7bbJS58AAAAJ
+      link_label: "Config 2.0: Towards Reinforcement Learning Based Configuration of Stream Processing Systems"
+  - id: data
+    name: Data
+    short: queue · workers · replicated stores
+    title: Work that survives a crash
+    built:
+      where: AIRel
+      text: >-
+        Uploads and generation run on distributed workers behind a Redis queue. Tasks are
+        safe to retry: when a worker dies mid-task, the work is re-queued and another worker
+        finishes it. MongoDB, Qdrant and MinIO are replicated across the cluster.
+    researched:
+      where: PhD, TU Munich
+      voice: I spent my PhD breaking exactly this.
+      text: >-
+        PGVal injects infrastructure faults to test whether Kafka Streams, Flink and Storm
+        keep their processing guarantees.
+      venue: VLDB '25
+      url: https://www.vldb.org/pvldb/vol18/p585-tahir.pdf
+      link_label: How reliable are streams?
+  - id: platform
+    name: Platform
+    short: Kubernetes, highly available
+    title: A cloud goes down; the cluster stays up
+    built:
+      where: The platform I build and run
+      text: >-
+        One Kubernetes cluster runs the apps, their data stores and the models. The control
+        plane runs on three cloud providers, so losing one keeps the cluster up. Storage is
+        replicated, and every change goes through the repo, with GitHub Actions deploying to
+        staging and production.
+    researched:
+      where: ACM DEBS Grand Challenge
+      voice: Every year I run other teams' systems on mine.
+      text: >-
+        Challenger 2.0 benchmarks the Grand Challenge entries on multi-tenant Kubernetes and
+        raised resource efficiency by 50%. I have co-chaired the challenge since 2021.
+      venue: ACM DEBS
+      url: https://doi.org/10.1145/3629104.3666027
+      link_label: "Challenger 2.0: A Step Towards Automated Deployments and Resilient Solutions"
+  - id: network
+    name: Network
+    short: encrypted, cloud + on-prem
+    title: One private network, cloud and on-prem
+    built:
+      where: The platform I build and run
+      text: >-
+        Every node, in the cloud or on-prem, joins one encrypted private network. Public
+        traffic enters through one edge proxy that terminates TLS.
+    researched:
+      where: PhD, TU Munich
+      voice: I also measured what happens when that network misbehaves.
+      text: I benchmarked Apache Kafka while injecting network faults.
+      venue: ACM Middleware Demos and Posters
+      url: https://scholar.google.com/citations?user=7bbJS58AAAAJ
+      link_label: Benchmarking Apache Kafka under Network Faults
+  - id: hardware
+    name: Hardware
+    short: GPU · cloud nodes
+    title: Models I deploy and tune myself
+    built:
+      where: On-prem GPU and Daisytuner
+      text: >-
+        An on-prem GPU worker serves open models that I deploy and tune. At Daisytuner I
+        deployed vLLM on on-prem Kubernetes for local LLM inference, with GitHub Actions
+        pipelines that run and benchmark ML workloads.
+    researched:
+      where: IBM T.J. Watson Research Center
+      voice: At IBM I worked on where ML jobs should run.
+      text: As a visiting researcher in 2024 I worked on Kubernetes scheduling for ML workloads.
+      venue: IBM Research visit, 2024
+      link_label: Visiting researcher, 2024
 
 # Work and study together. The page shows chapters and entries newest first,
 # ordered by `end` ("YYYY-MM" or "present"); `when` is shown as written.
@@ -154,7 +177,7 @@ chapters:
     years: 2020–26
     title: Breaking things on purpose
     entries:
-      - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: Co-chair of the ACM DEBS Grand Challenge since 2021 }
+      - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: "Co-chair of the ACM DEBS Grand Challenge since 2021; taught Cloud Databases (5 semesters) and was TA for Distributed Systems (2 semesters)" }
       - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11, note: "Researched fault-tolerant, real-time data processing" }
       - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML }
       - { kind: visit, title: Visiting graduate student, org: University of Toronto, when: "2023", end: 2023-04, note: Auto-grader; TA for Distributed Systems }
@@ -171,25 +194,6 @@ chapters:
       - { kind: work, title: Software Engineer, org: NETSOL Technologies, when: 2013–17, end: 2017-03, note: Enterprise Java }
       - { kind: study, title: M.S. Computer Science, org: LUMS, when: 2013–16, end: 2016-06, note: "Major courses: AI, networks, distributed systems, statistics" }
       - { kind: study, title: B.Sc. Computer Engineering, org: UET Lahore, when: 2009–13, end: 2013-08 }
-
-teaching:
-  - { title: Cloud Databases, org: TU Munich, when: 5 semesters }
-  - { title: "Distributed Systems, teaching assistant", org: TU Munich (2 semesters) and University of Toronto (2023) }
-
-toolbox:
-  - group: AI & LLMs
-    items: [RAG, vLLM, Ollama, LangChain, Hugging Face, Qdrant, Faiss]
-  - group: Infrastructure
-    items: [Kubernetes, Terraform, Ansible, Docker/Podman, GitHub Actions, Prometheus/Grafana, AWS/GCP/Azure]
-  - group: Data & streaming
-    items: [Kafka, Kafka Streams, Flink, Spark, MongoDB, PostgreSQL]
-  - group: Languages & web
-    items: [Python, Java, TypeScript, Kotlin, Scala, FastAPI, Next.js, Spring]
-
-# Shown above the newest blog posts (and alone if the feed cannot be read).
-writing_intro: >-
-  I also write about my research and benchmark work: what local LLMs really need,
-  how accurate they are, and what running Kubernetes yourself teaches you.
 
 contact_line: Hiring for AI or platform engineering? Paste your job ad and see how I fit.
 
