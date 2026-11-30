@@ -15,6 +15,9 @@ for (const path of PAGES) {
   });
 
   test(`${path} has no accessibility violations (WCAG 2.1 AA)`, async ({ page }) => {
+    // Check the settled page: the scroll animations' half-way frames depend on where the screen
+    // happens to end, and their end state is tested on its own (home.spec.ts, story.spec.ts).
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
@@ -42,7 +45,7 @@ for (const path of PAGES) {
   }
 
   test(`${path} has no accessibility violations in dark mode`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "dark" });
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" }); // settled page, as above
     await page.goto(path);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
@@ -323,8 +326,9 @@ test("on a 375px phone the header still links to every section", async ({ page }
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const name of ["Now", "Platform", "Roots", "Journey", "Research", "Contact"]) {
-    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", `#${name.toLowerCase()}`);
+  const sections = { Building: "#now", Platform: "#platform", Journey: "#journey", Research: "#research", Writing: "#writing", Contact: "#contact" };
+  for (const [name, href] of Object.entries(sections)) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -336,10 +340,19 @@ test("the homepage title names Jawad and the work, with nothing missing", async 
   await expect(page).toHaveTitle("Dr. Jawad Tahir — engineer and researcher building fault-tolerant AI and data systems");
 });
 
+test("the page has two parts, building then done", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("part")).toHaveText([/Part I · What I'm building/i, /Part II · What I've done/i]);
+  const order = await page.evaluate(() =>
+    ["building", "now", "platform", "done", "journey"].map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY),
+  );
+  for (let i = 1; i < order.length; i++) expect(order[i]).toBeGreaterThan(order[i - 1]);
+});
+
 test("sections appear in the agreed order", async ({ page }) => {
   await page.goto("/");
   const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id));
-  expect(ids).toEqual(["now", "platform", "roots", "journey", "research", "toolbox", "writing", "contact"]);
+  expect(ids).toEqual(["now", "platform", "journey", "research", "writing", "toolbox", "contact"]);
 });
 
 test("structured data names the schools", async ({ page }) => {

@@ -1,0 +1,23 @@
+---
+/**
+ * The start of one of the page's two parts: a full-width rule with "Part n · title".
+ * Deliberately not a heading: the sections inside keep their h2s.
+ */
+interface Props {
+  id: string;
+  n: string;
+  title: string;
+}
+const { id, n, title } = Astro.props;
+---
+<div class="part" id={id} data-testid="part">
+  <div class="wrap">
+    <p class="part-label">Part {n} · {title}</p>
+  </div>
+</div>
+
+<style>
+  .part { padding: 4rem 0 0; }
+  .part-label { margin: 0; border-top: 4px double var(--ink); padding-top: .9rem;
+                font: 600 15px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pencil); }
+</style>

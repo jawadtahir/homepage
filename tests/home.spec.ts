@@ -138,7 +138,8 @@ test("field notes only show entries that have a URL", async ({ page }) => {
 
 // --- §3 Roots ---------------------------------------------------------------------------
 
-test("§3 has the three roots in order", async ({ page }) => {
+// Roots moves into Research in Task 8 of docs/superpowers/plans/2026-11-30-homepage-v2.md.
+test.fixme("§3 has the three roots in order", async ({ page }) => {
   await page.goto("/");
   const roots = page.locator("#roots").getByTestId("root");
   await expect(roots).toHaveCount(3);
@@ -302,9 +303,10 @@ test("the platform says what runs locally without giving away its size", async (
   expect(text).not.toMatch(/worker 2|two networks|under my desk|a second machine|small cluster/i);
 });
 
-test("the writing section is numbered §6", async ({ page }) => {
+test("sections are numbered through both parts", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#writing .section-label")).toContainText("§6");
+  const labels = { now: "§1", platform: "§2", journey: "§3", research: "§4", writing: "§5", toolbox: "Appendix A" };
+  for (const [id, label] of Object.entries(labels)) await expect(page.locator(`#${id} .section-label`)).toContainText(label);
 });
 
 for (const [width, min, max] of [[320, 9, 99], [375, 10, 99], [1280, 0, 18]] as const) {
@@ -332,7 +334,8 @@ test("the folded publications are counted as what they hold", async ({ page }) =
   await expect(details.locator("summary")).toHaveText(`${count} more publications`);
 });
 
-test("the roots introduction claims only the faults the research covered", async ({ page }) => {
+// Roots moves into Research in Task 8 of docs/superpowers/plans/2026-11-30-homepage-v2.md.
+test.fixme("the roots introduction claims only the faults the research covered", async ({ page }) => {
   await page.goto("/");
   const intro = page.locator("#roots .intro");
   await expect(intro).toContainText("when the infrastructure underneath them fails");

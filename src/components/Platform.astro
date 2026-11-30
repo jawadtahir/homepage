@@ -7,7 +7,7 @@ import SectionHead from "./SectionHead.astro";
 
 const { platform } = site;
 // A draft has no url yet; it is left out rather than shown as a dead link.
-const notes = site.field_notes.filter((note) => note.url);
+const notes = site.field_notes.filter((note): note is typeof note & { url: string } => Boolean(note.url));
 ---
 <SectionHead id="platform" n="2" label="Platform" title={platform.title}>
   <div class="platform">
