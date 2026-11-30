@@ -37,10 +37,10 @@ export interface Site {
   platform: { title: string; intro: string; features: Feature[] };
   /** Blog posts shown under the platform; entries without a url (unpublished drafts) are not shown. */
   field_notes: { title: string; topic: string; url?: string }[];
-  /** A root without a url is shown without a link. */
-  roots: { name: string; venue: string; url?: string; text: string }[];
+  /** §4: the PhD research and its tools; a tool without a url is shown without a link. */
+  research: { intro: string; tools: { name: string; venue: string; url?: string; text: string }[] };
   chapters: Chapter[];
-  teaching: { title: string; org: string; when: string }[];
+  teaching: { title: string; org: string; when?: string }[];
   toolbox: { group: string; items: string[] }[];
   contact_line: string;
 }

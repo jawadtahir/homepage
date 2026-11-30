@@ -158,20 +158,24 @@ test("field notes only show entries that have a URL", async ({ page }) => {
   }
 });
 
-// --- §3 Roots ---------------------------------------------------------------------------
+// --- §4 Research: the PhD tools -------------------------------------------------------
 
-// Roots moves into Research in Task 8 of docs/superpowers/plans/2026-11-30-homepage-v2.md.
-test.fixme("§3 has the three roots in order", async ({ page }) => {
+test("research opens with the three tools from the PhD", async ({ page }) => {
   await page.goto("/");
-  const roots = page.locator("#roots").getByTestId("root");
-  await expect(roots).toHaveCount(3);
-  await expect(roots.nth(0)).toContainText("PGVal");
-  await expect(roots.nth(1)).toContainText("Challenger 2.0");
-  await expect(roots.nth(2)).toContainText("IBM T.J. Watson");
-  await expect(roots.nth(0)).toContainText("VLDB '25");
-  await expect(roots.nth(0).getByRole("link", { name: "PGVal" })).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
-  await expect(roots.nth(1)).toContainText("Co-chaired the ACM DEBS Grand Challenge since 2021");
-  await expect(roots.nth(1)).toContainText("50%");
+  const research = page.locator("#research");
+  await expect(research.getByRole("heading", { level: 2 })).toHaveText("What I researched, and what I taught");
+  const tools = research.getByTestId("tool");
+  await expect(tools).toHaveCount(3);
+  await expect(tools.nth(0)).toContainText("PGVal");
+  await expect(tools.nth(1)).toContainText("Challenger 2.0");
+  await expect(tools.nth(2)).toContainText("pTA");
+  await expect(tools.nth(0)).toContainText("VLDB '25");
+  await expect(tools.nth(0).getByRole("link", { name: "PGVal" })).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
+  await expect(tools.nth(1)).toContainText("Co-chaired the ACM DEBS Grand Challenge since 2021");
+  await expect(tools.nth(1)).toContainText("50%");
+  await expect(tools.nth(2).getByRole("link", { name: "pTA" })).toHaveAttribute("href", "https://doi.org/10.1145/3596673.3596975");
+  await expect(tools.nth(2)).toContainText("fault tolerance");
+  await expect(research).not.toContainText("IBM");
 });
 
 // --- §3 Journey -------------------------------------------------------------------------
@@ -228,7 +232,7 @@ test("degrees say what was studied", async ({ page }) => {
 
 // --- §5 Research and teaching -------------------------------------------------------------
 
-test("§5 features three papers and folds the rest", async ({ page }) => {
+test("§4 features three papers and folds the rest", async ({ page }) => {
   await page.goto("/");
   const research = page.locator("#research");
   const featured = research.getByTestId("featured");
@@ -245,7 +249,10 @@ test("§5 features three papers and folds the rest", async ({ page }) => {
   await details.locator("summary").click();
   for (const pub of await rest.all()) await expect(pub).toBeVisible();
 
-  for (const subject of ["Cloud Databases", "Distributed Systems"]) await expect(research.getByTestId("teaching")).toContainText([subject]);
+  await expect(research.getByTestId("teaching")).toHaveText([
+    /^Cloud Databases\s*TU Munich · 5 semesters$/,
+    /^Distributed Systems, teaching assistant\s*TU Munich \(2 semesters\) and University of Toronto \(2023\)$/,
+  ]);
   await expect(research.getByRole("link", { name: "All publications on Google Scholar", exact: true })).toBeVisible();
 });
 
@@ -382,11 +389,12 @@ test("the folded publications are counted as what they hold", async ({ page }) =
   await expect(details.locator("summary")).toHaveText(`${count} more publications`);
 });
 
-// Roots moves into Research in Task 8 of docs/superpowers/plans/2026-11-30-homepage-v2.md.
-test.fixme("the roots introduction claims only the faults the research covered", async ({ page }) => {
+test("the research introduction speaks of the PhD and claims only the faults it covered", async ({ page }) => {
   await page.goto("/");
-  const intro = page.locator("#roots .intro");
-  await expect(intro).toContainText("when the infrastructure underneath them fails");
+  const intro = page.locator("#research .intro");
+  await expect(intro).toContainText("During my PhD");
+  await expect(intro).toContainText("when the infrastructure under them fails");
+  await expect(intro).not.toContainText("Before AI");
   await expect(intro).not.toContainText("disk");
 });
 
