@@ -1,5 +1,5 @@
 ---
-/** One layer of the stack: its label, then its two stories, one after the other. */
+/** One layer of the stack: its label, then its stories, one after the other. */
 import type { Layer } from "../lib/data";
 import Story from "./Story.astro";
 
@@ -12,7 +12,7 @@ const { layer, n } = Astro.props;
 ---
 <article class="scene" id={`layer-${layer.id}`} data-layer={layer.id} data-testid="scene" aria-label={`Layer ${n}: ${layer.name}`}>
   <p class="label scene-label"><b>Layer {n}</b> · {layer.name}</p>
-  {layer.stories.map((story, i) => <Story layer={layer.id} index={i as 0 | 1} story={story} />)}
+  {layer.stories.map((story, i) => <Story layer={layer.id} index={i} story={story} />)}
 </article>
 
 <style>

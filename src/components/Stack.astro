@@ -1,16 +1,15 @@
 ---
 /**
- * The stack, top to bottom: one scene per layer, with a gauge beside them (a strip at the top
+ * The stack, top to bottom, with no heading of its own (the hero introduces it): one scene per layer, with a gauge beside them (a strip at the top
  * on phones) that links to every layer and, once the motion script runs, marks the one on screen.
  */
 import { site } from "../lib/data";
 import Scene from "./Scene.astro";
-import SectionHead from "./SectionHead.astro";
 
 const layers = site.stack;
 ---
-<SectionHead id="stack" label="The stack · top to bottom" title="Every layer, built and researched">
-  <div class="stack-body">
+<section id="stack" aria-label="The stack, top to bottom">
+  <div class="wrap"><div class="stack-body">
     <nav class="gauge-wrap" aria-label="Layers">
       <ol class="gauge" data-testid="gauge">
         {layers.map((layer) => <li data-layer={layer.id}><a href={`#layer-${layer.id}`}>{layer.name}</a></li>)}
@@ -19,8 +18,8 @@ const layers = site.stack;
     <div class="scenes">
       {layers.map((layer, i) => <Scene layer={layer} n={layers.length - i} />)}
     </div>
-  </div>
-</SectionHead>
+  </div></div>
+</section>
 
 <script>
   import { initStack } from "../scripts/motion";
@@ -28,6 +27,7 @@ const layers = site.stack;
 </script>
 
 <style>
+  #stack { padding: 1.5rem 0 1rem; }
   .stack-body { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.6rem; align-items: start; }
   .gauge-wrap { position: sticky; top: 1.5rem; }
   .gauge { list-style: none; margin: 2.2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .35rem;

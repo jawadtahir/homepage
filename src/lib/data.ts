@@ -20,7 +20,7 @@ export interface Story {
   link?: { label: string; url: string };
 }
 
-/** One layer of the stack and its two stories. */
+/** One layer of the stack and its stories (one or two). */
 export interface Layer {
   id: LayerId;
   name: string;
@@ -28,7 +28,7 @@ export interface Layer {
   short: string;
   /** The hero ticker's line while this layer is lit. */
   ticker: string;
-  stories: [Story, Story];
+  stories: Story[];
 }
 
 export interface Site {

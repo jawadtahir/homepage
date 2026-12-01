@@ -1,4 +1,4 @@
-// The stack's layout and figures, read without relying on motion: six layers, two stories each,
+// The stack's layout and figures, read without relying on motion: six layers and their stories,
 // every figure drawn in its final frame, every token on a line, every label inside its box.
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
@@ -29,14 +29,12 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
 });
 
-test("each layer tells two stories in order", async ({ page }) => {
+test("each layer tells its stories in order, with no heading or story labels", async ({ page }) => {
   await page.goto("/");
   const scenes = page.locator("#stack [data-testid=scene]");
   expect(await scenes.evaluateAll((els) => els.map((el) => el.id))).toEqual(IDS.map((id) => `layer-${id}`));
   for (const { id, story } of STORIES) {
     const el = page.locator(`[data-story="${id}"]`);
-    const index = id.endsWith("-1") ? 1 : 2;
-    await expect(el.locator(".story-kind")).toHaveText(`Story ${index} · ${story.kind}`);
     await expect(el.getByRole("heading", { level: 3 })).toHaveText(story.title);
     await expect(el.locator(".story-intro")).toHaveText(story.intro);
     await expect(el.locator(".beat")).toHaveText(story.beats);
@@ -48,7 +46,22 @@ test("each layer tells two stories in order", async ({ page }) => {
     }
   }
   await expect(page.locator(".scene")).toHaveCount(6);
-  for (const scene of await page.locator(".scene").all()) await expect(scene.locator(".story")).toHaveCount(2);
+  for (const layer of site.stack) await expect(page.locator(`#layer-${layer.id} .story`)).toHaveCount(layer.stories.length);
+  // The stack goes straight into its layers: no section heading, no "Story N · kind" labels.
+  await expect(page.locator("#stack h2")).toHaveCount(0);
+  await expect(page.locator("#stack")).not.toContainText("Every layer");
+  await expect(page.locator(".story-kind")).toHaveCount(0);
+  await expect(page.locator("#stack")).not.toContainText(/Story \d · (built|researched)/);
+});
+
+test("a story's link stands out from its text", async ({ page }) => {
+  await page.goto("/");
+  const link = page.locator('[data-story="data-1"] .story-link a');
+  const intro = page.locator('[data-story="data-1"] .story-intro');
+  const size = (el: typeof link) => el.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(await size(link)).toBeGreaterThanOrEqual(await size(intro));
+  expect(await link.evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe("solid");
+  expect(await link.evaluate((e) => getComputedStyle(e).fontWeight)).toMatch(/^(6|7)00$/);
 });
 
 test("every figure has as many beats as its story", async ({ page }) => {
@@ -215,25 +228,12 @@ test("Data 1's crash line stays clear of the throughput chart", async ({ page })
   expect(crossings).toBe(0);
 });
 
-test("Network 2's response goes back through the edge proxy", async ({ page }) => {
-  await page.goto("/");
-  const passes = await page.locator('[data-fig="network-2"] svg').evaluate((svg) => {
-    const edge = [...svg.querySelectorAll(".node")].find((n) => n.textContent?.includes("edge proxy"))!.querySelector("rect")!.getBBox();
-    const token = [...svg.querySelectorAll<SVGGElement>(".token")].find((t) => t.dataset.beat!.split(" ").includes("4"))!;
-    return token.dataset.path!.split(" ").some((id) => {
-      const p = svg.querySelector<SVGPathElement>(`path[id="${id}"]`)!;
-      const end = p.getPointAtLength(p.getTotalLength());
-      return end.x >= edge.x - 1 && end.x <= edge.x + edge.width + 1 && end.y >= edge.y - 1 && end.y <= edge.y + edge.height + 1;
-    });
-  });
-  expect(passes).toBe(true);
-});
 
-test("Platform 1's packets wait for the network before travelling it", async ({ page }) => {
+test("Hardware 1's packets wait for the network before travelling it", async ({ page }) => {
   await page.goto("/");
   // The legs from the clouds to the workers flow from beat 2, when the network is drawn.
-  await expect(page.locator('[data-fig="platform-1"] .flow[data-beat="2"]')).toHaveCount(1);
-  const legs = await page.locator('[data-fig="platform-1"] .flow[data-beat="1"] .flow-dot').evaluateAll((dots) =>
+  await expect(page.locator('[data-fig="hardware-1"] .flow[data-beat="2"]')).toHaveCount(1);
+  const legs = await page.locator('[data-fig="hardware-1"] .flow[data-beat="1"] .flow-dot').evaluateAll((dots) =>
     dots.map((d) => getComputedStyle(d).offsetPath).filter((p) => /V(100|140)/.test(p)),
   );
   expect(legs).toEqual([]);
@@ -247,13 +247,3 @@ test("stories and the hero have the right accessible names", async ({ page }) =>
   for (const [i, layer] of site.stack.entries()) await expect(rows.nth(i)).toHaveAccessibleName(`${layer.name}: ${layer.short}`);
 });
 
-test("AI failover: the request tries cloud model A, then B, then my GPU", async ({ page }) => {
-  await page.goto("/");
-  const tokens = await page.locator('[data-story="ai-2"] .token').evaluateAll((els) =>
-    els.map((el) => `${(el as HTMLElement).dataset.path}@${(el as HTMLElement).dataset.beat}`));
-  expect(tokens).toEqual(["ai-2-first@1", "ai-2-second@3", "ai-2-gpu@5", "ai-2-retry@6"]);
-  // Each cloud model is struck out from its failure until the cooldown ends.
-  const strikes = await page.locator('[data-story="ai-2"] .transient .fig-strike, [data-story="ai-2"] .fig-strike.transient').evaluateAll((els) =>
-    els.map((el) => { const t = el.closest(".transient") as HTMLElement; return `${t.dataset.beat}-${t.dataset.until}`; }));
-  expect(strikes).toEqual(["2-6", "4-6"]);
-});

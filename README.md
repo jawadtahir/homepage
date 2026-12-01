@@ -6,24 +6,28 @@ site served by unprivileged nginx on the self-hosted cluster
 
 ## Editing content
 
-The page tells one story: "I build complete AI stacks, and I did a PhD on how
-they fail." The hero introduces Jawad. Then **the stack** goes down six layers
-(Product, AI, Data, Platform, Network, Hardware), one scene each, every scene
-showing what he built there beside what he researched there, with a gauge that
-links to each layer. After it come Journey, Publications, a strip of the newest
-blog posts, and Contact. Each section is a component in `src/components/`; all
+The page tells one story: "I build complete AI stacks, with a PhD in making
+them resilient." The hero introduces Jawad. Then **the stack** goes down six
+layers (Product, AI, Data, Platform, Network, Hardware), one scene each with one
+story (the platform has two), and a gauge that links to each layer. It has no
+heading of its own. After it come Journey (ending with a link to the CV),
+Publications, a strip of the newest blog posts, and Contact. Each section is a component in `src/components/`; all
 text lives in two files, so no code changes are needed to edit it:
 
 - `src/data/site.yaml`: the hero (`intro`: greeting, headline and its underlined
   `headline_mark`, facts, `return_step` for the ticker's way back up), `stack` (six
-  layers, top to bottom: `id`, `name`, `short` and `ticker` for the hero, and two
-  `stories`, each `kind` (built or researched), `title`, `intro`, `beats` (one per
+  layers, top to bottom: `id`, `name`, `short` and `ticker` for the hero, and one or
+  two `stories`, each `kind` (built or researched, not shown; researched stories
+  need a `venue` and a `link`), `title`, `intro`, `beats` (one per
   change in its figure), optional `venue` and `link`; generic terms in titles and
   beats, facts only, never sizes or vendor names),
   `chapters` (work and study together, teaching in the notes; shown newest first by
   each entry's `end`, `YYYY-MM` or `present`; each chapter's `place` and `years`
   read "Place · years"), `contact_line`, links, the meta `description`, and the
   operator's address for the legal pages
+- `public/cv.pdf`: the CV, linked at the end of the Journey and served at
+  `https://cv.jawadtahir.de/` (the `homepage-cv` route in self-hosting-blog).
+  To update it, replace the file and push
 - `src/data/publications.yaml`: publications, newest first; `featured: true`
   shows a paper in full, the rest are folded away
 
@@ -48,7 +52,8 @@ check this, and that the figure has exactly as many beats as its story.
 The hero's stack is a list of links, one per layer, to that layer's stories. While
 it plays (on its own clock, pausing off screen, with a Pause/Play button for WCAG
 2.2.2) the ticker shows the lit layer's `ticker` line on the way down and
-`intro.return_step` on the way back up.
+`intro.return_step` on the way back up. A layer lights up, and its line shows,
+as the dot sets off towards it, and each line holds for 1.6 s (`HERO_HOLD`).
 
 The figures move for every visitor, including those who ask for reduced motion
 (a deliberate choice: the figures are the story). `src/scripts/motion.ts` uses

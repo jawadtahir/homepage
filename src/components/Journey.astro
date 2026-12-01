@@ -2,8 +2,10 @@
 /**
  * §3 Journey: work and education together, as chapters by place, newest first. One timeline:
  * each chapter's "Place · years" and title on the left, its entries on a rule on the right.
+ * After the last chapter, a link to the CV (public/cv.pdf, served at cv.jawadtahir.de).
  */
 import { site } from "../lib/data";
+import { linkAttrs } from "../lib/links";
 import { newestFirst } from "../lib/journey";
 import SectionHead from "./SectionHead.astro";
 
@@ -35,10 +37,15 @@ const chapters = newestFirst(site.chapters);
       </li>
     ))}
   </ol>
+  <p class="cv"><a href={site.links.cv} {...linkAttrs(site.links.cv)}>View my CV (PDF)</a></p>
 </SectionHead>
 
 <style>
   .chapters { list-style: none; margin: 0; padding: 0; }
+  .cv { margin: 1.2rem 0 0; }
+  .cv a { display: inline-block; padding: .55rem .95rem; border: 1px solid var(--pencil); border-radius: 3px;
+          color: var(--pencil); font-weight: 600; font-size: 1.05em; transition: background-color .2s, color .2s; }
+  .cv a:hover { background: var(--pencil); color: var(--on-ink); }
   .chapter { display: grid; grid-template-columns: 15rem 1fr; gap: 2.5rem; padding: 1.4rem 0 .4rem; border-top: 1px solid var(--rule-soft); }
   .chapter:first-child { border-top: 1px solid var(--ink); }
   .place { margin: 0; color: var(--muted); }

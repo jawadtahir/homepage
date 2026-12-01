@@ -8,14 +8,15 @@ location: Munich, Germany
 portrait_alt: Jawad Tahir smiling, in sunglasses and a blue rain jacket, against a cloudy sky
 # The polaroid's caption under the portrait.
 portrait_caption: On a rare day away from the terminal
-availability: Open to AI and platform engineering roles, in Munich or remote.
+availability: Open to AI and platform engineering, forward-deployed engineering (FDE) and consulting roles, remote or on-site.
 
 # Shown as a mailto link; the address is assembled in the browser.
 email_user: ranajawadtahir
 email_domain: gmail.com
 
 links:
-  cv: https://airel.jawadtahir.de/p/jawad/profile
+  # The CV PDF (public/cv.pdf), served at its own address.
+  cv: https://cv.jawadtahir.de/
   match: https://airel.jawadtahir.de/p/jawad/match
   github: https://github.com/jawadtahir
   linkedin: https://linkedin.com/in/jawadtahir
@@ -26,12 +27,12 @@ links:
 # result that is not in it (see docs/superpowers/specs/2026-11-29-homepage-redesign-design.md).
 
 description: >-
-  Dr. Jawad Tahir in Munich: I build complete AI stacks, from the GPU to the answer,
-  and I did a PhD on how they fail.
+  Dr. Jawad Tahir: I build complete AI stacks, from the GPU to the answer, with a PhD
+  in making them resilient.
 
 intro:
   greeting: Hi, I'm Jawad.
-  headline: I build complete AI stacks, and I did a PhD on how they fail.
+  headline: I build complete AI stacks, with a PhD in making them resilient.
   # The phrase in the headline that gets the red-pencil underline.
   headline_mark: PhD
   # The hero ticker's last line, shown while the request travels back up the stack.
@@ -43,7 +44,7 @@ intro:
     - { value: 8+, label: papers in top-tier venues }
     - { value: "1", label: Intel invention award }
 
-# The stack, top to bottom. Each layer tells two visual stories, one after the other: an intro,
+# The stack, top to bottom. Each layer tells one visual story (the platform two): an intro,
 # a figure, and beats, each beat one change in the figure (see README). Figures and beats use
 # generic terms (vector database, not the product's name); facts only from the CV, the code and
 # the spec. `short` labels the layer in the hero, `ticker` is the hero's line while it is lit.
@@ -54,7 +55,7 @@ stack:
     ticker: → AIRel takes your job ad
     stories:
       - kind: built
-        title: "AIRel: every commit, tested, built and live"
+        title: Building and shipping AIRel, end to end
         intro: >-
           AIRel turns a job ad into a CV and cover letter where every line is traced to a
           source. It is live, and here is how a change reaches it.
@@ -66,19 +67,6 @@ stack:
           - The new version rolls out. A failing test would have stopped it a step earlier.
           - Live, minutes later.
         link: { label: Try AIRel, url: "https://airel.jawadtahir.de/" }
-      - kind: researched
-        title: "pTA: grading code by breaking it"
-        intro: >-
-          In lab courses at TU Munich I built pTA, a programmable teaching assistant that checks
-          not only whether students' code works, but whether it keeps working when things fail.
-        beats:
-          - A student submits their distributed system.
-          - pTA deploys it and runs the tests.
-          - pTA injects a fault by stopping a node.
-          - It checks whether the submission still gives correct answers.
-          - The student gets a grade, with feedback on fault tolerance.
-        venue: ACM DataEd '23
-        link: { label: "pTA: A Programmable Teaching Assistant for Lab Courses", url: "https://doi.org/10.1145/3596673.3596975" }
   - id: ai
     name: AI
     short: the RAG pipeline
@@ -97,18 +85,7 @@ stack:
           - A reranker scores them. Weak matches are cut, and a requirement with no evidence is flagged as a gap instead of being invented.
           - An LLM drafts each role's bullets from the evidence that survived.
           - Grounding checks every name, tool and number against its source, and drops what it cannot find.
-      - kind: built
-        title: When both cloud models go down, the answer still comes back
-        intro: >-
-          AIRel tries a cloud model first, then a second cloud model, then an open model running
-          on my own GPU. Only a real outage triggers the switch, never a bad answer.
-        beats:
-          - Each request goes to the first cloud model.
-          - It fails with a timeout, a server error or a rate limit.
-          - AIRel switches to the next tier, the second cloud model.
-          - That one is down too.
-          - AIRel falls back to the open model on my GPU, and the request still completes.
-          - Both cloud models sit out a cooldown, so later requests do not wait on them. After it, the first cloud model is tried again.
+        link: { label: Read more about my current AI work on my blog, url: "https://blog.jawadtahir.de/" }
   - id: data
     name: Data
     short: stream processing
@@ -129,36 +106,11 @@ stack:
           - Was the promise kept, and what did the failure cost? Three widely used stream processors went through this.
         venue: VLDB '25
         link: { label: How reliable are streams?, url: "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf" }
-      - kind: built
-        title: Work that survives a crash
-        intro: >-
-          The same idea, in production: AIRel's uploads and generation run on workers behind a
-          queue, and a crash in the middle of a task loses nothing.
-        beats:
-          - An upload or a job lands on the queue.
-          - Worker A takes it.
-          - Worker A dies mid-task.
-          - The task goes back on the queue.
-          - Worker B finishes it. Tasks are safe to run twice.
-          - The result is stored, replicated across the cluster.
   - id: platform
     name: Platform
-    short: Kubernetes, highly available
+    short: benchmarking and grading platforms
     ticker: → Kubernetes runs it, on-prem and in the cloud
     stories:
-      - kind: built
-        title: A cloud goes down; the cluster stays up
-        intro: >-
-          The platform I build and run: one Kubernetes cluster whose control plane runs on three
-          cloud providers, with workers on-prem and in the cloud, so no single failure takes it
-          down.
-        beats:
-          - Requests come in through any of three clouds.
-          - They cross one secure network to the workers, on-prem and in the cloud.
-          - Storage is replicated across nodes.
-          - Cloud B goes down.
-          - Traffic keeps flowing through A and C, and nothing is lost.
-          - B comes back and rejoins.
       - kind: researched
         title: "Challenger: every team's system on one shared cluster"
         intro: >-
@@ -172,9 +124,22 @@ stack:
           - Sharing the cluster raised resource efficiency by 50%.
         venue: ACM DEBS
         link: { label: "Challenger 2.0: A Step Towards Automated Deployments and Resilient Solutions", url: "https://doi.org/10.1145/3629104.3666027" }
+      - kind: researched
+        title: "pTA: grading code by breaking it"
+        intro: >-
+          In lab courses at TU Munich I built pTA, a programmable teaching assistant that checks
+          not only whether students' code works, but whether it keeps working when things fail.
+        beats:
+          - A student submits their distributed system.
+          - pTA deploys it and runs the tests.
+          - pTA injects a fault by stopping a node.
+          - It checks whether the submission still gives correct answers.
+          - The student gets a grade, with feedback on fault tolerance.
+        venue: ACM DataEd '23
+        link: { label: "pTA: A Programmable Teaching Assistant for Lab Courses", url: "https://doi.org/10.1145/3596673.3596975" }
   - id: network
     name: Network
-    short: one encrypted network
+    short: Kafka under network faults
     ticker: → across one encrypted network
     stories:
       - kind: researched
@@ -189,55 +154,37 @@ stack:
           - The fault clears, and the measurements show how the broker recovers.
         venue: ACM Middleware Demos and Posters
         link: { label: Benchmarking Apache Kafka under Network Faults, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
-      - kind: built
-        title: One encrypted network, cloud and on-prem
-        intro: >-
-          Every node of the platform, in the cloud or on-prem, joins one encrypted private
-          network, and public traffic enters at a single edge proxy.
-        beats:
-          - A visitor's request reaches the edge proxy, which terminates TLS.
-          - It travels over the encrypted private network to an on-prem worker.
-          - The app answers.
-          - The response goes back the same way. Every node, cloud or on-prem, is on this one network.
   - id: hardware
     name: Hardware
-    short: models on my GPU
+    short: my own HA cluster
     ticker: → the model answers, in the cloud or on my GPU
     stories:
       - kind: built
-        title: Open models on a GPU I run
+        title: A cloud goes down; the cluster stays up
         intro: >-
-          An on-prem GPU worker serves open models that I deploy and tune. At Daisytuner I
-          deployed a model server on on-prem Kubernetes for local LLM inference, with pipelines
-          that run and benchmark ML workloads.
+          The platform I build and run: one Kubernetes cluster whose control plane runs on three
+          cloud providers, with workers on-prem and in the cloud, so no single failure takes it
+          down.
         beats:
-          - AIRel sends a request to the model server.
-          - The open model is loaded into GPU memory.
-          - Tokens stream back.
-          - A pipeline benchmarks each model I deploy and tune.
-      - kind: researched
-        title: Where should each ML job run?
-        intro: >-
-          As a visiting researcher at IBM T.J. Watson in 2024, I worked on Kubernetes scheduling
-          for ML workloads.
-        beats:
-          - ML jobs arrive with different needs.
-          - The Kubernetes scheduler decides where each one runs.
-          - Each job is placed on a node that fits it.
-        venue: IBM Research
+          - Requests come in through any of three clouds.
+          - They cross one secure network to the workers, on-prem and in the cloud.
+          - Storage is replicated across nodes.
+          - Cloud B goes down.
+          - Traffic keeps flowing through A and C, and nothing is lost.
+          - B comes back and rejoins.
 
 # Work and study together. The page shows chapters and entries newest first,
 # ordered by `end` ("YYYY-MM" or "present"); `when` is shown as written.
 chapters:
   - place: Munich
     years: 2026–now
-    title: AI on infrastructure I trust
+    title: Running AI in production
     entries:
       - { kind: work, title: Independent engineer, org: AIRel and a hybrid LLM platform, when: from Dec 2026, end: present }
       - { kind: work, title: Distributed Systems Engineer, org: Daisytuner, when: Aug–Nov 2026, end: 2026-11, note: vLLM on on-prem Kubernetes }
   - place: Munich · Toronto · New York
     years: 2020–26
-    title: Breaking things on purpose
+    title: Measuring how systems fail
     entries:
       - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: "Co-chair of the ACM DEBS Grand Challenge since 2021; taught Cloud Databases (5 semesters) and was TA for Distributed Systems (2 semesters)" }
       - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11, note: "Researched fault-tolerant, real-time data processing" }
@@ -245,19 +192,19 @@ chapters:
       - { kind: visit, title: Visiting graduate student, org: University of Toronto, when: "2023", end: 2023-04, note: Auto-grader; TA for Distributed Systems }
   - place: Munich
     years: 2017–20
-    title: Closer to the metal
+    title: Python in place of hex
     entries:
       - { kind: study, title: M.S. Computer Science, org: TU Munich, when: 2017–20, end: 2020-02, note: "Major courses: AI, distributed systems, networks, software engineering" }
       - { kind: work, title: Software Engineer, org: Intel, when: 2018–19, end: 2019-12, note: 5G modem firmware tooling; Intel Invention Discovery Award }
   - place: Lahore
     years: 2009–17
-    title: Learning to ship
+    title: Shipping enterprise software
     entries:
       - { kind: work, title: Software Engineer, org: NETSOL Technologies, when: 2013–17, end: 2017-03, note: Enterprise Java }
       - { kind: study, title: M.S. Computer Science, org: LUMS, when: 2013–16, end: 2016-06, note: "Major courses: AI, networks, distributed systems, statistics" }
       - { kind: study, title: B.Sc. Computer Engineering, org: UET Lahore, when: 2009–13, end: 2013-08 }
 
-contact_line: Hiring for AI or platform engineering? Paste your job ad and see how I fit.
+contact_line: Hiring for AI, platform or forward-deployed engineering, or need a consultant? Paste your job ad and see how I fit.
 
 # The operator, for the legal notice (§ 5 DDG) and the privacy policy.
 operator:
