@@ -1,12 +1,12 @@
 ---
 /**
- * Platform 1: the platform I build and run (the target design, without sizes or vendor names).
+ * Hardware 1: the platform I build and run (the target design, without sizes or vendor names).
  * Requests come in through three clouds and cross one secure network to workers on-prem and in
  * the cloud; cloud B goes down and traffic keeps flowing through A and C; B comes back.
  */
 import Figure from "./Figure.astro";
 ---
-<Figure fig="platform-1" beats={6} height={300} title="The platform: a control plane on three clouds and one secure network to workers on-prem and in the cloud, with replicated storage; when cloud B goes down, traffic keeps flowing through A and C, and B rejoins" caption="A cloud goes down; the cluster stays up">
+<Figure fig="hardware-1" beats={6} height={300} title="The platform: a control plane on three clouds and one secure network to workers on-prem and in the cloud, with replicated storage; when cloud B goes down, traffic keeps flowing through A and C, and B rejoins" caption="A cloud goes down; the cluster stays up">
   <text x="170" y="14" text-anchor="middle">internet</text>
   <g class="node"><rect class="fig-box" data-focus="1 5" x="8" y="28" width="92" height="46" /><text x="16" y="46">cloud A</text><text class="fig-muted" x="16" y="64">control</text></g>
   <g class="node"><rect class="fig-box" data-focus="1 4 6" x="124" y="28" width="92" height="46" /><text x="132" y="46">cloud B</text><text class="fig-muted" x="132" y="64">control</text></g>

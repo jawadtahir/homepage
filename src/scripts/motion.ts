@@ -217,6 +217,10 @@ export function initStack(): void {
 }
 
 /** Lights one hero layer (or none) and shows one ticker step. */
+/** How long the hero's ticker holds each layer's line on the way down, and at the bottom, in seconds. */
+const HERO_HOLD = 1.6;
+const HERO_LAST_HOLD = 2;
+
 function lightHero(layers: HTMLElement[], ticker: HTMLElement[], layer: number, step: number) {
   layers.forEach((el, i) => el.classList.toggle("is-lit", i === layer));
   ticker.forEach((el, i) => el.classList.toggle("is-current", i === step));
@@ -242,22 +246,24 @@ export function initHero(): void {
 
   figure.classList.add("is-playing");
   const loop = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: "power1.inOut" } });
+  // Each layer lights up, and its line shows, as the dot sets off towards it, so the text arrives
+  // with the dot rather than after it. Each line then stays long enough to read.
   layers.forEach((_, i) => {
-    loop.to(dot, { y: yOf(i), duration: i === 0 ? 0.01 : 0.45 });
     loop.call(() => {
       figure.dataset.direction = "down";
       lightHero(layers, ticker, i, i);
     });
-    loop.to({}, { duration: i === layers.length - 1 ? 0.9 : 0.6 });
+    loop.to(dot, { y: yOf(i), duration: i === 0 ? 0.01 : 0.45 });
+    loop.to({}, { duration: i === layers.length - 1 ? HERO_LAST_HOLD : HERO_HOLD });
   });
   for (let i = layers.length - 2; i >= 0; i--) {
-    loop.to(dot, { y: yOf(i), duration: 0.22 });
     loop.call(() => {
       figure.dataset.direction = "up";
       lightHero(layers, ticker, i, back);
     });
+    loop.to(dot, { y: yOf(i), duration: 0.22 });
   }
-  loop.to({}, { duration: 1.2 });
+  loop.to({}, { duration: 1.5 });
   figure.dataset.direction = "down";
   lightHero(layers, ticker, 0, 0);
 

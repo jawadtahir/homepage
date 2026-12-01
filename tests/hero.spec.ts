@@ -17,10 +17,11 @@ test("the request travels the stack", async ({ page }) => {
   const dot = stack.locator(".hero-dot");
   const top = () => dot.evaluate((el) => el.getBoundingClientRect().top);
   const first = await top();
-  await page.waitForTimeout(600);
+  // The first line holds for 1.6 s before the dot sets off.
+  await page.waitForTimeout(2300);
   expect(await top()).not.toBe(first);
   const lit = new Set<string>();
-  for (let i = 0; i < 40 && lit.size < 6; i++) {
+  for (let i = 0; i < 100 && lit.size < 6; i++) {
     for (const id of await stack.locator("li.is-lit").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.layer!))) lit.add(id);
     await expect(stack.locator(".hero-ticker li.is-current")).toHaveCount(1);
     await page.waitForTimeout(150);
@@ -50,6 +51,42 @@ test("the ticker describes the lit layer", async ({ page }) => {
     await page.waitForTimeout(100);
   }
   expect(checked).toBeGreaterThan(40);
+});
+
+test("each line shows as the dot sets off, and stays long enough to read", async ({ page }) => {
+  await page.goto("/");
+  const stack = page.getByTestId("hero-stack");
+  await expect(stack).toHaveAttribute("data-playing", "true");
+  // Record, at the moment each ticker line appears, where the dot is and which way it is going.
+  const changes = await stack.evaluate((figure) => new Promise<{ t: number; step: number; y: number; dir: string }[]>((resolve) => {
+    const dot = figure.querySelector<HTMLElement>(".hero-dot")!;
+    const lines = [...figure.querySelectorAll(".hero-ticker li")];
+    const out: { t: number; step: number; y: number; dir: string }[] = [];
+    let last = -1;
+    const observer = new MutationObserver(() => {
+      const step = lines.findIndex((li) => li.classList.contains("is-current"));
+      if (step === last) return;
+      last = step;
+      out.push({ t: performance.now(), step, y: new DOMMatrix(getComputedStyle(dot).transform).m42, dir: figure.dataset.direction ?? "" });
+    });
+    observer.observe(figure, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    setTimeout(() => { observer.disconnect(); resolve(out); }, 9000);
+  }));
+  const offsets = await stack.evaluate((figure) => {
+    const layers = [...figure.querySelectorAll<HTMLElement>("li[data-layer]")];
+    const centre = (el: HTMLElement) => el.offsetTop + el.offsetHeight / 2;
+    return layers.map((el) => centre(el) - centre(layers[0]));
+  });
+  const down = changes.filter((c) => c.dir === "down" && c.step > 0 && c.step < offsets.length);
+  expect(down.length, JSON.stringify(changes)).toBeGreaterThanOrEqual(3);
+  for (const c of down) {
+    // The line changes as the dot leaves the layer above, not after it has arrived.
+    expect(Math.abs(c.y - offsets[c.step - 1]), `step ${c.step}`).toBeLessThan(Math.abs(c.y - offsets[c.step]));
+  }
+  for (let i = 1; i < changes.length; i++) {
+    const [a, b] = [changes[i - 1], changes[i]];
+    if (a.dir === "down" && b.dir === "down") expect(b.t - a.t, `line ${a.step}`).toBeGreaterThanOrEqual(1400);
+  }
 });
 
 test("the hero pauses off screen", async ({ page }) => {

@@ -247,7 +247,7 @@ test("the homepage describes itself with the site description", async ({ page })
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
   expect(description).toBe(
-    "Dr. Jawad Tahir in Munich: I build complete AI stacks, from the GPU to the answer, and I did a PhD on how they fail.",
+    "Dr. Jawad Tahir: I build complete AI stacks, from the GPU to the answer, with a PhD in making them resilient.",
   );
 });
 
@@ -344,7 +344,7 @@ test("on a 375px phone the header still links to every section", async ({ page }
 
 test("the homepage title names Jawad and the work, with nothing missing", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Dr. Jawad Tahir — I build complete AI stacks, and I did a PhD on how they fail");
+  await expect(page).toHaveTitle("Dr. Jawad Tahir — I build complete AI stacks, with a PhD in making them resilient");
 });
 
 test("sections appear in the agreed order", async ({ page }) => {

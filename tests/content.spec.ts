@@ -1,4 +1,5 @@
-// The stack's content, checked in site.yaml itself: six layers, two stories each, told in
+// The stack's content, checked in site.yaml itself: six layers, one story each (two for the
+// platform), told in
 // generic terms and with only claims the CV and the code back. No page is needed.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -9,11 +10,11 @@ import { BANNED } from "./helpers/terms";
 const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
 const layer = (id: string) => site.stack.find((l) => l.id === id)!;
 
-test("every layer tells two stories", () => {
+test("every layer tells its stories", () => {
   expect(site.stack.map((l) => l.id)).toEqual(["product", "ai", "data", "platform", "network", "hardware"]);
+  expect(site.stack.map((l) => l.stories.length)).toEqual([1, 1, 1, 2, 1, 1]);
   for (const l of site.stack) {
     expect(l.ticker?.trim(), l.id).toBeTruthy();
-    expect(l.stories, l.id).toHaveLength(2);
     for (const story of l.stories) {
       expect(["built", "researched"]).toContain(story.kind);
       expect(story.title?.trim(), `${l.id}: title`).toBeTruthy();
@@ -27,18 +28,13 @@ test("every layer tells two stories", () => {
 
 test("the kinds follow the spec", () => {
   expect(site.stack.map((l) => l.stories.map((s) => s.kind))).toEqual([
-    ["built", "researched"], ["built", "built"], ["researched", "built"],
-    ["built", "researched"], ["researched", "built"], ["built", "researched"],
+    ["built"], ["built"], ["researched"], ["researched", "researched"], ["researched"], ["built"],
   ]);
 });
 
 test("researched stories name a venue and link to it", () => {
   for (const l of site.stack) {
     for (const story of l.stories.filter((s) => s.kind === "researched")) {
-      if (l.id === "hardware") {
-        expect(story.venue).toContain("IBM");
-        continue;
-      }
       expect(story.venue?.trim(), story.title).toBeTruthy();
       expect(story.link?.url, story.title).toMatch(/^https:\/\//);
     }
@@ -80,7 +76,27 @@ test("teaching lives in the journey", () => {
   expect(researcher?.note).toContain("Cloud Databases");
 });
 
-test("AI failover runs through both cloud tiers before my GPU", () => {
-  const beats = layer("ai").stories[1].beats.join(" ");
-  expect(beats).toMatch(/first cloud model.*fails.*second cloud model.*down too.*GPU.*cooldown/s);
+test("each layer tells the story agreed for it", () => {
+  expect(site.stack.map((l) => l.stories.map((s) => s.title))).toEqual([
+    ["Building and shipping AIRel, end to end"],
+    ["A RAG pipeline: evidence first, then words"],
+    ["Do stream processors keep their promises?"],
+    ["Challenger: every team's system on one shared cluster", "pTA: grading code by breaking it"],
+    ["What a network fault does to a message broker"],
+    ["A cloud goes down; the cluster stays up"],
+  ]);
+});
+
+test("the AI story points to the blog for more", () => {
+  expect(layer("ai").stories[0].link).toEqual({ label: "Read more about my current AI work on my blog", url: site.links.blog });
+});
+
+test("the headline and the availability line", () => {
+  expect(site.intro.headline).toBe("I build complete AI stacks, with a PhD in making them resilient.");
+  expect(site.intro.headline).toContain(site.intro.headline_mark);
+  // Not limited to one city, and open to forward-deployed and consulting work.
+  for (const line of [site.availability, site.contact_line, site.description]) expect(line).not.toMatch(/Munich/);
+  expect(site.availability).toMatch(/FDE/);
+  expect(site.availability).toMatch(/consulting/);
+  expect(site.links.cv).toBe("https://cv.jawadtahir.de/");
 });

@@ -12,7 +12,7 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByTestId("hero");
   await expect(hero.getByTestId("greeting")).toHaveText("Hi, I'm Jawad.");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("I build complete AI stacks, and I did a PhD on how they fail.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("I build complete AI stacks, with a PhD in making them resilient.");
   await expect(hero.locator("h1 .mark")).toHaveText("PhD");
   await expect(hero.getByTestId("fact")).toHaveText([
     /^13\s*years building software$/,
@@ -132,6 +132,12 @@ test("the journey reads newest first with consistent chapter headers", async ({ 
   expect(places[0].trim()).toBe("Munich · 2026–now");
   expect(places.at(-1)).toContain("Lahore");
   await expect(chapters.first().getByTestId("entry").first()).toContainText("Independent engineer");
+  await expect(chapters.getByRole("heading", { level: 3 })).toHaveText([
+    "Running AI in production",
+    "Measuring how systems fail",
+    "Python in place of hex",
+    "Shipping enterprise software",
+  ]);
 
   const entries = journey.getByTestId("entry");
   const kinds = await entries.evaluateAll((els) => els.map((el) => el.querySelector("[data-testid=kind]")?.textContent?.trim()));
@@ -146,6 +152,31 @@ test("the journey reads newest first with consistent chapter headers", async ({ 
     const ys = await chapters.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
     for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeGreaterThan(ys[i - 1]);
   }
+});
+
+test("the journey ends with a link to the CV", async ({ page }) => {
+  await page.goto("/");
+  const cv = page.locator("#journey").getByRole("link", { name: "View my CV (PDF)" });
+  await expect(cv).toHaveAttribute("href", "https://cv.jawadtahir.de/");
+  await expect(cv).toHaveAttribute("target", "_blank");
+  // After the last chapter, not inside it.
+  const after = await cv.evaluate((el) => {
+    const chapters = [...document.querySelectorAll("#journey [data-testid=chapter]")];
+    return Boolean(chapters.at(-1)!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !chapters.at(-1)!.contains(el);
+  });
+  expect(after).toBe(true);
+});
+
+test("the CV is served as a PDF", async ({ request }) => {
+  const response = await request.get("/cv.pdf");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("application/pdf");
+  expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test("the full name sits top left", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".site-nav .brand")).toHaveText("Dr. Jawad Tahir");
 });
 
 test("journey tags and places do not share the accent colour", async ({ page }) => {
@@ -202,7 +233,7 @@ test("the journey folds teaching in", async ({ page }) => {
 
 test("the copy reads cleanly: no comma splice, no tense mix", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#layer-platform")).toContainText("one Kubernetes cluster whose control plane runs on three cloud providers");
+  await expect(page.locator("#layer-hardware")).toContainText("one Kubernetes cluster whose control plane runs on three cloud providers");
   await expect(page.locator("main")).not.toContainText("Co-chaired");
 });
 
@@ -293,8 +324,8 @@ test("the platform says what runs locally without giving away its size", async (
   const platform = page.locator("#layer-platform");
   const hardware = page.locator("#layer-hardware");
   await expect(platform).toContainText("Kubernetes");
-  // The local-model work stays: open models deployed and tuned on GPU.
-  await expect(hardware).toContainText("deploy and tune");
+  // The hardware layer is the cluster itself, the platform layer what runs on shared clusters.
+  await expect(hardware).toContainText("one Kubernetes cluster");
   const text = `${await platform.textContent()} ${await hardware.textContent()}`;
   expect(text).not.toMatch(/wireguard/i);
   // No sizes: no counts of cores, memory, cards, nodes or machines, and no "under my desk".

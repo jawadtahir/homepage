@@ -101,9 +101,9 @@ test("transients and interruptions follow their beats", async ({ page }) => {
   };
   await check("data-1", 3, 1, 0);
   await check("data-1", 4, 0, 1);
-  await check("platform-1", 4, 1, 0);
-  await check("platform-1", 5, 1, 0);
-  await check("platform-1", 6, 0, 1);
+  await check("hardware-1", 4, 1, 0);
+  await check("hardware-1", 5, 1, 0);
+  await check("hardware-1", 6, 0, 1);
 });
 
 test("tokens travel along their paths", async ({ page }) => {
@@ -287,9 +287,9 @@ test("flows stop on their own, after their beats and when another story moves", 
   await toBeat(page, "data-1", 4);
   expect(await flowRunning(page, "data-1")).toBe(true);
   // Another story's transition stops it: one thing moves at a time.
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), await beatY(page, "data-2", 1));
-  await expect(page.locator('[data-story="data-2"]')).toHaveAttribute("data-animating", "true");
-  expect(await flowRunning(page, "data-1"), "while data-2 animates").toBe(false);
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), await beatY(page, "platform-1", 1));
+  await expect(page.locator('[data-story="platform-1"]')).toHaveAttribute("data-animating", "true");
+  expect(await flowRunning(page, "data-1"), "while platform-1 animates").toBe(false);
 });
 
 test("the old app is there before the first beat", async ({ page }) => {

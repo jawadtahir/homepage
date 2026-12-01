@@ -25,9 +25,9 @@ const mono = "'DejaVu Sans Mono', monospace";
 // each line is a list of [text, isMark, dx?] runs, the mark being the red-pencil phrase.
 const lines = [
   [["I build complete", false]],
-  [["AI stacks, and I did", false]],
-  [["a", false], ["PhD", true, 13], ["on how", false, 13]], // librsvg drops spaces between runs: dx instead
-  [["they fail.", false]],
+  [["AI stacks, with a", false]],
+  [["PhD", true], ["in making", false, 13]], // librsvg drops spaces between runs: dx instead
+  [["them resilient.", false]],
 ];
 
 // The lines are broken by hand, so check they still say what the headline in site.yaml says.
@@ -38,8 +38,8 @@ if (cardHeadline !== site.intro.headline) {
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="${paper}"/>
-  <text x="80" y="62" font-family="${serif}" font-size="26" font-weight="700" fill="${ink}">${escape(site.short_name)}</text>
-  <text x="1120" y="62" text-anchor="end" font-family="${mono}" font-size="18" letter-spacing="2" fill="${ink}">MUNICH · REMOTE</text>
+  <text x="80" y="62" font-family="${serif}" font-size="26" font-weight="700" fill="${ink}">${escape(site.name)}</text>
+  <text x="1120" y="62" text-anchor="end" font-family="${mono}" font-size="18" letter-spacing="2" fill="${ink}">REMOTE · ON-SITE</text>
   <rect x="80" y="80" width="1040" height="3" fill="${ink}"/>
   <text x="80" y="150" font-family="${mono}" font-size="26" font-weight="700" fill="${pencil}">${escape(site.intro.greeting)}</text>
   ${lines
