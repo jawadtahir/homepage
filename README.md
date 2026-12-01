@@ -139,3 +139,12 @@ paths and redirects every other path to the blog, so a new top-level file or
 folder in `public/` or `src/pages/` needs a line there too, or it will
 redirect to the blog instead of being served. CI stops before building when the
 two lists differ (`scripts/check-homepage-routes.sh` in self-hosting-blog).
+
+The runner may only update the objects that already exist in
+`k8s/base/homepage`; it cannot create new ones. So a new object there (a new
+HTTPRoute, for example) needs two steps before the homepage change is merged:
+add its name to the Role in `k8s/cluster/ci/21-homepage-deployer.yaml` and
+apply that file with `kubectl apply -f`, then create the object as an admin with
+`kubectl apply -k k8s/overlays/current-lan` (self-hosting-blog). Otherwise
+the deploy fails with `cannot create resource` (this happened on 2026-12-01
+with `homepage-cv`).
