@@ -177,3 +177,8 @@ paths and redirects every other path to the blog, so a new top-level file or
 folder in `public/` or `src/pages/` needs a line there too, or it will
 redirect to the blog instead of being served. CI stops before building when the
 two lists differ (`scripts/check-homepage-routes.sh` in self-hosting-blog).
+
+## License
+
+The code is MIT-licensed; the content (texts, figures, CV, photos and other images, and
+the data in `src/data/`) is © Jawad Tahir, all rights reserved. See [LICENSE](LICENSE).
