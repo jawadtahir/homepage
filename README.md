@@ -92,7 +92,8 @@ it on wide and short screens (a phone held sideways), under it on phones held
 upright (the figure full width and about half the screen tall, on top; the cards,
 stacked close together, are read in the room below it and slide on under it). The story's current
 beat is the number of cards whose top has passed the trigger line, at 55% of the
-screen height (78% on phones held upright). Cards already read fade away. From the
+screen height (78% on phones held upright). Cards already read fade away (on
+phones held upright, only once they have moved up under the figure). From the
 last beat on, the story's link is pinned to the bottom of the screen until the scene
 ends; then the next story rises over the scene on opaque paper while the figure
 fades away (a CSS scroll-driven animation). Moving on by one beat plays that beat's
