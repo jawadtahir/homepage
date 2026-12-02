@@ -5,9 +5,10 @@
  * those who ask for reduced motion (Jawad's call: the figures are the story).
  *
  * A story's figure stays in view (CSS sticky) while its beats scroll past. Its current beat is
- * the number of beats whose top has passed the trigger line (55% of the screen height, 82% on
- * phones, below the sticky figure). Moving one beat plays that beat's transition; a bigger jump
- * (a fast scroll, a link, a reload) sets the state at once. Only one story animates at a time.
+ * the number of beats whose top has passed the trigger line (55% of the screen height beside the
+ * figure, 95% on phones held upright, where the beats pass below it). Moving one beat plays that
+ * beat's transition; a bigger jump (a fast scroll, a link, a reload) sets the state at once. Only
+ * one story animates at a time.
  *
  * GSAP writes styles through the CSSOM (`el.style.x = …`), which the site's
  * Content-Security-Policy (`style-src 'self'`) allows; it adds no inline <style> or style="".
@@ -78,7 +79,7 @@ export function storyTimeline(figure: Element): gsap.core.Timeline {
   return timeline;
 }
 
-/** Mark one layer of the gauge as the one on screen. */
+/** Mark one layer of the gauge as the one on screen, scrolling the phone's one-line strip to it. */
 function markGauge(id: string | null) {
   for (const item of document.querySelectorAll<HTMLElement>(".gauge li[data-layer]")) {
     const active = item.dataset.layer === id;
@@ -86,6 +87,12 @@ function markGauge(id: string | null) {
     const link = item.querySelector("a");
     if (active) link?.setAttribute("aria-current", "true");
     else link?.removeAttribute("aria-current");
+    const strip = item.parentElement!;
+    if (active && strip.scrollWidth > strip.clientWidth) {
+      // Centre the item in the strip; scrollIntoView could scroll the page as well.
+      const [box, bar] = [item.getBoundingClientRect(), strip.getBoundingClientRect()];
+      strip.scrollLeft += box.left - bar.left - (bar.width - box.width) / 2;
+    }
   }
 }
 
@@ -100,7 +107,9 @@ interface StoryState {
 /** The story animating right now, if any: only one at a time. */
 let animating: StoryState | null = null;
 
-const triggerLine = () => window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55);
+/** Phones held upright, where the figure sits above its beats (matches the CSS in Story.astro). */
+const figureAbove = window.matchMedia("(max-width: 720px) and (min-height: 501px)");
+const triggerLine = () => window.innerHeight * (figureAbove.matches ? 0.95 : 0.55);
 
 /** How many of a story's beats have reached the trigger line. */
 const beatAtLine = (story: StoryState) => story.beats.filter((beat) => beat.getBoundingClientRect().top <= triggerLine()).length;
@@ -291,4 +300,50 @@ export function initHero(): void {
     });
   }
   window.addEventListener("resize", () => loop.invalidate());
+}
+
+/**
+ * Flies the Journey's route when its map comes into view: the first city pops in, then for each
+ * leg a paper plane flies the arc while it is drawn behind it, and the next city pops in. It plays
+ * again each time the map comes back into view, for every visitor (like the figures; Jawad's
+ * call). Without the script the map shows its final frame (Journey.astro). `data-state` on the map
+ * is idle, playing or done, for the tests.
+ */
+export function initFlightMap(): void {
+  const map = document.querySelector<SVGSVGElement>("[data-testid=flight-map]");
+  if (!map) return;
+  const reveals = [...map.querySelectorAll<SVGPathElement>(".leg-reveal")];
+  const lines = [...map.querySelectorAll<SVGPathElement>(".leg-line")];
+  const pops = [...map.querySelectorAll<SVGGElement>(".city-marker .pop")];
+  const plane = map.querySelector<SVGPathElement>(".plane")!;
+  // GSAP calls a function value with (index, target).
+  const length = (_: number, path: SVGPathElement) => path.getTotalLength();
+
+  const flight = gsap.timeline({ paused: true, onComplete: () => (map.dataset.state = "done") });
+  flight
+    .set(reveals, { strokeDasharray: length, strokeDashoffset: length })
+    .set(pops, { opacity: 0, scale: 0, transformOrigin: "50% 50%" })
+    .set(plane, { opacity: 0 })
+    .to(pops[0], { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.6)" });
+  reveals.forEach((reveal, i) => {
+    const leg = `leg-${i}`;
+    flight
+      .add(leg)
+      .set(plane, { opacity: 1 }, leg)
+      .to(reveal, { strokeDashoffset: 0, duration: 1.1, ease: "power1.inOut" }, leg)
+      .to(plane, { motionPath: { path: lines[i], align: lines[i], autoRotate: true, alignOrigin: [0.5, 0.5] }, duration: 1.1, ease: "power1.inOut" }, leg)
+      .to(pops[i + 1], { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.6)" }, ">-0.1");
+  });
+  flight.to(plane, { opacity: 0, duration: 0.3 }, "<");
+
+  const play = () => {
+    map.dataset.state = "playing";
+    flight.restart();
+  };
+  // Back to the start once it is well out of view, so it plays again on the way back.
+  const rewind = () => {
+    flight.pause(0);
+    map.dataset.state = "idle";
+  };
+  ScrollTrigger.create({ trigger: map, start: "top 85%", end: "bottom top", onEnter: play, onEnterBack: play, onLeave: rewind, onLeaveBack: rewind });
 }

@@ -1,8 +1,20 @@
 ---
-/** Publications: the three featured papers in full, the rest folded away, and Google Scholar. */
+/**
+ * Publications: the three featured papers as cards (the top of the paper's first page, what it
+ * shows, and a link to its story in the stack), the rest folded away, and Google Scholar.
+ */
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
 import { publications, site } from "../lib/data";
 import { linkAttrs } from "../lib/links";
 import SectionHead from "./SectionHead.astro";
+
+/** Paper covers by name (`cover:` in publications.yaml), made by scripts/make-paper-cover.mjs. */
+const covers = Object.fromEntries(
+  Object.entries(import.meta.glob<{ default: ImageMetadata }>("../assets/papers/*.png", { eager: true })).map(
+    ([path, mod]) => [path.split("/").at(-1)!.replace(".png", ""), mod.default],
+  ),
+);
 
 const featured = publications.filter((pub) => pub.featured);
 const rest = publications.filter((pub) => !pub.featured);
@@ -10,9 +22,18 @@ const rest = publications.filter((pub) => !pub.featured);
 <SectionHead id="publications" label="Publications" when="2020–26" title="Papers and the thesis">
   <ol class="featured">
     {featured.map((pub) => (
-      <li data-testid="featured">
+      <li class="card" data-testid="featured">
+        {pub.cover && (
+          <div class="sheet">
+            {/* Decorative: the title is right below as text. */}
+            <Picture src={covers[pub.cover]} alt="" widths={[340, 680]} sizes="(max-width: 900px) 92vw, 340px"
+                     formats={["avif", "webp"]} fallbackFormat="png" loading="lazy" class="cover" data-testid="paper-cover" />
+          </div>
+        )}
         <span class="label">{pub.venue} · {pub.year}</span>
-        <a href={pub.url} {...linkAttrs(pub.url)}>{pub.title}</a>
+        <a class="title" href={pub.url} {...linkAttrs(pub.url)}>{pub.title}</a>
+        {pub.summary && <p class="summary" data-testid="summary">{pub.summary}</p>}
+        {pub.story && <a class="to-story" href={`#story-${pub.story}`}>See it in the stack <span aria-hidden="true">↓</span></a>}
       </li>
     ))}
   </ol>
@@ -31,11 +52,26 @@ const rest = publications.filter((pub) => !pub.featured);
 </SectionHead>
 
 <style>
-  .featured { list-style: none; margin: 0 0 1.2rem; padding: 0; max-width: 62rem; }
-  .featured li { border-top: 1px solid var(--ink); padding: .7rem 0 .9rem; }
-  .featured .label { display: block; color: var(--pencil); }
-  .featured a { font-size: 1.1rem; font-weight: 600; }
-  .featured a:hover { text-decoration: underline; text-decoration-color: var(--pencil-mark); }
+  /* Cards like the stack's figures: on the sheet colour, framed in ink. */
+  .featured { list-style: none; margin: 0 0 1.6rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .card { display: flex; flex-direction: column; gap: .6rem; background: var(--sheet); border: 1px solid var(--ink);
+          border-top: 4px solid var(--pencil-mark); padding: 1rem 1.1rem 1.1rem; }
+  .card .label { color: var(--pencil); }
+  /* The top of the first page, like the hero's polaroid: a white sheet, taped and slightly tilted,
+     each card the other way. One shape for every cover (cropped from the top), so the cards' text
+     starts at the same height side by side. */
+  .sheet { position: relative; margin: .4rem .2rem .7rem; padding: .35rem; background: #fff;
+           box-shadow: 0 2px 12px rgb(0 0 0 / .14); transform: rotate(-1.2deg); }
+  .card:nth-child(even) .sheet { transform: rotate(1deg); }
+  .sheet::before { content: ""; position: absolute; top: -10px; left: 40%; width: 64px; height: 20px;
+                   background: rgb(216 67 43 / .28); transform: rotate(-4deg); }
+  .sheet :global(.cover) { display: block; width: 100%; height: auto; aspect-ratio: 900 / 500; object-fit: cover; object-position: top; }
+  @media (prefers-color-scheme: dark) { .sheet :global(.cover) { filter: brightness(.88); } }
+  .card .title { font: 700 1.12rem/1.3 var(--serif); color: var(--ink); }
+  .card .title:hover { text-decoration-color: var(--pencil-mark); }
+  .summary { margin: 0; color: var(--ink-soft); font-size: .95em; line-height: 1.5; }
+  /* The way into the story: pinned to the card's foot, so the three line up. */
+  .to-story { margin-top: auto; padding-top: .3rem; font: 600 14px/1.4 var(--mono); color: var(--pencil); }
   details { border-top: 1px solid var(--rule-soft); padding-top: .7rem; }
   summary { cursor: pointer; font: 600 14px/1.4 var(--mono); color: var(--ink); }
   .pubs { list-style: none; margin: .8rem 0 0; padding: 0; }
@@ -43,6 +79,8 @@ const rest = publications.filter((pub) => !pub.featured);
   .year { font: 13px var(--mono); color: var(--muted); padding-top: .1rem; }
   .venue { display: block; color: var(--muted); font-size: .9em; }
   .more { margin: 1.2rem 0 0; font-size: .95em; }
+  @media (max-width: 720px), (max-height: 500px) { .year { font-size: 14px; } }
+  @media (max-width: 900px) { .featured { grid-template-columns: 1fr; } }
   @media (max-width: 720px) {
     .pubs li { grid-template-columns: 1fr; gap: .1rem; }
   }

@@ -4,7 +4,7 @@
 - title: "Resilient Stream Processing: A Journey Through Benchmarking, Containerized Deployments, and Academic Tooling"
   venue: PhD thesis, Technical University of Munich
   year: 2025
-  url: https://scholar.google.com/citations?user=7bbJS58AAAAJ
+  url: https://mediatum.ub.tum.de/?id=1776833
 - title: "The DEBS 2025 Grand Challenge: Real-Time Monitoring of Defects in Laser Powder Bed Fusion (L-PBF) Manufacturing"
   venue: ACM DEBS
   year: 2025
@@ -14,11 +14,17 @@
   year: 2024
   url: https://www.vldb.org/pvldb/vol18/p585-tahir.pdf
   featured: true
+  summary: PGVal breaks the infrastructure under stream processors to check they neither lose nor duplicate data, and measures what each failure costs.
+  story: data-1
+  cover: pgval
 - title: "Challenger 2.0: A Step Towards Automated Deployments and Resilient Solutions for the DEBS Grand Challenge"
   venue: ACM DEBS
   year: 2024
   url: https://doi.org/10.1145/3629104.3666027
   featured: true
+  summary: "The platform behind the ACM DEBS Grand Challenge: it deploys every team's system on one shared cluster and benchmarks it automatically."
+  story: platform-1
+  cover: challenger
 - title: "The DEBS 2024 Grand Challenge: Telemetry Data for Hard Drive Failure Prediction"
   venue: ACM DEBS
   year: 2024
@@ -28,6 +34,9 @@
   year: 2023
   url: https://doi.org/10.1145/3596673.3596975
   featured: true
+  summary: A teaching assistant for lab courses that grades students' code by whether it keeps working when things fail.
+  story: platform-2
+  cover: pta
 - title: "Detecting Trading Trends in Financial Tick Data: The DEBS 2022 Grand Challenge"
   venue: ACM DEBS
   year: 2022

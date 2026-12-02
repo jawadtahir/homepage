@@ -14,7 +14,7 @@ const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
 const STORIES = site.stack.flatMap((layer) => layer.stories.map((story, i) => ({ id: `${layer.id}-${i + 1}`, beats: story.beats.length })));
 
 const frames = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55));
+const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 && window.innerHeight > 500 ? 0.95 : 0.55));
 
 /** The scroll position that puts a beat's top just past the trigger line (or, for 0, the first beat just before it). */
 async function beatY(page: Page, story: string, n: number) {
@@ -220,7 +220,7 @@ for (const [width, height] of [[1920, 1080], [375, 800]] as const) {
     await expect(page.locator(".gauge li.is-active")).toHaveAttribute("data-layer", "platform");
     await page.waitForTimeout(500);
     const states = await page.locator(".story").evaluateAll((stories) => {
-      const line = window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55);
+      const line = window.innerHeight * (window.innerWidth <= 720 && window.innerHeight > 500 ? 0.95 : 0.55);
       return stories.map((s) => ({
         id: (s as HTMLElement).dataset.story,
         current: Number((s as HTMLElement).dataset.beatCurrent),

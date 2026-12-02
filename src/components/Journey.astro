@@ -1,31 +1,79 @@
 ---
 /**
- * §3 Journey: work and education together, as chapters by place, newest first. One timeline:
- * each chapter's "Place · years" and title on the left, its entries on a rule on the right.
- * After the last chapter, a link to the CV (public/cv.pdf, served at cv.jawadtahir.de).
+ * §3 Journey: first the route, as a flight map (dotted land, a curved leg between each pair of
+ * cities; src/scripts/motion.ts flies a paper plane along them when the map comes into view); then
+ * work and education together, as chapters by
+ * place, newest first. One timeline: each chapter's start year, "Place · years" and title on the
+ * left, its entries on a rule on the right, their dots and tags by kind. After the last chapter, a
+ * link to the CV (public/cv.pdf, served at cv.jawadtahir.de).
  */
 import { site } from "../lib/data";
+import { arc, land, mapSize, project } from "../lib/flight-map";
 import { linkAttrs } from "../lib/links";
 import { newestFirst } from "../lib/journey";
 import SectionHead from "./SectionHead.astro";
 
 const chapters = newestFirst(site.chapters);
+/** A chapter's start year and anchor: "2017–20" → "2017", "chapter-2017". */
+const startYear = (years: string) => years.split("–")[0];
+const chapterId = (years: string) => `chapter-${startYear(years)}`;
+
+const stops = site.route.map((stop) => ({ ...stop, xy: project(...stop.at) }));
+const legs = stops.slice(1).map((stop, i) => arc(stops[i].xy, stop.xy));
+/** Where a city's name (its first line; the year is the line below) sits by its dot, in SVG
+ *  units, and how it is anchored. */
+const labelAt = { above: [0, -34, "middle"], below: [0, 28, "middle"], left: [-14, -2, "end"], right: [14, -2, "start"] } as const;
+/** The same for a phone label, drawn about three times larger. */
+const phoneAt = { above: -96, below: 52 } as const;
 ---
 <SectionHead id="journey" label="Journey" when="2009–now" title="Professional journey">
+  {/* Decorative: the chapters below name the same places. Drawn in its final frame; the script
+      hides it and plays it from the first city when it comes into view. */}
+  <svg class="flight-map" viewBox={`0 0 ${mapSize.width} ${mapSize.height}`} aria-hidden="true" data-testid="flight-map" data-state="idle">
+    <path class="land" d={land} />
+    {legs.map((d, i) => (
+      <g class="leg">
+        <mask id={`flight-leg-${i + 1}`} maskUnits="userSpaceOnUse" x="0" y="0" width={mapSize.width} height={mapSize.height}>
+          <path class="leg-reveal" d={d} />
+        </mask>
+        <path class="leg-line" d={d} mask={`url(#flight-leg-${i + 1})`} />
+      </g>
+    ))}
+    {stops.map((stop) => (
+      <g class="city-marker" data-kind={stop.kind} transform={`translate(${stop.xy[0].toFixed(1)} ${stop.xy[1].toFixed(1)})`}>
+        <g class="pop">
+          {stop.kind === "now" && <circle class="pin-ring" r="13" />}
+          <circle class="pin" r="7" />
+          <text class="city-label" x={labelAt[stop.label][0]} y={labelAt[stop.label][1]} text-anchor={labelAt[stop.label][2]}>
+            {stop.city}<tspan class="city-year" x={labelAt[stop.label][0]} dy="17">{stop.year}</tspan>
+          </text>
+          {stop.phone && (
+            <text class="city-label-phone" y={phoneAt[stop.phone[2]]} text-anchor="middle">
+              {stop.phone[0]}<tspan class="city-year" x="0" dy="1.05em">{stop.phone[1]}</tspan>
+            </text>
+          )}
+        </g>
+      </g>
+    ))}
+    {/* A paper plane pointing along +x, centred on its own origin. */}
+    <path class="plane" d="M15 0 L-11 -10 L-5 0 L-11 10 Z M-5 0 L15 0" />
+  </svg>
   <ol class="chapters">
     {chapters.map((chapter) => (
-      <li class="chapter reveal" data-testid="chapter">
+      <li class="chapter reveal" id={chapterId(chapter.years)} data-testid="chapter">
         <div class="chapter-head">
+          <span class="chapter-year" aria-hidden="true">{startYear(chapter.years)}</span>
           <p class="label place" data-testid="place">{chapter.place} · {chapter.years}</p>
           <h3>{chapter.title}</h3>
         </div>
         <ol class="entries">
           {chapter.entries.map((entry) => (
-            <li class="entry" data-testid="entry">
+            <li class="entry" data-kind={entry.kind} data-testid="entry">
               <div class="what">
                 <b>{entry.title}</b>
                 <span class="org">{entry.org}</span>
                 {entry.note && <span class="note">{entry.note}</span>}
+                {entry.highlight && <span class="chip" data-testid="highlight">{entry.highlight}</span>}
               </div>
               <div class="meta">
                 <span class="when">{entry.when}</span>
@@ -40,7 +88,37 @@ const chapters = newestFirst(site.chapters);
   <p class="cv"><a href={site.links.cv} {...linkAttrs(site.links.cv)}>View my CV (PDF)</a></p>
 </SectionHead>
 
+<script>
+  import { initFlightMap } from "../scripts/motion";
+  initFlightMap();
+</script>
+
 <style>
+  /* The flight map: land as faint dots, each leg a dashed red-pencil arc revealed through its mask
+     (the script draws the mask's stroke), cities as dots (homes filled, visits hollow and dashed,
+     now ringed), and a paper plane that flies each leg. In the final frame (no script) the plane
+     is hidden and everything else is shown. */
+  .flight-map { display: block; width: 100%; height: auto; margin: 0 0 .6rem; overflow: visible; }
+  .land { fill: none; stroke: var(--rule-soft); stroke-width: 4.2; stroke-linecap: round; }
+  .leg-reveal { fill: none; stroke: #fff; stroke-width: 10; }
+  .leg-line { fill: none; stroke: var(--pencil-mark); stroke-width: 2.6; stroke-dasharray: 9 7; stroke-linecap: round; }
+  .pin { fill: var(--pencil-mark); stroke: var(--paper); stroke-width: 3; }
+  .city-marker[data-kind="visit"] .pin { fill: var(--paper); stroke: var(--pencil-mark); stroke-width: 2.5; stroke-dasharray: 4 3; }
+  .pin-ring { fill: none; stroke: var(--pencil-mark); stroke-width: 2.5; }
+  .city-label { font: 700 17px var(--serif); fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+  .city-year { font: 600 13px var(--mono); fill: var(--pencil); letter-spacing: .06em; }
+  .plane { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; stroke-linejoin: round; opacity: 0; }
+  /* Phones: fewer names, drawn large enough to read at the map's small scale (the map is about a
+     third of its size on a 375px screen); wide screens: "City year" by every dot. */
+  .city-label-phone { display: none; font: 700 26px var(--serif); fill: var(--ink); paint-order: stroke; stroke: var(--paper);
+                      stroke-width: 8px; stroke-linejoin: round; }
+  @media (max-width: 720px) {
+    .city-label { display: none; }
+    .city-label-phone { display: inline; }
+  }
+  .city-label-phone .city-year { font-size: inherit; }
+  @media (max-width: 480px) { .city-label-phone { font-size: 42px; } }
+
   .chapters { list-style: none; margin: 0; padding: 0; }
   .cv { margin: 1.2rem 0 0; }
   .cv a { display: inline-block; padding: .55rem .95rem; border: 1px solid var(--pencil); border-radius: 3px;
@@ -48,23 +126,50 @@ const chapters = newestFirst(site.chapters);
   .cv a:hover { background: var(--pencil); color: var(--on-ink); }
   .chapter { display: grid; grid-template-columns: 15rem 1fr; gap: 2.5rem; padding: 1.4rem 0 .4rem; border-top: 1px solid var(--rule-soft); }
   .chapter:first-child { border-top: 1px solid var(--ink); }
+  /* The chapter's start year, a small red-pencil outline above the place: an accent, not the
+     headline (the chapter's title leads). */
+  .chapter-year { display: block; margin: 0 0 .15rem; font: 800 1.6rem/1 var(--serif); letter-spacing: -.01em;
+                  color: transparent; -webkit-text-stroke: 1px var(--pencil-mark); }
   .place { margin: 0; color: var(--muted); }
-  h3 { margin: .3rem 0 0; font: 700 1.2rem/1.3 var(--serif); }
+  h3 { margin: .35rem 0 0; font: 700 1.55rem/1.2 var(--serif); letter-spacing: -.01em; }
 
-  /* The timeline: a rule with a ring for each entry. */
+  /* The timeline: a rule with a dot for each entry, by kind: work filled, study a ring, a visit
+     a dashed ring. */
   .entries { list-style: none; margin: 0; padding: 0 0 0 1.6rem; border-left: 2px solid var(--pencil-mark); }
   .entry { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1.5rem; padding-bottom: 1.2rem; line-height: 1.4; }
   .entry::before { content: ""; position: absolute; left: calc(-1.6rem - 7px); top: .35em; width: 12px; height: 12px;
                    border-radius: 50%; background: var(--paper); border: 2px solid var(--pencil-mark); }
+  .entry[data-kind="work"]::before { background: var(--pencil-mark); }
+  .entry[data-kind="visit"]::before { border-style: dashed; }
   .what b { display: block; font-weight: 600; }
   .org { display: block; color: var(--ink-soft); }
   .note { display: block; margin-top: .15rem; color: var(--muted); font-size: .92em; }
+  /* A standout, marked in red pencil. */
+  .chip { display: inline-block; margin-top: .45rem; padding: .15rem .55rem; border: 1px solid var(--pencil-mark); border-radius: 999px;
+          background: var(--sheet); color: var(--pencil); font: 600 13px/1.4 var(--mono); }
+  .chip::before { content: "★ "; }
   .meta { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
   .when { font: 13px/1.3 var(--mono); color: var(--muted); white-space: nowrap; }
+  /* Tags by kind, in ink (the accent is for the timeline): work solid, study an outline, a visit dashed. */
   .kind { font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
           border: 1px solid var(--ink-soft); border-radius: 2px; padding: .2rem .35rem; }
+  .kind.work { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .kind.visit { border-style: dashed; }
 
+  /* Chapters slide in from the left as they come into view (scroll-driven, like .reveal in
+     global.css; not for visitors who ask for reduced motion). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .chapter.reveal.reveal { animation-name: chapter-in; animation-range: entry 0% entry 40%; }
+    }
+  }
+  @keyframes chapter-in { from { opacity: 0; translate: -56px 0; } to { opacity: 1; translate: 0 0; } }
+
+  @media (max-width: 720px), (max-height: 500px) {
+    .when { font-size: 14px; }
+    .kind { font-size: 13px; }
+    .chip { font-size: 14px; }
+  }
   @media (max-width: 900px) {
     .chapter { grid-template-columns: 1fr; gap: .9rem; }
   }

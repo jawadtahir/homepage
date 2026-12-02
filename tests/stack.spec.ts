@@ -10,8 +10,8 @@ const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
 const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
 const STORIES = site.stack.flatMap((layer) => layer.stories.map((story, i) => ({ id: `${layer.id}-${i + 1}`, layer, story })));
 
-/** Where a beat triggers: 55% of the screen height on wide screens, 82% on phones. */
-const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 ? 0.82 : 0.55));
+/** Where a beat triggers: 55% of the screen height beside the figure, 95% below it (phones held upright). */
+const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 && window.innerHeight > 500 ? 0.95 : 0.55));
 
 /** Scroll so a beat's top sits on the trigger line. */
 async function beatToTrigger(page: Page, story: string, n: number) {
@@ -169,13 +169,13 @@ test("on a phone the figure sits above the beats", async ({ page }) => {
   for (let n = 1; n <= 6; n++) {
     await beatToTrigger(page, "data-1", n);
     const box = (await figure.boundingBox())!;
-    expect(box.height).toBeLessThanOrEqual(800 * 0.45 + 1);
+    expect(box.height).toBeLessThanOrEqual(800 * 0.62 + 1);
     const beat = (await page.locator(`[data-story="data-1"] .beat[data-beat="${n}"]`).boundingBox())!;
     expect(overlaps(box, beat), `beat ${n}`).toBe(false);
   }
 });
 
-for (const [width, height] of [[1366, 650], [375, 667], [320, 640], [740, 360]] as const) {
+for (const [width, height] of [[1366, 650], [375, 667], [320, 640], [320, 568], [740, 360], [667, 375], [844, 390]] as const) {
   test(`on short screens the figure stays in view while its beats play (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -193,7 +193,9 @@ for (const [width, height] of [[1366, 650], [375, 667], [320, 640], [740, 360]] 
   });
 }
 
-for (const [width, height] of [[375, 800], [375, 667], [320, 640]] as const) {
+// 375×553 is an iPhone SE in Safari with its toolbars showing. A 320×568 screen (iPhone 5/SE 2016) is too
+// short for a beat beside a figure whose labels are readable: the labels win (mobile.spec.ts).
+for (const [width, height] of [[375, 800], [375, 667], [375, 553], [320, 640]] as const) {
   test(`on a phone the current beat stays readable until the next takes over (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -247,3 +249,17 @@ test("stories and the hero have the right accessible names", async ({ page }) =>
   for (const [i, layer] of site.stack.entries()) await expect(rows.nth(i)).toHaveAccessibleName(`${layer.name}: ${layer.short}`);
 });
 
+
+for (const [width, height] of [[1280, 800], [390, 844], [740, 360]] as const) {
+  test(`a story's link keeps its distance from the figure (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    for (const link of await page.locator(".story-link").all()) {
+      // Bring the link onto the screen: the sticky figure has come to rest at the end of its story.
+      await link.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.8, behavior: "instant" }));
+      const story = link.locator("xpath=ancestor::div[contains(@class, 'story')][1]");
+      const [fig, box] = await Promise.all([story.locator(".story-fig").boundingBox(), link.boundingBox()]);
+      expect(box!.y - (fig!.y + fig!.height), (await story.getAttribute("data-story")) ?? undefined).toBeGreaterThanOrEqual(31);
+    }
+  });
+}

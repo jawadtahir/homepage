@@ -27,14 +27,14 @@ links:
 # result that is not in it (see docs/superpowers/specs/2026-11-29-homepage-redesign-design.md).
 
 description: >-
-  Dr. Jawad Tahir: I build complete AI stacks, from the GPU to the answer, with a PhD
-  in making them resilient.
+  Dr. Jawad Tahir: I study failure in distributed systems, and build AI stacks that survive it,
+  from the GPU to the answer.
 
 intro:
   greeting: Hi, I'm Jawad.
-  headline: I build complete AI stacks, with a PhD in making them resilient.
+  headline: I study failure in distributed systems, and build AI stacks that survive it.
   # The phrase in the headline that gets the red-pencil underline.
-  headline_mark: PhD
+  headline_mark: survive it
   # The hero ticker's last line, shown while the request travels back up the stack.
   return_step: ← a grounded CV comes back
   facts:
@@ -173,6 +173,17 @@ stack:
           - Traffic keeps flowing through A and C, and nothing is lost.
           - B comes back and rejoins.
 
+# The journey's route, oldest first, drawn as the flight map above the chapters. `kind` is home,
+# visit or now; `at` is [latitude, longitude]; `label` puts the city, with its year on the line
+# below, by its dot on wide screens: above, below, left or right. Phones show fewer, larger labels:
+# `phone` is [name, years, above or below] (leave it out for a city another label already names).
+route:
+  - { city: Lahore, year: "2009", kind: home, at: [31.55, 74.34], label: below, phone: [Lahore, "2009", above] }
+  - { city: Munich, year: "2017", kind: home, at: [48.14, 11.58], label: below, phone: [Munich, 2017–now, below] }
+  - { city: Toronto, year: "2023", kind: visit, at: [43.65, -79.38], label: left }
+  - { city: New York, year: "2024", kind: visit, at: [40.71, -74.0], label: below, phone: [Toronto · NYC, 2023–24, below] }
+  - { city: Munich, year: now, kind: now, at: [48.14, 11.58], label: above }
+
 # Work and study together. The page shows chapters and entries newest first,
 # ordered by `end` ("YYYY-MM" or "present"); `when` is shown as written.
 chapters:
@@ -186,16 +197,16 @@ chapters:
     years: 2020–26
     title: Measuring how systems fail
     entries:
-      - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: "Co-chair of the ACM DEBS Grand Challenge since 2021; taught Cloud Databases (5 semesters) and was TA for Distributed Systems (2 semesters)" }
+      - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: "Taught Cloud Databases (5 semesters) and was TA for Distributed Systems (2 semesters)", highlight: ACM DEBS Grand Challenge co-chair since 2021 }
       - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11, note: "Researched fault-tolerant, real-time data processing" }
-      - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML }
+      - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML, highlight: IBM Research }
       - { kind: visit, title: Visiting graduate student, org: University of Toronto, when: "2023", end: 2023-04, note: Auto-grader; TA for Distributed Systems }
   - place: Munich
     years: 2017–20
-    title: Python in place of hex
+    title: Moving to Germany
     entries:
       - { kind: study, title: M.S. Computer Science, org: TU Munich, when: 2017–20, end: 2020-02, note: "Major courses: AI, distributed systems, networks, software engineering" }
-      - { kind: work, title: Software Engineer, org: Intel, when: 2018–19, end: 2019-12, note: 5G modem firmware tooling; Intel Invention Discovery Award }
+      - { kind: work, title: Software Engineer, org: Intel, when: 2018–19, end: 2019-12, note: 5G modem firmware tooling, highlight: Intel Invention Discovery Award }
   - place: Lahore
     years: 2009–17
     title: Shipping enterprise software

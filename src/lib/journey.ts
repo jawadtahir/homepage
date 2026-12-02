@@ -11,6 +11,8 @@ export interface Entry {
   /** For ordering only: "YYYY-MM", or "present" for an ongoing entry. */
   end: string;
   note?: string;
+  /** One standout, shown as a red-pencil chip (an award, a role, a lab). */
+  highlight?: string;
 }
 
 export interface Chapter {

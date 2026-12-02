@@ -50,6 +50,18 @@ export interface Site {
   intro: { greeting: string; headline: string; headline_mark: string; return_step: string; facts: { value: string; label: string }[] };
   /** The stack, top to bottom. */
   stack: Layer[];
+  /** The journey's route, oldest first, for its flight map (see `route` in site.yaml). */
+  route: {
+    city: string;
+    year: string;
+    kind: "home" | "visit" | "now";
+    /** [latitude, longitude]. */
+    at: [number, number];
+    /** Where the city (and its year, on the line below) sits by the dot on wide screens. */
+    label: "above" | "below" | "left" | "right";
+    /** The label on phones, if any: the name, its years, and whether it sits above or below. */
+    phone?: [string, string, "above" | "below"];
+  }[];
   chapters: Chapter[];
   contact_line: string;
 }
@@ -61,6 +73,12 @@ export interface Publication {
   url: string;
   /** Shown in full under Publications; the others are folded away. */
   featured?: boolean;
+  /** A featured paper's card: one line on what the paper shows. */
+  summary?: string;
+  /** A featured paper's card: the stack story that tells this work, as `${layer}-${n}` (n from 1). */
+  story?: string;
+  /** A featured paper's card: its cover, src/assets/papers/<cover>.png (scripts/make-paper-cover.mjs). */
+  cover?: string;
 }
 
 export const site = parse(siteYaml) as Site;

@@ -1,7 +1,8 @@
 ---
 /**
- * The blog strip: the three newest posts, read from the feed at build time, and a link to the
- * blog. If the feed is unreachable only the posts are left out: the header links here.
+ * The blog strip: the three newest posts as cards (banner, date, title, excerpt), read from the
+ * feed at build time, and a link to the blog. If the feed is unreachable only the posts are left
+ * out: the header links here.
  */
 import { site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
@@ -15,9 +16,15 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
   {posts.length > 0 && (
     <ul class="posts">
       {posts.map((post) => (
-        <li data-testid="post">
-          <time class="label" datetime={post.date.toISOString().slice(0, 10)}>{monthFormat.format(post.date)}</time>
-          <a href={post.url} {...linkAttrs(post.url)}>{post.title}</a>
+        <li class="card" data-testid="post">
+          {/* Decorative: the title is right below as text. Inlined at build time (lib/feed.ts). */}
+          {post.banner && <img class="banner" src={post.banner.src} width={post.banner.width} height={post.banner.height}
+                               alt="" loading="lazy" decoding="async" data-testid="post-banner" />}
+          <div class="body">
+            <time class="label" datetime={post.date.toISOString().slice(0, 10)}>{monthFormat.format(post.date)}</time>
+            <a class="title" href={post.url} {...linkAttrs(post.url)}>{post.title}</a>
+            {post.excerpt && <p class="excerpt" data-testid="excerpt">{post.excerpt}</p>}
+          </div>
         </li>
       ))}
     </ul>
@@ -26,10 +33,15 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
 </SectionHead>
 
 <style>
-  .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; }
-  .posts li { border-top: 2px solid var(--pencil-mark); padding-top: .7rem; }
-  .posts a { display: block; margin-top: .2rem; font-size: 1.15rem; font-weight: 600; }
-  .posts a:hover { text-decoration: underline; text-decoration-color: var(--pencil-mark); }
+  /* Cards like the featured papers': on the sheet colour, framed in ink, the banner on top. */
+  .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .card { display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--ink);
+          border-top: 4px solid var(--pencil-mark); }
+  .banner { display: block; width: 100%; height: auto; aspect-ratio: 40 / 21; object-fit: cover; border-bottom: 1px solid var(--ink); }
+  .body { display: flex; flex-direction: column; gap: .45rem; padding: .9rem 1.1rem 1.1rem; }
+  .card .title { font: 700 1.12rem/1.3 var(--serif); color: var(--ink); }
+  .card .title:hover { text-decoration-color: var(--pencil-mark); }
+  .excerpt { margin: 0; color: var(--ink-soft); font-size: .95em; font-style: italic; line-height: 1.5; }
   .more { margin: 1.4rem 0 0; font-size: .95em; }
-  @media (max-width: 720px) { .posts { grid-template-columns: 1fr; gap: 1.2rem; } }
+  @media (max-width: 900px) { .posts { grid-template-columns: 1fr; } }
 </style>

@@ -12,8 +12,13 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByTestId("hero");
   await expect(hero.getByTestId("greeting")).toHaveText("Hi, I'm Jawad.");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("I build complete AI stacks, with a PhD in making them resilient.");
-  await expect(hero.locator("h1 .mark")).toHaveText("PhD");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("I study failure in distributed systems, and build AI stacks that survive it.");
+  await expect(hero.locator("h1 .mark")).toHaveText("survive it");
+  // The underlined phrase never breaks across lines, at any width.
+  for (const width of [1280, 1024, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await hero.locator("h1 .mark").evaluate((el) => el.getClientRects().length), `${width}px`).toBe(1);
+  }
   await expect(hero.getByTestId("fact")).toHaveText([
     /^13\s*years building software$/,
     /^4\s*countries$/,
@@ -135,7 +140,7 @@ test("the journey reads newest first with consistent chapter headers", async ({ 
   await expect(chapters.getByRole("heading", { level: 3 })).toHaveText([
     "Running AI in production",
     "Measuring how systems fail",
-    "Python in place of hex",
+    "Moving to Germany",
     "Shipping enterprise software",
   ]);
 
@@ -208,7 +213,7 @@ test("publications feature three papers and fold the rest", async ({ page }) => 
   const publications = page.locator("#publications");
   const featured = publications.getByTestId("featured");
   await expect(featured).toHaveCount(3);
-  await expect(featured.first().getByRole("link")).toHaveAttribute("href", "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf");
+  await expect(featured.first().locator("a.title")).toHaveAttribute("href", "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf");
 
   const details = publications.locator("details");
   await expect(details).not.toHaveAttribute("open", /.*/);
@@ -220,7 +225,168 @@ test("publications feature three papers and fold the rest", async ({ page }) => 
   await details.locator("summary").click();
   for (const pub of await rest.all()) await expect(pub).toBeVisible();
   await expect(publications.getByRole("link", { name: "All publications on Google Scholar", exact: true })).toBeVisible();
+  await expect(rest.first().getByRole("link")).toHaveAttribute("href", "https://mediatum.ub.tum.de/?id=1776833");
 });
+
+test("each featured paper is a card that says what it shows and links to its story", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("#publications").getByTestId("featured");
+  const expected = [
+    { summary: "PGVal breaks the infrastructure under stream processors", story: "data-1" },
+    { summary: "The platform behind the ACM DEBS Grand Challenge", story: "platform-1" },
+    { summary: "grades students' code by whether it keeps working when things fail", story: "platform-2" },
+  ];
+  for (const [i, { summary, story }] of expected.entries()) {
+    const card = cards.nth(i);
+    await expect(card.getByTestId("summary")).toContainText(summary);
+    await expect(card.getByRole("link", { name: /See it in the stack/ })).toHaveAttribute("href", `#story-${story}`);
+    await expect(page.locator(`#story-${story}`)).toHaveCount(1);
+    // The top of the paper's first page, on a taped, tilted sheet above the venue line. Decorative:
+    // the title is right below it as text.
+    const cover = card.getByTestId("paper-cover");
+    await expect(cover).toHaveAttribute("alt", "");
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    expect(await card.locator(".sheet").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+    const [coverBox, label] = await Promise.all([cover.boundingBox(), card.locator(".label").first().boundingBox()]);
+    expect(coverBox!.y + coverBox!.height).toBeLessThanOrEqual(label!.y);
+    // A card like the figures: on the sheet colour, framed in ink.
+    expect(await card.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("solid");
+    expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+      await page.locator(".fig").first().evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+  }
+});
+
+test("side by side, the featured cards' text starts at the same height", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const tops = await page.locator("#publications [data-testid=featured] .label").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});
+
+for (const [width, columns] of [[1280, 3], [375, 1]] as const) {
+  test(`the featured papers sit ${columns} across at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const tops = await page.locator("#publications").getByTestId("featured").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(3 / columns);
+  });
+}
+
+test("the journey's route lives on the map alone: no row of stops", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#journey").getByTestId("stop")).toHaveCount(0);
+  await expect(page.locator("#journey").getByRole("list", { name: "Places, in order" })).toHaveCount(0);
+});
+
+test("the journey's flight map draws the route: the legs, a plane and the cities", async ({ page }) => {
+  await page.goto("/");
+  const map = page.getByTestId("flight-map");
+  await expect(map).toHaveAttribute("aria-hidden", "true"); // decorative: the chapters name the places
+  await expect(map.locator(".leg")).toHaveCount(4);
+  await expect(map.locator(".city-marker")).toHaveCount(5);
+  await expect(map.locator(".plane")).toHaveCount(1);
+  expect(await map.locator(".land").getAttribute("d")).toMatch(/^M/);
+  // It plays when it comes into view and ends on the finished map.
+  await expect(map).toHaveAttribute("data-state", "idle");
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toHaveAttribute("data-state", "playing");
+  await expect(map).toHaveAttribute("data-state", "done", { timeout: 15_000 });
+});
+
+test("the flight map plays for visitors who ask for reduced motion too", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  const map = page.getByTestId("flight-map");
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toHaveAttribute("data-state", "playing");
+  await context.close();
+});
+
+test("without the script the flight map shows the whole route", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  const map = page.getByTestId("flight-map");
+  for (const el of await map.locator(".city-marker, .leg").all()) expect(await el.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  expect(await map.locator(".plane").evaluate((e) => getComputedStyle(e).opacity)).toBe("0");
+  await context.close();
+});
+
+test("journey chapters: big start years, dots by kind, highlight chips", async ({ page }) => {
+  await page.goto("/");
+  const journey = page.locator("#journey");
+  const years = journey.getByTestId("chapter").locator(".chapter-year");
+  await expect(years).toHaveText(["2026", "2020", "2017", "2009"]);
+  await expect(years.first()).toHaveAttribute("aria-hidden", "true");
+  // The chapter's title leads its head; the year is a small accent.
+  const size = (selector: string) => journey.getByTestId("chapter").first().locator(selector).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const [title, year] = [await size("h3"), await size(".chapter-year")];
+  expect(title).toBeGreaterThanOrEqual(24);
+  expect(year).toBeLessThan(title * 1.1);
+  const dot = (kind: string) =>
+    journey.locator(`[data-testid=entry][data-kind="${kind}"]`).first().evaluate((el) => {
+      const s = getComputedStyle(el, "::before");
+      return `${s.borderStyle} ${s.backgroundColor}`;
+    });
+  const [work, study, visit] = [await dot("work"), await dot("study"), await dot("visit")];
+  expect(new Set([work, study, visit]).size).toBe(3);
+  await expect(journey.getByTestId("highlight")).toHaveText([
+    "ACM DEBS Grand Challenge co-chair since 2021",
+    "IBM Research",
+    "Intel Invention Discovery Award",
+  ]);
+});
+
+test("journey chapters slide in, unless the visitor asks for reduced motion", async ({ browser }) => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    const context = await browser.newContext({ reducedMotion });
+    const page = await context.newPage();
+    await page.goto("/");
+    const name = await page.getByTestId("chapter").first().evaluate((el) => getComputedStyle(el).animationName);
+    expect(name, reducedMotion).toBe(reducedMotion === "reduce" ? "none" : "chapter-in");
+    await context.close();
+  }
+});
+
+/** The map's visible city names: text, on-screen size and box. */
+async function mapLabels(page: import("@playwright/test").Page) {
+  return page.getByTestId("flight-map").evaluate((svg) =>
+    [...svg.querySelectorAll<SVGTextElement>(".city-label, .city-label-phone")]
+      .filter((t) => getComputedStyle(t).display !== "none")
+      .map((t) => {
+        const r = t.getBoundingClientRect();
+        // Each line (the city, then its year below) as its own word: "Toronto 2023".
+        const text = [...t.childNodes].map((n) => n.textContent!.trim()).filter(Boolean).join(" ");
+        return { text, px: parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM()!.a, box: { x: r.x, y: r.y, width: r.width, height: r.height } };
+      }),
+  );
+}
+const collide = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+for (const [width, height, expected] of [
+  [1280, 900, ["Toronto 2023", "New York 2024", "Munich 2017", "Munich now", "Lahore 2009"]],
+  [375, 700, ["Toronto · NYC 2023–24", "Munich 2017–now", "Lahore 2009"]],
+  [320, 640, ["Toronto · NYC 2023–24", "Munich 2017–now", "Lahore 2009"]],
+] as const) {
+  test(`the flight map names its cities readably at ${width}px, none over another`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const labels = await mapLabels(page);
+    expect(labels.map((l) => l.text).sort()).toEqual([...expected].sort());
+    for (const l of labels) expect(l.px, l.text).toBeGreaterThanOrEqual(11);
+    for (const [i, a] of labels.entries()) for (const b of labels.slice(i + 1)) expect(collide(a.box, b.box), `${a.text} / ${b.text}`).toBe(false);
+    const map = (await page.getByTestId("flight-map").boundingBox())!;
+    for (const l of labels) {
+      expect(l.box.x, l.text).toBeGreaterThanOrEqual(map.x - 1);
+      expect(l.box.x + l.box.width, l.text).toBeLessThanOrEqual(map.x + map.width + 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
 
 test("the journey folds teaching in", async ({ page }) => {
   await page.goto("/");
@@ -244,6 +410,33 @@ test("the blog strip shows the three newest posts and links to the blog", async 
   await expect(writing.getByTestId("post")).toHaveCount(3);
   await expect(writing).not.toContainText("research and benchmark work"); // a strip: no intro
   await expect(writing.getByRole("link", { name: "All posts on the blog" })).toHaveAttribute("href", site.links.blog);
+});
+
+test("each post is a card with its banner, date, title and excerpt", async ({ page }) => {
+  await page.goto("/");
+  const posts = page.locator("#writing").getByTestId("post");
+  // Card styling like the papers: on the sheet colour, framed in ink.
+  for (const post of await posts.all()) {
+    expect(await post.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("solid");
+    expect(await post.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+      await page.locator(".fig").first().evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+  }
+  // The newest post: its banner, made small at build time and inlined (no request to the blog).
+  const third = posts.nth(0);
+  await expect(third.getByRole("link", { name: "Third post" })).toHaveAttribute("href", "https://jawadtahir.de/third/");
+  await expect(third.locator("time")).toHaveText("Nov 2026");
+  await expect(third.getByTestId("excerpt")).toHaveText("What the third post is about, in one line.");
+  const banner = third.getByTestId("post-banner");
+  await expect(banner).toHaveAttribute("alt", "");
+  await expect(banner).toHaveAttribute("src", /^data:image\/webp;base64,/);
+  await banner.scrollIntoViewIfNeeded();
+  await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  // A banner that cannot be read leaves the card without one; a post without an excerpt has none.
+  await expect(posts.nth(1).getByTestId("excerpt")).toHaveText("Its banner is missing: the card goes without.");
+  await expect(posts.nth(1).getByTestId("post-banner")).toHaveCount(0);
+  await expect(posts.nth(2).getByTestId("excerpt")).toHaveCount(0);
+  await expect(posts.nth(2).getByTestId("post-banner")).toHaveCount(0);
 });
 
 test("contact leads with the fit check", async ({ page }) => {
@@ -369,4 +562,10 @@ test("figure text stays inside its figure", async ({ page }) => {
     }),
   );
   expect(overflows).toEqual([]);
+});
+
+test("no id appears twice on the page", async ({ page }) => {
+  await page.goto("/");
+  const ids = await page.locator("[id]").evaluateAll((els) => els.map((el) => el.id));
+  expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });
