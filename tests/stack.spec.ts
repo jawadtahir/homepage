@@ -161,7 +161,7 @@ test("the figure stays in view beside its beats", async ({ page }) => {
   }
 });
 
-test("on a phone the figure fills the screen's width and its cards slide over it", async ({ page }) => {
+test("on a phone the figure fills the screen's width and its cards slide up under it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const figure = page.locator('[data-story="data-1"] .story-fig');
@@ -171,11 +171,20 @@ test("on a phone the figure fills the screen's width and its cards slide over it
     const box = (await figure.boundingBox())!;
     expect(box.width, `beat ${n}`).toBeGreaterThanOrEqual(390 * 0.95);
     expect(box.y, `beat ${n}`).toBeGreaterThanOrEqual(0);
-    expect(box.height, `beat ${n}`).toBeLessThanOrEqual(844 * 0.72 + 1);
-    // The cards are stacked on top of the figure, not under it.
+    // About half the screen, leaving room below it for the current card.
+    expect(box.height, `beat ${n}`).toBeLessThanOrEqual(844 * 0.6);
+    // The figure is stacked on top of the cards, not under them...
     const cards = page.locator('[data-story="data-1"] .scene-text');
     const [z1, z2] = await Promise.all([cards.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0), figure.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0)]);
-    expect(z1, `beat ${n}`).toBeGreaterThan(z2);
+    expect(z2, `beat ${n}`).toBeGreaterThan(z1);
+    // ...and the current card is in the room below it.
+    const beat = (await page.locator(`[data-story="data-1"] .beat[data-beat="${n}"]`).boundingBox())!;
+    expect(beat.y, `beat ${n}`).toBeGreaterThanOrEqual(box.y + box.height);
+    const hit = await page.locator(`[data-story="data-1"] .beat[data-beat="${n}"]`).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + 8) === el || el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 8));
+    });
+    expect(hit, `beat ${n} is not covered`).toBe(true);
   }
 });
 
@@ -362,8 +371,8 @@ for (const [width, height] of [[1280, 800], [390, 844], [740, 360]] as const) {
       const box = (await link.boundingBox())!;
       expect(height - (box.y + box.height), `${id}: off the bottom`).toBeGreaterThanOrEqual(0);
       expect(height - (box.y + box.height), `${id}: off the bottom`).toBeLessThanOrEqual(40);
-      // On screen beside the figure, it never covers it (on a phone held upright cards and link
-      // slide over the figure by design).
+      // On screen beside the figure, it never covers it (on a phone held upright it is pinned
+      // to the bottom of the screen, in the room below the figure).
       const sideBySide = width > 720 || height <= 500;
       const fig = (await story.locator(".story-fig").boundingBox())!;
       if (sideBySide) expect(overlaps(fig, box), `${id}: over the figure`).toBe(false);

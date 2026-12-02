@@ -88,8 +88,9 @@ script; the Content-Security-Policy allows GSAP's CSSOM style writes, and
 `tests/motion.spec.ts` checks this under the real policy from `nginx.conf`. A
 story is a scene (`Story.astro`): its figure, as large as the screen allows, stays in
 view with CSS `position: sticky` while its beats slide up from below as cards: beside
-it on wide and short screens (a phone held sideways), over its lower part on phones
-held upright (full width, at most 72% of the screen height). The story's current
+it on wide and short screens (a phone held sideways), under it on phones held
+upright (the figure full width and about half the screen tall, on top; the cards,
+stacked close together, are read in the room below it and slide on under it). The story's current
 beat is the number of cards whose top has passed the trigger line, at 55% of the
 screen height (78% on phones held upright). Cards already read fade away. From the
 last beat on, the story's link is pinned to the bottom of the screen until the scene
