@@ -41,24 +41,24 @@ const steps = [...site.stack.map((layer) => layer.ticker), site.intro.return_ste
   .hero-row { display: flex; justify-content: space-between; gap: 1rem; padding: .32rem .7rem; border: 1px solid var(--ink);
               background: var(--sheet); font: 13px/1.35 var(--mono); color: var(--ink); text-decoration: none;
               transition: border-color .2s, background-color .2s; }
-  .hero-row:hover, .hero-row:focus-visible { border-color: var(--pencil-mark); }
-  .hero-row:hover .layer-name { color: var(--pencil); text-decoration: underline; text-decoration-color: var(--pencil-mark); }
+  .hero-row:hover, .hero-row:focus-visible { border-color: var(--ok-mark); }
+  .hero-row:hover .layer-name { color: var(--ok); text-decoration: underline; text-decoration-color: var(--ok-mark); }
   .layer-name { font-weight: 600; color: var(--ink); }
   .layer-short { color: var(--muted); text-align: right; }
-  .hero-layers li.is-lit .hero-row { border-color: var(--pencil-mark); box-shadow: inset 3px 0 0 var(--pencil-mark); }
-  .hero-layers li.is-lit .layer-name { color: var(--pencil); }
+  .hero-layers li.is-lit .hero-row { border-color: var(--ok-mark); box-shadow: inset 3px 0 0 var(--ok-mark); }
+  .hero-layers li.is-lit .layer-name { color: var(--ok); }
   /* The dot waits beside the top layer until the script moves it. */
   .hero-dot { position: absolute; top: .55rem; right: 0; width: .75rem; height: .75rem; border-radius: 50%;
-              background: var(--pencil-mark); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pencil-mark) 22%, transparent); }
+              background: var(--ok-mark); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok-mark) 22%, transparent); }
   .hero-ticker { list-style: none; margin: .7rem 0 0; padding: 0; font: 13px/1.5 var(--mono); color: var(--ink-soft); }
   /* While it plays, the ticker shows one step at a time. All steps share one grid cell, so the
      ticker is as tall as its longest step and nothing jumps or gets cut off when a step wraps. */
   .hero-stack.is-playing .hero-ticker { display: grid; }
   .hero-stack.is-playing .hero-ticker li { grid-area: 1 / 1; visibility: hidden; }
-  .hero-stack.is-playing .hero-ticker li.is-current { visibility: visible; color: var(--pencil); }
+  .hero-stack.is-playing .hero-ticker li.is-current { visibility: visible; color: var(--ok); }
   .hero-toggle { margin-top: .5rem; padding: .25rem .6rem; border: 1px solid var(--ink); border-radius: 3px;
                  background: transparent; color: var(--ink); font: 12px/1.3 var(--mono); cursor: pointer; }
-  .hero-toggle:hover { color: var(--pencil); border-color: var(--pencil); }
+  .hero-toggle:hover { color: var(--ok); border-color: var(--ok); }
   .hero-toggle[hidden] { display: none; }
   @media (max-width: 720px), (max-height: 500px) {
     .hero-row { font-size: 14px; padding: .3rem .55rem; }

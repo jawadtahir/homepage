@@ -1,8 +1,10 @@
 ---
 /**
- * One visual story: its title, an intro, then the figure (sticky beside the beats on
- * wide screens and on short ones, such as a phone held sideways; above them on phones held
- * upright) and the beats, each one change in the figure.
+ * One visual story: its title, an intro, then a scene: the figure, as large as the screen allows,
+ * stays in view while the beats slide up from below as cards (beside it on wide and short screens,
+ * over its lower part on phones held upright), each one change in the figure. From the last beat
+ * on, the story's link, its way out, is pinned to the bottom of the screen until the scene ends. A
+ * card fades once the next takes over, and the figure fades away as the next story rises over it.
  * src/scripts/motion.ts plays the change when its beat reaches the trigger line.
  */
 import type { LayerId, Story } from "../lib/data";
@@ -24,71 +26,113 @@ const id = `${layer}-${index + 1}`;
   <p class="story-intro">{story.intro}</p>
   <div class="story-body">
     <div class="story-fig"><Figure /></div>
-    <ol class="beats">
-      {story.beats.map((beat, i) => <li class="beat" data-beat={i + 1}>{beat}</li>)}
-    </ol>
+    <div class="scene-text">
+      <ol class="beats">
+        {story.beats.map((beat, i) => <li class="beat" data-beat={i + 1}>{beat}</li>)}
+      </ol>
+      {(story.venue || story.link) && (
+        <p class="story-link">
+          {story.link && <a href={story.link.url} {...linkAttrs(story.link.url)}>{story.link.label}</a>}
+          {story.venue && <span class="venue">{story.venue}</span>}
+        </p>
+      )}
+    </div>
   </div>
-  {(story.venue || story.link) && (
-    <p class="story-link">
-      {story.venue && <span class="venue">{story.venue}</span>}
-      {story.link && <a href={story.link.url} {...linkAttrs(story.link.url)}>{story.link.label}</a>}
-    </p>
-  )}
 </div>
 
 <style>
   .story { padding: 2.2rem 0 1rem; }
   .story + .story { border-top: 1px dashed var(--rule-soft); }
-  h3 { margin: 0 0 .6rem; font: 700 clamp(1.3rem, 2.5vw, 1.65rem)/1.2 var(--serif); }
+  h3 { margin: 0 0 .6rem; font: 600 clamp(1.15rem, 2.2vw, 1.45rem)/1.25 var(--display); letter-spacing: -.02em; }
   .story-intro { margin: 0 0 1.6rem; max-width: 62ch; color: var(--ink-soft); }
-  .story-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2.4rem; align-items: start; }
-  /* The figure stays in view, about centred, while its beats scroll past; on a short screen it
-     shrinks to fit rather than scroll away. */
-  .story-fig { position: sticky; top: max(1.5rem, calc(50vh - 18rem)); }
-  .story-fig :global(svg) { max-height: calc(100vh - 7rem); }
-  .beats { list-style: none; margin: 0; padding: 0 0 32vh; }
-  .beat { margin: 0 0 26vh; padding: .25rem 0 .25rem 1rem; border-left: 3px solid var(--rule-soft); font-size: 1.05rem; }
-  .beat:first-child { margin-top: 20vh; }
-  /* Once the script plays the story, only the current beat is in full ink. */
-  :global(.story.is-live) .beat { color: var(--muted); transition: color .25s, border-color .25s; }
-  :global(.story.is-live) .beat:global(.is-current) { color: var(--ink); border-color: var(--pencil-mark); }
-  /* Clear of the figure, which comes to rest at the end of the story body just above. */
-  .story-link { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 2rem 0 0; }
+
+  /* The scene: the figure on the left, as large as the screen allows, and the beats as cards on
+     the right that slide up from below the screen. Cards are 30vh apart, so the current one is
+     whole on screen until the next takes over (the trigger line is at 55%). */
+  .story-body { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 1.5rem; align-items: start; }
+  .story-fig { grid-area: 1 / 1; position: sticky; top: 1.25rem; }
+  /* As large as the screen allows, up to labels of 18px on screen (11.5px × 530/340). */
+  .story-fig :global(svg) { max-width: 530px; max-height: calc(100vh - 5.5rem); }
+  /* The cards, then the story's link; after the scene text, room for the next story to rise into
+     (see below). */
+  .story-body { padding-bottom: 45vh; }
+  .scene-text { grid-area: 1 / 2; position: relative; z-index: 2; }
+  .beats { list-style: none; margin: 0; padding: 0; }
+  .beat { margin: 0 0 30vh; padding: .9rem 1.1rem; background: var(--sheet); border: 1px solid var(--ink);
+          border-left: 4px solid var(--rule-soft); box-shadow: 0 6px 20px rgb(0 0 0 / .12); font-size: 1.05rem; line-height: 1.55; }
+  /* The first card starts below the screen and slides up once the figure has settled. */
+  .beat:first-child { margin-top: 60vh; }
+  .beat:last-child { margin-bottom: 0; }
+  /* Once the script plays the story: the current card in full ink, marked in red pencil; the cards
+     already read fade away. */
+  :global(.story.is-live) .beat { color: var(--muted); transition: color .25s, border-color .25s, opacity .4s; }
+  :global(.story.is-live) .beat:global(.is-current) { color: var(--ink); border-left-color: var(--ok-mark); }
+  :global(.story.is-live) .beat:global(.is-past) { opacity: 0; }
+
+  /* As the scene ends, the next story (or layer, Scene.astro) rises over it on opaque paper: it
+     starts 7rem or so below this story's link, inside the room left after the scene text (the
+     story body's 45vh padding), and sits on top. Meanwhile the figure fades away, from when the
+     next story's top comes into view (about 85% of the screen) until it is 40% from the top. Its
+     end is the scene's end, which lies about 31vh below the next story's top. For every visitor,
+     like the figures' motion. The timeline sits in its own rule so the CSS minifier cannot fold it
+     into the shorthand (see .reveal in global.css). */
+  .story + .story { position: relative; z-index: 3; background: var(--paper); margin-top: calc(-45vh + 5rem); }
+  /* A strip of paper above its divider, so the divider never runs into the fading figure. */
+  .story + .story::before { content: ""; position: absolute; left: 0; right: 0; top: calc(-1.5rem - 1px); height: 1.5rem; background: var(--paper); }
+  .story-body { view-timeline: --scene block; }
+  .story-fig { animation: scene-out linear both; }
+  .story-fig.story-fig { animation-timeline: --scene; animation-range: cover calc(100% - 116vh) cover calc(100% - 71vh); }
+  @keyframes scene-out { to { opacity: 0; } }
+
+  /* The scene's way out: 45vh after the last card, and sticky to the bottom of the screen, so from
+     the last beat (when the script shows it) it is pinned there until the scene ends. */
+  /* The link, with the venue chip on the line below it. */
+  .story-link { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; margin: 45vh 0 0;
+                position: sticky; bottom: 1rem; }
+  /* Before the last beat it is only out of sight: screen readers and the keyboard still reach it,
+     and it shows as soon as it has focus. */
+  :global(.story.is-live) .story-link { opacity: 0; pointer-events: none; transition: opacity .3s; }
+  :global(.story.is-live[data-at-end]) .story-link, :global(.story.is-live) .story-link:focus-within { opacity: 1; pointer-events: auto; }
   /* The way out of a story (the paper, the app, the blog): a bordered link, set apart from the text. */
-  .story-link a { display: inline-block; padding: .55rem .95rem; border: 1px solid var(--pencil); border-radius: 3px;
-                  color: var(--pencil); font-weight: 600; font-size: 1.05em; line-height: 1.3;
+  .story-link a { display: inline-block; padding: .55rem .95rem; border: 1px solid var(--ok); border-radius: 3px; background: var(--sheet);
+                  color: var(--ok); font-weight: 600; font-size: 1.05em; line-height: 1.3;
                   transition: background-color .2s, color .2s; }
-  .story-link a:hover { background: var(--pencil); color: var(--on-ink); }
+  .story-link a:hover { background: var(--ok); color: var(--on-ink); }
   .venue { font: 600 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pencil);
            border: 1px solid var(--pencil); border-radius: 2px; padding: .1rem .4rem; }
   @media (max-width: 720px), (max-height: 500px) { .venue { font-size: 13px; } }
+
+  /* Phones held upright: the figure fills the width under the gauge strip (at most 72% of the
+     screen), and the cards slide up over its lower part. Beats trigger at 78% of the screen; cards
+     are 40vh apart, so the current one stays whole on screen until the next takes over. */
   @media (max-width: 720px) {
     h3 { scroll-margin-top: 4rem; } /* a link to the story clears the gauge strip */
-    .story-body { grid-template-columns: 1fr; gap: .5rem; }
-    /* Under the gauge strip, at most 62% of the screen, so a figure is limited by the screen's
-       width, not its height, and its labels stay 11px or more even on a 320×568 phone. Beats
-       trigger at 95% of the screen height, and each beat plus its gap fits between the figure and
-       that line, so the current beat is never under the figure. */
-    .story-fig { top: 3.4rem; z-index: 1; background: var(--paper); padding-bottom: .4rem; max-height: 62vh; }
-    .story-fig :global(svg) { max-height: calc(62vh - 3.6rem); }
-    /* The figure runs to the screen's edges, with no side frame, for as much width as possible. */
-    .story-fig { margin-inline: -1.25rem; }
+    .story-body { grid-template-columns: minmax(0, 1fr); }
+    .story-fig { top: 3.4rem; z-index: 1; margin-inline: -1.25rem; max-height: 72vh; }
+    .story-fig :global(svg) { max-height: calc(72vh - 3.2rem); }
     .story-fig :global(.fig) { padding: .25rem .5rem; border-inline: 0; }
+    .story-body { padding-bottom: 40vh; }
+    .scene-text { grid-area: 1 / 1; }
+    .story-link { margin-top: 40vh; }
+    .beat { margin-bottom: 40vh; }
+    /* The room after the scene text is 40vh here; the scene's end lies about 27vh below the next
+       story's top. */
+    .story + .story { margin-top: calc(-40vh + 5rem); }
+    .story-fig.story-fig { animation-range: cover calc(100% - 112vh) cover calc(100% - 67vh); }
+    .beat:first-child { margin-top: 70vh; }
     .story-link a { display: block; width: 100%; }
-    .beat { margin-bottom: 1rem; }
-    .beat:first-child { margin-top: 30vh; }
-    .beats { padding-bottom: 30vh; }
   }
-  /* A phone held sideways has no room for the figure above a beat: as on wide screens, the figure
-     stays in view beside its beats, sized by the screen's height, and beats trigger at 55%. */
+  /* A phone held sideways: as on wide screens, the figure beside narrower cards, sized by the
+     screen's height. */
   @media (max-height: 500px) {
-    .story-body { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; }
-    .story-fig { top: .5rem; z-index: auto; margin-inline: 0; max-height: none; padding: 0; background: none; }
+    .story-body { grid-template-columns: minmax(0, 1fr) 15rem; }
+    .story-fig { top: .5rem; z-index: auto; margin-inline: 0; max-height: none; }
     .story-fig :global(.fig) { padding: .25rem .5rem; border-inline: 1px solid var(--ink); }
     .story-fig :global(svg) { max-height: calc(100vh - 3.5rem); }
-    .beats { padding-bottom: 40vh; }
-    .beat { margin: 0 0 26vh; }
-    /* The first beat reaches the trigger line only once the figure has settled at the top. */
-    .beat:first-child { margin-top: 55vh; }
+    .story-body { padding-bottom: 45vh; }
+    .scene-text { grid-area: 1 / 2; }
+    .story-link { margin-top: 45vh; }
+    .beat { margin: 0 0 30vh; }
+    .beat:first-child { margin-top: 60vh; }
   }
 </style>

@@ -55,8 +55,8 @@ const rest = publications.filter((pub) => !pub.featured);
   /* Cards like the stack's figures: on the sheet colour, framed in ink. */
   .featured { list-style: none; margin: 0 0 1.6rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
   .card { display: flex; flex-direction: column; gap: .6rem; background: var(--sheet); border: 1px solid var(--ink);
-          border-top: 4px solid var(--pencil-mark); padding: 1rem 1.1rem 1.1rem; }
-  .card .label { color: var(--pencil); }
+          border-top: 4px solid var(--ok-mark); padding: 1rem 1.1rem 1.1rem; }
+  .card .label { color: var(--ok); }
   /* The top of the first page, like the hero's polaroid: a white sheet, taped and slightly tilted,
      each card the other way. One shape for every cover (cropped from the top), so the cards' text
      starts at the same height side by side. */
@@ -68,10 +68,10 @@ const rest = publications.filter((pub) => !pub.featured);
   .sheet :global(.cover) { display: block; width: 100%; height: auto; aspect-ratio: 900 / 500; object-fit: cover; object-position: top; }
   @media (prefers-color-scheme: dark) { .sheet :global(.cover) { filter: brightness(.88); } }
   .card .title { font: 700 1.12rem/1.3 var(--serif); color: var(--ink); }
-  .card .title:hover { text-decoration-color: var(--pencil-mark); }
+  .card .title:hover { text-decoration-color: var(--ok-mark); }
   .summary { margin: 0; color: var(--ink-soft); font-size: .95em; line-height: 1.5; }
   /* The way into the story: pinned to the card's foot, so the three line up. */
-  .to-story { margin-top: auto; padding-top: .3rem; font: 600 14px/1.4 var(--mono); color: var(--pencil); }
+  .to-story { margin-top: auto; padding-top: .3rem; font: 600 14px/1.4 var(--mono); color: var(--ok); }
   details { border-top: 1px solid var(--rule-soft); padding-top: .7rem; }
   summary { cursor: pointer; font: 600 14px/1.4 var(--mono); color: var(--ink); }
   .pubs { list-style: none; margin: .8rem 0 0; padding: 0; }

@@ -1,6 +1,8 @@
-/* Field report palette: warm paper, ink and one red-pencil accent.
-   Light is the default; the "night edition" follows the visitor's system setting.
-   Every text colour reaches WCAG AA (4.5:1) on --paper and --sheet in its scheme. */
+/* Two editions with two tones that mean something. Light (the default): warm paper and ink, an
+   engineer's notebook. Dark (follows the visitor's system setting): a terminal.
+   Red pencil marks failure and emphasis; green marks what works, what is current and what can be
+   clicked. Every text colour reaches WCAG AA (4.5:1) on --paper and --sheet in its scheme, every
+   mark 3:1 (tests/theme.spec.ts). */
 :root {
   color-scheme: light dark;
   --paper: #f4f1ea;
@@ -10,24 +12,31 @@
   --muted: #6a6a6a;
   --pencil: #b93a24;      /* text in the accent colour: 5:1 on --paper */
   --pencil-mark: #d8432b; /* decorative marks only (underlines, rules, figure strokes): 3.9:1 */
+  --ok: #17702f;          /* text in green: 5.3:1 on --paper */
+  --ok-mark: #23893f;     /* green lines, borders, focus rings: 3.9:1 */
   --rule-soft: #cfc8b8;
   --on-ink: #f4f1ea;
 
   --serif: "Source Serif 4 Variable", Charter, "Iowan Old Style", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Headings: monospace, like a terminal's output; running text stays serif. */
+  --display: var(--mono);
   --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #16171a;
-    --sheet: #1e2024;
-    --ink: #ebe6da;
-    --ink-soft: #cfc9bc;
-    --muted: #a39e93;
-    --pencil: #ff7a63;
-    --pencil-mark: #ff7a63;
-    --rule-soft: #3a3c41;
-    --on-ink: #16171a;
+    /* The terminal. */
+    --paper: #0d1117;
+    --sheet: #161b22;
+    --ink: #e6edf3;
+    --ink-soft: #c9d1d9;
+    --muted: #8b949e;
+    --pencil: #ff7b72;
+    --pencil-mark: #ff7b72;
+    --ok: #3fb950;
+    --ok-mark: #3fb950;
+    --rule-soft: #30363d;
+    --on-ink: #0d1117;
   }
 }

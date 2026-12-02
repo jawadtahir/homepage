@@ -9,6 +9,8 @@ async function settledPage(page: Page, path: string) {
   await page.goto(path);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  // Settled: no transition still running (the beat cards read so far fade out after the jump).
+  await page.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== "running"));
 }
 
 // --- every page --------------------------------------------------------------------

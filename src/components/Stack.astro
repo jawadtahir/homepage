@@ -34,19 +34,19 @@ const layers = site.stack;
            font: 13px/1.3 var(--mono); }
   .gauge li { border-left: 3px solid var(--rule-soft); padding: .2rem 0 .2rem .55rem; }
   .gauge a { color: var(--muted); text-decoration: none; }
-  .gauge a:hover { color: var(--pencil); }
-  .gauge li.is-active { border-color: var(--pencil-mark); }
-  .gauge li.is-active a { color: var(--pencil); font-weight: 600; }
+  .gauge a:hover { color: var(--ok); }
+  .gauge li.is-active { border-color: var(--ok-mark); }
+  .gauge li.is-active a { color: var(--ok); font-weight: 600; }
   .scenes { min-width: 0; }
   @media (max-width: 720px) {
     .stack-body { grid-template-columns: minmax(0, 1fr); gap: 0; } /* the strip scrolls, never widens the page */
-    .gauge-wrap { top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--rule-soft); }
+    .gauge-wrap { top: 0; z-index: 5; /* above the stories that rise over a scene's end (z 3) */ background: var(--paper); border-bottom: 1px solid var(--rule-soft); }
     /* One line that scrolls sideways if the names do not fit; the motion script keeps the
        active layer in view. */
     .gauge { margin: 0; flex-direction: row; gap: .9rem; padding: .45rem 0; font-size: 14px;
              overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
     .gauge li { flex: none; border-left: 0; border-bottom: 2px solid transparent; padding: 0; }
-    .gauge li.is-active { border-color: var(--pencil-mark); }
+    .gauge li.is-active { border-color: var(--ok-mark); }
   }
   @media (max-height: 500px) { .gauge { font-size: 14px; } }
   /* Held sideways, the strip scrolls away and leaves the height to the figure. */

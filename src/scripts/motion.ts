@@ -6,7 +6,7 @@
  *
  * A story's figure stays in view (CSS sticky) while its beats scroll past. Its current beat is
  * the number of beats whose top has passed the trigger line (55% of the screen height beside the
- * figure, 95% on phones held upright, where the beats pass below it). Moving one beat plays that
+ * figure, 78% on phones held upright, where the beat cards slide up over its lower part). Moving one beat plays that
  * beat's transition; a bigger jump (a fast scroll, a link, a reload) sets the state at once. Only
  * one story animates at a time.
  *
@@ -107,9 +107,9 @@ interface StoryState {
 /** The story animating right now, if any: only one at a time. */
 let animating: StoryState | null = null;
 
-/** Phones held upright, where the figure sits above its beats (matches the CSS in Story.astro). */
+/** Phones held upright, where the beat cards slide over the figure (matches the CSS in Story.astro). */
 const figureAbove = window.matchMedia("(max-width: 720px) and (min-height: 501px)");
-const triggerLine = () => window.innerHeight * (figureAbove.matches ? 0.95 : 0.55);
+const triggerLine = () => window.innerHeight * (figureAbove.matches ? 0.78 : 0.55);
 
 /** How many of a story's beats have reached the trigger line. */
 const beatAtLine = (story: StoryState) => story.beats.filter((beat) => beat.getBoundingClientRect().top <= triggerLine()).length;
@@ -120,7 +120,13 @@ let flowing: StoryState | null = null;
 /** Marks the current beat, the focused boxes and the running flows for beat n. */
 function decorate(story: StoryState, n: number) {
   story.el.dataset.beatCurrent = String(n);
-  story.beats.forEach((beat, i) => beat.classList.toggle("is-current", i + 1 === n));
+  // From the last beat on, the story's link is shown, pinned to the bottom of the screen (Story.astro).
+  story.el.toggleAttribute("data-at-end", n === story.beats.length);
+  story.beats.forEach((beat, i) => {
+    beat.classList.toggle("is-current", i + 1 === n);
+    // The cards already read fade away (Story.astro).
+    beat.classList.toggle("is-past", i + 1 < n);
+  });
   for (const el of story.el.querySelectorAll("[data-focus]")) el.classList.toggle("is-focus", numbers(el, "focus").includes(n));
   const box = story.el.querySelector("figure")!.getBoundingClientRect();
   const inView = box.bottom > 0 && box.top < window.innerHeight;

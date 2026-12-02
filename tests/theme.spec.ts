@@ -1,0 +1,113 @@
+// The look: paper in the light theme, a terminal in the dark one, with two tones that mean
+// something in both. Red pencil marks failure and emphasis; green marks what works, what is
+// current and what can be clicked.
+import { expect, type Page, test } from "@playwright/test";
+
+/** WCAG contrast ratio of two CSS colours (rgb()/#hex as the browser resolves them). */
+async function contrast(page: Page, fg: string, bg: string) {
+  return page.evaluate(
+    ([fg, bg]) => {
+      const rgb = (c: string) => {
+        const el = document.createElement("i");
+        el.style.color = c;
+        document.body.append(el);
+        const m = getComputedStyle(el).color.match(/\d+(\.\d+)?/g)!.map(Number);
+        el.remove();
+        return m.slice(0, 3);
+      };
+      const lum = (c: string) =>
+        rgb(c).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+      return (a + 0.05) / (b + 0.05);
+    },
+    [fg, bg],
+  );
+}
+const token = (page: Page, name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`every colour reads on paper and sheet (${colorScheme})`, async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme });
+    const page = await context.newPage();
+    await page.goto("/");
+    for (const bg of ["--paper", "--sheet"]) {
+      for (const fg of ["--ink", "--ink-soft", "--muted", "--pencil", "--ok"]) {
+        expect(await contrast(page, await token(page, fg), await token(page, bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+      // Lines, borders and focus rings: 3:1.
+      for (const fg of ["--pencil-mark", "--ok-mark"]) {
+        expect(await contrast(page, await token(page, fg), await token(page, bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+    await context.close();
+  });
+}
+
+test("the dark theme is a terminal: near-black, monospace headings with a prompt", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "dark" });
+  const page = await context.newPage();
+  await page.goto("/");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(13, 17, 23)");
+  expect(await page.locator("h2").first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("IBM Plex Mono");
+  await context.close();
+});
+
+test("headings are monospace, sections open with a $ prompt, the headline ends in a cursor", async ({ page }) => {
+  await page.goto("/");
+  for (const sel of ["h1", "h2", "h3"]) expect(await page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily), sel).toContain("IBM Plex Mono");
+  const prompt = await page.locator("h2").first().evaluate((el) => getComputedStyle(el, "::before").content);
+  expect(prompt).toContain("$");
+  const cursor = await page.locator("h1").evaluate((el) => {
+    const s = getComputedStyle(el, "::after");
+    return { content: s.content, count: s.animationIterationCount, duration: parseFloat(s.animationDuration) };
+  });
+  expect(cursor.content).toContain("█");
+  // It blinks a few times and stops (WCAG 2.2.2: nothing blinks for more than 5 seconds).
+  expect(Number(cursor.count)).toBeGreaterThan(0);
+  expect(Number(cursor.count) * cursor.duration).toBeLessThanOrEqual(5);
+});
+
+test("in the figures, what works is green and what fails is red", async ({ page }) => {
+  await page.goto("/");
+  const [ok, pencil] = await page.evaluate(() => {
+    const probe = (v: string) => {
+      const el = document.createElement("i");
+      el.style.color = `var(${v})`;
+      document.body.append(el);
+      const c = getComputedStyle(el).color;
+      el.remove();
+      return c;
+    };
+    return [probe("--ok"), probe("--pencil")];
+  });
+  const notes = await page.locator(".story svg text.fig-note").evaluateAll((els) => els.map((el) => ({ text: el.textContent!.trim(), fill: getComputedStyle(el).fill })));
+  const works = /^✓|live|still serving|rejoined|promise kept|efficiency|highly available|secure network|airel\.jawadtahir/;
+  for (const { text, fill } of notes) expect(fill, text).toBe(works.test(text) ? ok : pencil);
+  expect(notes.filter((n) => works.test(n.text)).length).toBeGreaterThanOrEqual(12);
+});
+
+test("what can be clicked or is current is green", async ({ page }) => {
+  await page.goto("/");
+  const okMark = await page.evaluate(() => {
+    const el = document.createElement("i");
+    el.style.color = "var(--ok-mark)";
+    document.body.append(el);
+    const c = getComputedStyle(el).color;
+    el.remove();
+    return c;
+  });
+  const ok = await page.evaluate(() => {
+    const el = document.createElement("i");
+    el.style.color = "var(--ok)";
+    document.body.append(el);
+    const c = getComputedStyle(el).color;
+    el.remove();
+    return c;
+  });
+  expect(await page.locator("main p a").first().evaluate((el) => getComputedStyle(el).textDecorationColor)).toBe(okMark);
+  expect(await page.locator("h1 .mark").evaluate((el) => getComputedStyle(el).textDecorationColor)).toBe(okMark);
+  expect(await page.locator(".story-link a").first().evaluate((el) => getComputedStyle(el).color)).toBe(ok);
+  expect(await page.locator(".chip").first().evaluate((el) => getComputedStyle(el).color)).toBe(ok);
+  // Emphasis stays red pencil.
+  expect(await page.locator(".greeting").evaluate((el) => getComputedStyle(el).color)).not.toBe(ok);
+});
