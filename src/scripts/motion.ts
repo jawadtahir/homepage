@@ -6,7 +6,7 @@
  *
  * A story's figure stays in view (CSS sticky) while its beats scroll past. Its current beat is
  * the number of beats whose top has passed the trigger line (55% of the screen height beside the
- * figure, 78% on phones held upright, where the beat cards slide up over its lower part). Moving one beat plays that
+ * figure, 78% on phones held upright, where the beat cards slide up under the figure). Moving one beat plays that
  * beat's transition; a bigger jump (a fast scroll, a link, a reload) sets the state at once. Only
  * one story animates at a time.
  *
@@ -107,7 +107,7 @@ interface StoryState {
 /** The story animating right now, if any: only one at a time. */
 let animating: StoryState | null = null;
 
-/** Phones held upright, where the beat cards slide over the figure (matches the CSS in Story.astro). */
+/** Phones held upright, where the beat cards slide up under the figure (matches the CSS in Story.astro). */
 const figureAbove = window.matchMedia("(max-width: 720px) and (min-height: 501px)");
 const triggerLine = () => window.innerHeight * (figureAbove.matches ? 0.78 : 0.55);
 

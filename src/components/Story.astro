@@ -2,7 +2,7 @@
 /**
  * One visual story: its title, an intro, then a scene: the figure, as large as the screen allows,
  * stays in view while the beats slide up from below as cards (beside it on wide and short screens,
- * over its lower part on phones held upright), each one change in the figure. From the last beat
+ * under it on phones held upright), each one change in the figure. From the last beat
  * on, the story's link, its way out, is pinned to the bottom of the screen until the scene ends. A
  * card fades once the next takes over, and the figure fades away as the next story rises over it.
  * src/scripts/motion.ts plays the change when its beat reaches the trigger line.
@@ -102,19 +102,21 @@ const id = `${layer}-${index + 1}`;
            border: 1px solid var(--pencil); border-radius: 2px; padding: .1rem .4rem; }
   @media (max-width: 720px), (max-height: 500px) { .venue { font-size: 13px; } }
 
-  /* Phones held upright: the figure fills the width under the gauge strip (at most 72% of the
-     screen), and the cards slide up over its lower part. Beats trigger at 78% of the screen; cards
-     are 40vh apart, so the current one stays whole on screen until the next takes over. */
+  /* Phones held upright: the figure fills the width under the gauge strip, about half the screen
+     tall (never so small that its labels drop below 11px: 340 units × 13/11 ≈ 290px), and sits on
+     top: the cards slide up from below the screen into the room under it, and on under it as the
+     next takes over. Beats trigger at 78% of the screen; the cards are stacked close together, so
+     the current one is in the room under the figure until the next takes over. */
   @media (max-width: 720px) {
     h3 { scroll-margin-top: 4rem; } /* a link to the story clears the gauge strip */
     .story-body { grid-template-columns: minmax(0, 1fr); }
-    .story-fig { top: 3.4rem; z-index: 1; margin-inline: -1.25rem; max-height: 72vh; }
-    .story-fig :global(svg) { max-height: calc(72vh - 3.2rem); }
+    .story-fig { top: 3.4rem; z-index: 2; margin-inline: -1.25rem; }
+    .story-fig :global(svg) { max-height: max(calc(50vh - 3.2rem), 290px); }
     .story-fig :global(.fig) { padding: .25rem .5rem; border-inline: 0; }
     .story-body { padding-bottom: 40vh; }
-    .scene-text { grid-area: 1 / 1; }
+    .scene-text { grid-area: 1 / 1; z-index: 1; }
     .story-link { margin-top: 40vh; }
-    .beat { margin-bottom: 40vh; }
+    .beat { margin-bottom: 1.25rem; }
     /* The room after the scene text is 40vh here; the scene's end lies about 27vh below the next
        story's top. */
     .story + .story { margin-top: calc(-40vh + 5rem); }
