@@ -7,8 +7,8 @@
 import Figure from "./Figure.astro";
 ---
 <Figure fig="data-1" beats={6} height={330} title="PGVal: events flow from a generator through an event log into a stream processor running on three workers and on to a sink; PGVal crashes one worker, throughput stays low until it restarts and rejoins, then climbs back; PGVal compares every event that went in with what came out" caption="Breaking a stream processor on purpose">
-  <g class="node"><rect class="fig-box" data-focus="1" x="8" y="20" width="76" height="32" /><text x="14" y="40">generator</text></g>
-  <g class="node"><rect class="fig-box" data-focus="1" x="100" y="20" width="76" height="32" /><text x="106" y="40">event log</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1" x="8" y="20" width="82" height="32" /><text x="13" y="40">generator</text></g>
+  <g class="node"><rect class="fig-box" data-focus="1" x="98" y="20" width="82" height="32" /><text x="103" y="40">event log</text></g>
   <g class="node"><rect class="fig-box" data-focus="1 2" x="194" y="8" width="108" height="128" />
     <text class="fig-muted" x="202" y="128">processor</text>
     <g class="node"><rect class="fig-box" x="202" y="16" width="92" height="26" /><text x="210" y="33">worker 1</text></g>
@@ -17,10 +17,10 @@ import Figure from "./Figure.astro";
   </g>
   <g class="node"><rect class="fig-box" data-focus="1" x="234" y="160" width="92" height="30" /><text x="242" y="179">sink</text></g>
 
-  <path class="fig-line" d="M84 36 H100" />
-  <path class="fig-line" d="M176 36 L202 29" /><path class="fig-line" d="M176 36 L202 93" />
+  <path class="fig-line" d="M90 36 H98" />
+  <path class="fig-line" d="M180 36 L202 29" /><path class="fig-line" d="M180 36 L202 93" />
   <path class="fig-line" d="M294 29 H318 V160" /><path class="fig-line" d="M294 93 H318" />
-  <g class="interrupted" data-beat="3" data-until="4"><path class="fig-line" d="M176 36 L202 61" /><path class="fig-line" d="M294 61 H318" /></g>
+  <g class="interrupted" data-beat="3" data-until="4"><path class="fig-line" d="M180 36 L202 61" /><path class="fig-line" d="M294 61 H318" /></g>
   <g class="flow" data-beat="1" data-until="5">
     <circle class="fig-dot flow-dot d-in" r="3" /><circle class="fig-dot flow-dot d-in later" r="3" />
     <circle class="fig-dot flow-dot d-w1" r="3" /><circle class="fig-dot flow-dot d-w3" r="3" />
@@ -49,10 +49,10 @@ import Figure from "./Figure.astro";
 </Figure>
 
 <style>
-  .d-in { offset-path: path("M84 36 H100"); }
-  .d-w1 { offset-path: path("M176 36 L202 29"); }
-  .d-w2 { offset-path: path("M176 36 L202 61"); }
-  .d-w3 { offset-path: path("M176 36 L202 93"); }
+  .d-in { offset-path: path("M90 36 H98"); }
+  .d-w1 { offset-path: path("M180 36 L202 29"); }
+  .d-w2 { offset-path: path("M180 36 L202 61"); }
+  .d-w3 { offset-path: path("M180 36 L202 93"); }
   .d-o1 { offset-path: path("M294 29 H318 V160"); }
   .d-o2 { offset-path: path("M294 61 H318 V160"); }
   .d-o3 { offset-path: path("M294 93 H318 V160"); }

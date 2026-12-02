@@ -110,7 +110,8 @@ for (const width of [320, 375, 768, 1280]) {
         const fig = svg.closest("figure")?.dataset.fig;
         const view = (svg as SVGSVGElement).viewBox.baseVal;
         const rects = [...svg.querySelectorAll<SVGGElement>(".node")].map((node) => ({ node, box: node.querySelector("rect")!.getBBox() }));
-        const inside = (t: DOMRect, r: DOMRect) => t.x >= r.x - 0.5 && t.y >= r.y - 0.5 && t.x + t.width <= r.x + r.width + 0.5 && t.y + t.height <= r.y + r.height + 0.5;
+        // Inside its box with a little room on either side (4 units), not set against its edge.
+        const inside = (t: DOMRect, r: DOMRect) => t.x >= r.x + 4 && t.y >= r.y - 0.5 && t.x + t.width <= r.x + r.width - 4 && t.y + t.height <= r.y + r.height + 0.5;
         return [...svg.querySelectorAll<SVGTextElement>("text")].flatMap((text) => {
           const t = text.getBBox();
           const label = `${fig}: "${text.textContent}"`;
@@ -118,7 +119,7 @@ for (const width of [320, 375, 768, 1280]) {
           const own = text.closest<SVGGElement>(".node");
           if (own) {
             const box = own.querySelector("rect")!.getBBox();
-            return inside(t, box) ? [] : [`${label} leaves its box`];
+            return inside(t, box) ? [] : [`${label} touches or leaves its box`];
           }
           const hit = rects.find(({ box }) => t.x < box.x + box.width && box.x < t.x + t.width && t.y < box.y + box.height && box.y < t.y + t.height);
           return hit ? [`${label} runs into a box`] : [];
