@@ -200,7 +200,21 @@ test("the figure is drawn large: labels 17px or more on a desktop", async ({ pag
   for (const { fig, px } of sizes) expect(px, fig).toBeGreaterThanOrEqual(17);
 });
 
-for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+test("on a phone a card read stays as it moves up and fades once under the figure", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const beat = (n: number) => page.locator(`[data-story="ai-1"] .beat[data-beat="${n}"]`);
+  const opacity = (n: number) => beat(n).evaluate((el) => Number(getComputedStyle(el).opacity));
+  // Just after the next card takes over, the one read is still there, above it.
+  await beatToTrigger(page, "ai-1", 3);
+  await expect(beat(2)).toHaveClass(/is-past/);
+  expect(await opacity(2)).toBeGreaterThan(0.9);
+  // Once it is well under the figure (its top at 20% of the screen), it is gone.
+  await beat(2).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.2, behavior: "instant" }));
+  await expect.poll(() => opacity(2)).toBeLessThan(0.05);
+});
+
+for (const [width, height] of [[1280, 800]] as const) {
   test(`beat cards slide up; the ones read fade away (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
