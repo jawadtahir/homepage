@@ -27,7 +27,7 @@ text lives in two files, so no code changes are needed to edit it:
   show instead),
   `chapters` (work and study together, teaching in the notes; shown newest first by
   each entry's `end`, `YYYY-MM` or `present`; each chapter's `place` and `years`
-  read "Place · years"; an entry's optional `highlight` is shown as a red-pencil
+  read "Place · years"; an entry's optional `highlight` is shown as a green
   chip), `contact_line`, links, the meta `description`, and the
   operator's address for the legal pages
 - `public/cv.pdf`: the CV, linked at the end of the Journey and served at
@@ -55,7 +55,13 @@ Facts come from the CV. Each story has a figure in `src/components/figures/`
 (listed by layer in `index.ts`, framed by `Figure.astro`, 340 units wide): inline SVG
 coloured only through the `.fig-*` classes in `src/styles/global.css`, so it follows
 the light and dark themes; never give it `style=""` attributes (the
-Content-Security-Policy blocks them). Colours are in `src/styles/tokens.css`. Every
+Content-Security-Policy blocks them). Colours are in `src/styles/tokens.css`: paper
+in the light theme, a terminal in the dark one (it follows the visitor's system),
+monospace headings over serif text, and two tones that mean something. Red pencil
+marks failure and emphasis; green marks what works, what is current and what can
+be clicked. In a figure, a note about something that works (a test passing, a
+service still up) takes `fig-ok` next to `fig-note`; `tests/theme.spec.ts` checks
+the meaning and the contrast of both tones in both themes. Every
 figure is drawn in its final frame and its story is marked up, not scripted:
 `data-beat="n"` elements appear at beat n (a path with `data-draw` is also drawn
 along its stroke); `class="transient" data-beat="n" data-until="m"` elements (a
@@ -80,15 +86,18 @@ The figures move for every visitor, including those who ask for reduced motion
 GSAP (with ScrollTrigger and MotionPathPlugin), bundled into `/_astro/` like every
 script; the Content-Security-Policy allows GSAP's CSSOM style writes, and
 `tests/motion.spec.ts` checks this under the real policy from `nginx.conf`. A
-story's figure stays in view with CSS `position: sticky` while its beats scroll
-past: beside them on wide and short screens, above them on phones held upright (full
-width, at most 62% of the screen height). The story's current beat is the number of beats whose top has
-passed the trigger line, at 55% of the screen height (95% on phones, below the
-figure). On screens at most 500px tall (a phone held sideways) the figure stays in
-view beside its beats, as on wide screens. Moving on by one beat plays that beat's
+story is a scene (`Story.astro`): its figure, as large as the screen allows, stays in
+view with CSS `position: sticky` while its beats slide up from below as cards: beside
+it on wide and short screens (a phone held sideways), over its lower part on phones
+held upright (full width, at most 72% of the screen height). The story's current
+beat is the number of cards whose top has passed the trigger line, at 55% of the
+screen height (78% on phones held upright). Cards already read fade away. From the
+last beat on, the story's link is pinned to the bottom of the screen until the scene
+ends; then the next story rises over the scene on opaque paper while the figure
+fades away (a CSS scroll-driven animation). Moving on by one beat plays that beat's
 transition, and scrolling back reverses it. A bigger jump (a fast scroll, a link, a
 reload) sets the state at once without replaying. Only one story animates at a
-time, and flows run only while their story is on screen. Nothing is pinned. Each
+time, and flows run only while their story is on screen. No GSAP pinning: CSS sticky only. Each
 story carries `data-beat-current` and `data-animating` for the tests, and its
 current beat gets `.is-current`. The gauge marks the layer whose top has passed
 the middle of the screen. The script only sets the starting states, so without it

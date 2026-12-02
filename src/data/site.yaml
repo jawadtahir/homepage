@@ -85,7 +85,7 @@ stack:
           - A reranker scores them. Weak matches are cut, and a requirement with no evidence is flagged as a gap instead of being invented.
           - An LLM drafts each role's bullets from the evidence that survived.
           - Grounding checks every name, tool and number against its source, and drops what it cannot find.
-        link: { label: Read more about my current AI work on my blog, url: "https://blog.jawadtahir.de/" }
+        link: { label: Read the blog, url: "https://blog.jawadtahir.de/" }
   - id: data
     name: Data
     short: stream processing
@@ -105,7 +105,7 @@ stack:
           - PGVal compares every event that went in with what came out.
           - Was the promise kept, and what did the failure cost? Three widely used stream processors went through this.
         venue: VLDB '25
-        link: { label: How reliable are streams?, url: "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf" }
+        link: { label: Read the paper, url: "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf" }
   - id: platform
     name: Platform
     short: benchmarking and grading platforms
@@ -123,7 +123,7 @@ stack:
           - It measures each one and publishes the results.
           - Sharing the cluster raised resource efficiency by 50%.
         venue: ACM DEBS
-        link: { label: "Challenger 2.0: A Step Towards Automated Deployments and Resilient Solutions", url: "https://doi.org/10.1145/3629104.3666027" }
+        link: { label: Read the paper, url: "https://doi.org/10.1145/3629104.3666027" }
       - kind: researched
         title: "pTA: grading code by breaking it"
         intro: >-
@@ -136,7 +136,7 @@ stack:
           - It checks whether the submission still gives correct answers.
           - The student gets a grade, with feedback on fault tolerance.
         venue: ACM DataEd '23
-        link: { label: "pTA: A Programmable Teaching Assistant for Lab Courses", url: "https://doi.org/10.1145/3596673.3596975" }
+        link: { label: Read the paper, url: "https://doi.org/10.1145/3596673.3596975" }
   - id: network
     name: Network
     short: Kafka under network faults
@@ -153,7 +153,7 @@ stack:
           - The chart shows how throughput reacts.
           - The fault clears, and the measurements show how the broker recovers.
         venue: ACM Middleware Demos and Posters
-        link: { label: Benchmarking Apache Kafka under Network Faults, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
+        link: { label: Find it on Google Scholar, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
   - id: hardware
     name: Hardware
     short: my own HA cluster

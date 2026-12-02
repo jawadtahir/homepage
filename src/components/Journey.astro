@@ -101,12 +101,12 @@ const phoneAt = { above: -96, below: 52 } as const;
   .flight-map { display: block; width: 100%; height: auto; margin: 0 0 .6rem; overflow: visible; }
   .land { fill: none; stroke: var(--rule-soft); stroke-width: 4.2; stroke-linecap: round; }
   .leg-reveal { fill: none; stroke: #fff; stroke-width: 10; }
-  .leg-line { fill: none; stroke: var(--pencil-mark); stroke-width: 2.6; stroke-dasharray: 9 7; stroke-linecap: round; }
-  .pin { fill: var(--pencil-mark); stroke: var(--paper); stroke-width: 3; }
-  .city-marker[data-kind="visit"] .pin { fill: var(--paper); stroke: var(--pencil-mark); stroke-width: 2.5; stroke-dasharray: 4 3; }
-  .pin-ring { fill: none; stroke: var(--pencil-mark); stroke-width: 2.5; }
+  .leg-line { fill: none; stroke: var(--ok-mark); stroke-width: 2.6; stroke-dasharray: 9 7; stroke-linecap: round; }
+  .pin { fill: var(--ok-mark); stroke: var(--paper); stroke-width: 3; }
+  .city-marker[data-kind="visit"] .pin { fill: var(--paper); stroke: var(--ok-mark); stroke-width: 2.5; stroke-dasharray: 4 3; }
+  .pin-ring { fill: none; stroke: var(--ok-mark); stroke-width: 2.5; }
   .city-label { font: 700 17px var(--serif); fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
-  .city-year { font: 600 13px var(--mono); fill: var(--pencil); letter-spacing: .06em; }
+  .city-year { font: 600 13px var(--mono); fill: var(--ok); letter-spacing: .06em; }
   .plane { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; stroke-linejoin: round; opacity: 0; }
   /* Phones: fewer names, drawn large enough to read at the map's small scale (the map is about a
      third of its size on a 375px screen); wide screens: "City year" by every dot. */
@@ -121,9 +121,9 @@ const phoneAt = { above: -96, below: 52 } as const;
 
   .chapters { list-style: none; margin: 0; padding: 0; }
   .cv { margin: 1.2rem 0 0; }
-  .cv a { display: inline-block; padding: .55rem .95rem; border: 1px solid var(--pencil); border-radius: 3px;
-          color: var(--pencil); font-weight: 600; font-size: 1.05em; transition: background-color .2s, color .2s; }
-  .cv a:hover { background: var(--pencil); color: var(--on-ink); }
+  .cv a { display: inline-block; padding: .55rem .95rem; border: 1px solid var(--ok); border-radius: 3px;
+          color: var(--ok); font-weight: 600; font-size: 1.05em; transition: background-color .2s, color .2s; }
+  .cv a:hover { background: var(--ok); color: var(--on-ink); }
   .chapter { display: grid; grid-template-columns: 15rem 1fr; gap: 2.5rem; padding: 1.4rem 0 .4rem; border-top: 1px solid var(--rule-soft); }
   .chapter:first-child { border-top: 1px solid var(--ink); }
   /* The chapter's start year, a small red-pencil outline above the place: an accent, not the
@@ -131,22 +131,22 @@ const phoneAt = { above: -96, below: 52 } as const;
   .chapter-year { display: block; margin: 0 0 .15rem; font: 800 1.6rem/1 var(--serif); letter-spacing: -.01em;
                   color: transparent; -webkit-text-stroke: 1px var(--pencil-mark); }
   .place { margin: 0; color: var(--muted); }
-  h3 { margin: .35rem 0 0; font: 700 1.55rem/1.2 var(--serif); letter-spacing: -.01em; }
+  h3 { margin: .35rem 0 0; font: 600 1.5rem/1.2 var(--display); letter-spacing: -.02em; }
 
   /* The timeline: a rule with a dot for each entry, by kind: work filled, study a ring, a visit
      a dashed ring. */
-  .entries { list-style: none; margin: 0; padding: 0 0 0 1.6rem; border-left: 2px solid var(--pencil-mark); }
+  .entries { list-style: none; margin: 0; padding: 0 0 0 1.6rem; border-left: 2px solid var(--ok-mark); }
   .entry { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1.5rem; padding-bottom: 1.2rem; line-height: 1.4; }
   .entry::before { content: ""; position: absolute; left: calc(-1.6rem - 7px); top: .35em; width: 12px; height: 12px;
-                   border-radius: 50%; background: var(--paper); border: 2px solid var(--pencil-mark); }
-  .entry[data-kind="work"]::before { background: var(--pencil-mark); }
+                   border-radius: 50%; background: var(--paper); border: 2px solid var(--ok-mark); }
+  .entry[data-kind="work"]::before { background: var(--ok-mark); }
   .entry[data-kind="visit"]::before { border-style: dashed; }
   .what b { display: block; font-weight: 600; }
   .org { display: block; color: var(--ink-soft); }
   .note { display: block; margin-top: .15rem; color: var(--muted); font-size: .92em; }
-  /* A standout, marked in red pencil. */
-  .chip { display: inline-block; margin-top: .45rem; padding: .15rem .55rem; border: 1px solid var(--pencil-mark); border-radius: 999px;
-          background: var(--sheet); color: var(--pencil); font: 600 13px/1.4 var(--mono); }
+  /* A standout, marked in green: something that went well. */
+  .chip { display: inline-block; margin-top: .45rem; padding: .15rem .55rem; border: 1px solid var(--ok-mark); border-radius: 999px;
+          background: var(--sheet); color: var(--ok); font: 600 13px/1.4 var(--mono); }
   .chip::before { content: "★ "; }
   .meta { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
   .when { font: 13px/1.3 var(--mono); color: var(--muted); white-space: nowrap; }

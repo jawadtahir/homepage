@@ -88,7 +88,7 @@ test("each layer tells the story agreed for it", () => {
 });
 
 test("the AI story points to the blog for more", () => {
-  expect(layer("ai").stories[0].link).toEqual({ label: "Read more about my current AI work on my blog", url: site.links.blog });
+  expect(layer("ai").stories[0].link).toEqual({ label: "Read the blog", url: site.links.blog });
 });
 
 test("the headline and the availability line", () => {
@@ -100,4 +100,9 @@ test("the headline and the availability line", () => {
   expect(site.availability).toMatch(/FDE/);
   expect(site.availability).toMatch(/consulting/);
   expect(site.links.cv).toBe("https://cv.jawadtahir.de/");
+});
+
+test("story links say what they lead to, briefly", () => {
+  const labels = site.stack.flatMap((layer) => layer.stories.flatMap((s) => (s.link ? [s.link.label] : [])));
+  expect(labels).toEqual(["Try AIRel", "Read the blog", "Read the paper", "Read the paper", "Read the paper", "Find it on Google Scholar"]);
 });

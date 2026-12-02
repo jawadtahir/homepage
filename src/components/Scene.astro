@@ -17,6 +17,11 @@ const { layer, n } = Astro.props;
 
 <style>
   .scene { padding: 2.2rem 0 1rem; border-top: 1px solid var(--rule-soft); }
+  /* The next layer rises over the end of the last scene, like the next story (Story.astro). */
+  .scene + .scene { position: relative; z-index: 3; background: var(--paper); margin-top: calc(-45vh + 5rem); }
+  /* A strip of paper above its divider, so the divider never runs into the fading figure. */
+  .scene + .scene::before { content: ""; position: absolute; left: 0; right: 0; top: calc(-1.5rem - 1px); height: 1.5rem; background: var(--paper); }
+  @media (max-width: 720px) { .scene + .scene { margin-top: calc(-40vh + 5rem); } }
   .scene-label { margin: 0; }
   .scene-label b { color: var(--pencil); font-weight: 600; }
   /* A link to a layer must not hide its label under the phone's gauge strip. */

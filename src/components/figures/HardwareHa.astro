@@ -14,13 +14,13 @@ import Figure from "./Figure.astro";
   <path class="fig-line" d="M170 18 L54 28" /><path class="fig-line" d="M170 18 V28" /><path class="fig-line" d="M170 18 L286 28" />
 
   <g data-beat="2">
-    <path class="fig-line fig-note fig-dashed" d="M54 74 V100" /><path class="fig-line fig-note fig-dashed" d="M170 74 V100" /><path class="fig-line fig-note fig-dashed" d="M286 74 V100" />
-    <path class="fig-line fig-note fig-dashed" d="M8 100 H332" />
-    <path class="fig-line fig-note fig-dashed" d="M86 100 V140" /><path class="fig-line fig-note fig-dashed" d="M254 100 V140" />
+    <path class="fig-line fig-note fig-ok fig-dashed" d="M54 74 V100" /><path class="fig-line fig-note fig-ok fig-dashed" d="M170 74 V100" /><path class="fig-line fig-note fig-ok fig-dashed" d="M286 74 V100" />
+    <path class="fig-line fig-note fig-ok fig-dashed" d="M8 100 H332" />
+    <path class="fig-line fig-note fig-ok fig-dashed" d="M86 100 V140" /><path class="fig-line fig-note fig-ok fig-dashed" d="M254 100 V140" />
   </g>
   <g data-beat="1"><rect class="fig-mask" x="58" y="81" width="224" height="16" />
-    <text class="fig-note" x="170" y="92" text-anchor="middle">highly available control plane</text></g>
-  <text class="fig-note" data-beat="2" x="170" y="120" text-anchor="middle">secure network</text>
+    <text class="fig-note fig-ok" x="170" y="92" text-anchor="middle">highly available control plane</text></g>
+  <text class="fig-note fig-ok" data-beat="2" x="170" y="120" text-anchor="middle">secure network</text>
   <g class="node"><rect class="fig-box" data-beat="2" data-focus="2" x="8" y="140" width="156" height="60" /><text data-beat="2" x="16" y="160">on-prem workers</text><text class="fig-muted" data-beat="2" x="16" y="180">with the GPU</text></g>
   <g class="node"><rect class="fig-box" data-beat="2" data-focus="2" x="176" y="140" width="156" height="60" /><text data-beat="2" x="184" y="160">cloud workers</text><text class="fig-muted" data-beat="2" x="184" y="180">apps: AIRel · blog</text></g>
   <g class="node"><rect class="fig-box" data-beat="3" data-focus="3" x="8" y="212" width="324" height="36" /><text data-beat="3" x="16" y="235">storage replicated across nodes</text></g>
@@ -32,8 +32,8 @@ import Figure from "./Figure.astro";
     <rect class="fig-mask" x="40" y="80" width="260" height="16" />
     <text class="fig-note" x="170" y="92" text-anchor="middle">cloud B down</text>
   </g>
-  <text class="fig-note transient" data-beat="5" data-until="6" x="170" y="292" text-anchor="middle">still serving through A and C</text>
-  <text class="fig-note" data-beat="6" x="170" y="292" text-anchor="middle">B rejoined: all three up</text>
+  <text class="fig-note fig-ok transient" data-beat="5" data-until="6" x="170" y="292" text-anchor="middle">still serving through A and C</text>
+  <text class="fig-note fig-ok" data-beat="6" x="170" y="292" text-anchor="middle">B rejoined: all three up</text>
 
   <!-- Packets into the clouds from beat 1; on to the workers once the network is drawn (beat 2). -->
   <g class="flow" data-beat="1">

@@ -27,6 +27,8 @@ const head = [n && (/^\d+$/.test(n) ? `§${n}` : n), label, when].filter(Boolean
   section { padding: 3.5rem 0 1rem; }
   .section-label { border-top: 2px solid var(--ink); padding-top: .7rem; margin: 0 0 .6rem; color: var(--ink-soft); }
   .section-label b { color: var(--pencil); }
-  .section-title { font: 700 clamp(1.6rem, 3.2vw, 2.2rem)/1.15 var(--serif); letter-spacing: -.01em; color: var(--ink);
+  /* A prompt before each section's title, like a command at a terminal. */
+  .section-title::before { content: "$ " / ""; color: var(--ok-mark); }
+  .section-title { font: 600 clamp(1.4rem, 2.8vw, 1.9rem)/1.2 var(--display); letter-spacing: -.02em; color: var(--ink);
                    text-transform: none; margin: 0 0 1.4rem; max-width: 30ch; }
 </style>

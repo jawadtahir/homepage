@@ -10,8 +10,8 @@ const site = parse(readFileSync("src/data/site.yaml", "utf8")) as Site;
 const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
 const STORIES = site.stack.flatMap((layer) => layer.stories.map((story, i) => ({ id: `${layer.id}-${i + 1}`, layer, story })));
 
-/** Where a beat triggers: 55% of the screen height beside the figure, 95% below it (phones held upright). */
-const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 && window.innerHeight > 500 ? 0.95 : 0.55));
+/** Where a beat triggers: 55% of the screen height beside the figure, 78% over it (phones held upright). */
+const triggerLine = (page: Page) => page.evaluate(() => window.innerHeight * (window.innerWidth <= 720 && window.innerHeight > 500 ? 0.78 : 0.55));
 
 /** Scroll so a beat's top sits on the trigger line. */
 async function beatToTrigger(page: Page, story: string, n: number) {
@@ -161,17 +161,131 @@ test("the figure stays in view beside its beats", async ({ page }) => {
   }
 });
 
-test("on a phone the figure sits above the beats", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
+test("on a phone the figure fills the screen's width and its cards slide over it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const figure = page.locator('[data-story="data-1"] .story-fig');
   expect(await figure.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
   for (let n = 1; n <= 6; n++) {
     await beatToTrigger(page, "data-1", n);
     const box = (await figure.boundingBox())!;
-    expect(box.height).toBeLessThanOrEqual(800 * 0.62 + 1);
-    const beat = (await page.locator(`[data-story="data-1"] .beat[data-beat="${n}"]`).boundingBox())!;
-    expect(overlaps(box, beat), `beat ${n}`).toBe(false);
+    expect(box.width, `beat ${n}`).toBeGreaterThanOrEqual(390 * 0.95);
+    expect(box.y, `beat ${n}`).toBeGreaterThanOrEqual(0);
+    expect(box.height, `beat ${n}`).toBeLessThanOrEqual(844 * 0.72 + 1);
+    // The cards are stacked on top of the figure, not under it.
+    const cards = page.locator('[data-story="data-1"] .scene-text');
+    const [z1, z2] = await Promise.all([cards.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0), figure.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0)]);
+    expect(z1, `beat ${n}`).toBeGreaterThan(z2);
+  }
+});
+
+test("the figure is drawn large: labels 17px or more on a desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const sizes = await page.locator(".story figure.fig").evaluateAll((figs) =>
+    figs.map((fig) => {
+      const text = fig.querySelector<SVGTextElement>("svg text")!;
+      return { fig: (fig as HTMLElement).dataset.fig, px: parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM()!.a };
+    }),
+  );
+  for (const { fig, px } of sizes) expect(px, fig).toBeGreaterThanOrEqual(17);
+});
+
+for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+  test(`beat cards slide up; the ones read fade away (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const beat = (n: number) => page.locator(`[data-story="ai-1"] .beat[data-beat="${n}"]`);
+    // Before the story, its first card is still below the screen: it will slide up.
+    await page.locator('[data-story="ai-1"] h3').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "instant" }));
+    expect((await beat(1).boundingBox())!.y).toBeGreaterThanOrEqual(height * 0.6);
+    await beatToTrigger(page, "ai-1", 3);
+    await expect(beat(3)).toHaveClass(/is-current/);
+    for (const n of [1, 2]) {
+      await expect(beat(n)).toHaveClass(/is-past/);
+      await expect.poll(() => beat(n).evaluate((el) => Number(getComputedStyle(el).opacity)), { message: `beat ${n}` }).toBeLessThan(0.05);
+    }
+    for (const n of [3, 4]) expect(await beat(n).evaluate((el) => getComputedStyle(el).opacity), `beat ${n}`).toBe("1");
+  });
+}
+
+for (const [width, height] of [[1280, 800], [390, 844], [375, 667]] as const) {
+  test(`the current card is fully on screen until the next takes over (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const line = await triggerLine(page);
+    for (const story of ["data-1", "ai-1"]) {
+      const beats = await page.locator(`[data-story="${story}"] .beat`).count();
+      for (let n = 1; n < beats; n++) {
+        // The last moment beat n is current: beat n+1 just short of the trigger line.
+        await page.locator(`[data-story="${story}"] .beat[data-beat="${n + 1}"]`).evaluate((el, line) => {
+          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - line - 2, behavior: "instant" });
+        }, line);
+        const box = (await page.locator(`[data-story="${story}"] .beat[data-beat="${n}"]`).boundingBox())!;
+        expect(box.y, `${story} beat ${n}`).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height, `${story} beat ${n}`).toBeLessThanOrEqual(height + 1);
+      }
+    }
+  });
+}
+
+for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+  test(`as a scene ends, the next story rises over its fading figure (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    // Within a layer (platform-1 → platform-2) and across layers (product-1 → the AI layer).
+    for (const [story, next] of [["platform-1", '[data-story="platform-2"]'], ["product-1", "#layer-ai"]] as const) {
+      const fig = page.locator(`[data-story="${story}"] .story-fig`);
+      const nextEl = page.locator(next);
+      // The next story covers what it rises over: on top, on opaque paper.
+      const [zNext, bg] = await nextEl.evaluate((el) => [Number(getComputedStyle(el).zIndex) || 0, getComputedStyle(el).backgroundColor]);
+      expect(zNext, next).toBeGreaterThan(0);
+      expect(bg, next).not.toMatch(/rgba\(.*, 0\)|transparent/);
+      // It starts a clear gap below the scene's link...
+      const link = page.locator(`[data-story="${story}"] .story-link`);
+      const [l, n] = await Promise.all([link.boundingBox(), nextEl.boundingBox()]);
+      expect(n!.y - (l!.y + l!.height), `${story}: gap below its link`).toBeGreaterThanOrEqual(64);
+      // ...and by the time its top is in the upper half of the screen, the old figure is gone.
+      await nextEl.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.4, behavior: "instant" }));
+      await expect.poll(() => fig.evaluate((el) => Number(getComputedStyle(el).opacity)), { message: story }).toBeLessThan(0.1);
+    }
+  });
+}
+
+for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+  test(`a rising story's divider keeps a little paper above it (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const fig = page.locator('[data-story="product-1"] .story-fig');
+    const next = page.locator("#layer-ai");
+    // Bring the divider (the next layer's top edge) up through the figure's lower half.
+    await page.locator('[data-story="product-1"] .story-link').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.5, behavior: "instant" }));
+    const box = (await fig.boundingBox())!;
+    for (const frac of [0.95, 0.8, 0.65]) {
+      await next.evaluate((el, y) => window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" }), box.y + box.height * frac);
+      const above = await next.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top - 12);
+        return hit?.closest(".story-fig") ? "figure" : "paper";
+      });
+      expect(above, `divider at ${frac} of the figure`).toBe("paper");
+    }
+  });
+}
+
+test("as a story ends its figure fades away", async ({ page }) => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const fig = page.locator('[data-story="product-1"] .story-fig');
+    await beatToTrigger(page, "product-1", 6);
+    expect(await fig.evaluate((el) => Number(getComputedStyle(el).opacity)), reducedMotion).toBeGreaterThan(0.95);
+    // The story body's end a third of the screen above the bottom: the figure is mostly gone.
+    await page.locator('[data-story="product-1"] .story-body').evaluate((el) => {
+      window.scrollTo({ top: el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.6, behavior: "instant" });
+    });
+    await expect.poll(() => fig.evaluate((el) => Number(getComputedStyle(el).opacity)), { message: reducedMotion }).toBeLessThan(0.5);
   }
 });
 
@@ -195,26 +309,6 @@ for (const [width, height] of [[1366, 650], [375, 667], [320, 640], [320, 568], 
 
 // 375×553 is an iPhone SE in Safari with its toolbars showing. A 320×568 screen (iPhone 5/SE 2016) is too
 // short for a beat beside a figure whose labels are readable: the labels win (mobile.spec.ts).
-for (const [width, height] of [[375, 800], [375, 667], [375, 553], [320, 640]] as const) {
-  test(`on a phone the current beat stays readable until the next takes over (${width}×${height})`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    const line = await triggerLine(page);
-    for (const story of ["data-1", "ai-1"]) {
-      const beats = await page.locator(`[data-story="${story}"] .beat`).count();
-      for (let n = 1; n < beats; n++) {
-        // The last moment beat n is current: beat n+1 just short of the trigger line.
-        await page.locator(`[data-story="${story}"] .beat[data-beat="${n + 1}"]`).evaluate((el, line) => {
-          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - line - 2, behavior: "instant" });
-        }, line);
-        const figure = (await page.locator(`[data-story="${story}"] .story-fig`).boundingBox())!;
-        const beat = (await page.locator(`[data-story="${story}"] .beat[data-beat="${n}"]`).boundingBox())!;
-        expect(beat.y, `${story} beat ${n} under the figure`).toBeGreaterThanOrEqual(figure.y + figure.height - 1);
-      }
-    }
-  });
-}
-
 test("Data 1's crash line stays clear of the throughput chart", async ({ page }) => {
   await page.goto("/");
   const crossings = await page.locator('[data-fig="data-1"] svg').evaluate((svg) => {
@@ -251,15 +345,74 @@ test("stories and the hero have the right accessible names", async ({ page }) =>
 
 
 for (const [width, height] of [[1280, 800], [390, 844], [740, 360]] as const) {
-  test(`a story's link keeps its distance from the figure (${width}×${height})`, async ({ page }) => {
+  test(`a story's link waits for the last beat, then is pinned to the bottom of the screen (${width}×${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    for (const link of await page.locator(".story-link").all()) {
-      // Bring the link onto the screen: the sticky figure has come to rest at the end of its story.
-      await link.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.8, behavior: "instant" }));
-      const story = link.locator("xpath=ancestor::div[contains(@class, 'story')][1]");
-      const [fig, box] = await Promise.all([story.locator(".story-fig").boundingBox(), link.boundingBox()]);
-      expect(box!.y - (fig!.y + fig!.height), (await story.getAttribute("data-story")) ?? undefined).toBeGreaterThanOrEqual(31);
+    for (const story of await page.locator(".story:has(.story-link)").all()) {
+      const id = (await story.getAttribute("data-story"))!;
+      const link = story.locator(".story-link");
+      const beats = await story.locator(".beat").count();
+      const opacity = () => link.evaluate((el) => Number(getComputedStyle(el).opacity));
+      // Out of sight while the earlier beats play (still reachable by keyboard and screen readers)...
+      await beatToTrigger(page, id, beats - 1);
+      await expect.poll(opacity, { message: `${id} before its last beat` }).toBe(0);
+      // ...then, from the last beat on, pinned to the bottom of the screen.
+      await beatToTrigger(page, id, beats);
+      await expect.poll(opacity, { message: `${id} at its last beat` }).toBe(1);
+      const box = (await link.boundingBox())!;
+      expect(height - (box.y + box.height), `${id}: off the bottom`).toBeGreaterThanOrEqual(0);
+      expect(height - (box.y + box.height), `${id}: off the bottom`).toBeLessThanOrEqual(40);
+      // On screen beside the figure, it never covers it (on a phone held upright cards and link
+      // slide over the figure by design).
+      const sideBySide = width > 720 || height <= 500;
+      const fig = (await story.locator(".story-fig").boundingBox())!;
+      if (sideBySide) expect(overlaps(fig, box), `${id}: over the figure`).toBe(false);
     }
   });
 }
+
+test("a story's link shows as soon as it has keyboard focus", async ({ page }) => {
+  await page.goto("/");
+  const link = page.locator('[data-story="product-1"] .story-link a');
+  await link.focus();
+  await expect.poll(() => link.evaluate((el) => Number(getComputedStyle(el.closest(".story-link")!).opacity))).toBe(1);
+});
+
+test("before its last beat, a story's link is still in the page for screen readers and the Tab key", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await beatToTrigger(page, "product-1", 2);
+  const story = page.locator('[data-story="product-1"]');
+  // Screen readers: in the accessibility tree, by its name.
+  await expect(story.getByRole("link", { name: /Try AIRel/ })).toHaveCount(1);
+  // Keyboard: Tab from the element before it lands on it, and it shows.
+  await story.locator(".story-link a").evaluate((link) => {
+    const all = [...document.querySelectorAll<HTMLElement>("a[href], button, [tabindex]:not([tabindex='-1'])")];
+    all[all.indexOf(link as HTMLElement) - 1].focus();
+  });
+  await page.keyboard.press("Tab");
+  await expect(story.locator(".story-link a")).toBeFocused();
+  await expect.poll(() => story.locator(".story-link").evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+});
+
+for (const width of [1280, 390]) {
+  test(`a story's venue chip sits below its link (${width}px)`, async ({ browser }) => {
+    // Without the script every link shows, so each one can be measured where it stands.
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    await page.goto("/");
+    for (const row of await page.locator(".story-link:has(.venue):has(a)").all()) {
+      const [venue, link] = await Promise.all([row.locator(".venue").boundingBox(), row.locator("a").boundingBox()]);
+      expect(venue!.y, await row.locator(".venue").textContent() ?? "").toBeGreaterThanOrEqual(link!.y + link!.height);
+    }
+    await context.close();
+  });
+}
+
+test("without the script a story's link is always shown", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  for (const link of await page.locator(".story-link").all()) expect(await link.evaluate((el) => getComputedStyle(el).visibility)).toBe("visible");
+  await context.close();
+});
