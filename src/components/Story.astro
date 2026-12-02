@@ -83,7 +83,9 @@ const id = `${layer}-${index + 1}`;
   .story-fig { animation: scene-out linear both; }
   .story-fig.story-fig { animation-timeline: --scene; animation-range: cover calc(100% - 116vh) cover calc(100% - 71vh); }
   @keyframes scene-out { to { opacity: 0; } }
-  @keyframes beat-out { to { opacity: 0; } }
+  /* An explicit start: a card read is opacity 0 underneath (.is-past), which an implicit `from`
+     would take. */
+  @keyframes beat-out { from { opacity: 1; } to { opacity: 0; } }
 
   /* The scene's way out: 45vh after the last card, and sticky to the bottom of the screen, so from
      the last beat (when the script shows it) it is pinned there until the scene ends. */
