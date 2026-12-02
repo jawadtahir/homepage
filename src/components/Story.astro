@@ -83,6 +83,7 @@ const id = `${layer}-${index + 1}`;
   .story-fig { animation: scene-out linear both; }
   .story-fig.story-fig { animation-timeline: --scene; animation-range: cover calc(100% - 116vh) cover calc(100% - 71vh); }
   @keyframes scene-out { to { opacity: 0; } }
+  @keyframes beat-out { to { opacity: 0; } }
 
   /* The scene's way out: 45vh after the last card, and sticky to the bottom of the screen, so from
      the last beat (when the script shows it) it is pinned there until the scene ends. */
@@ -117,6 +118,11 @@ const id = `${layer}-${index + 1}`;
     .scene-text { grid-area: 1 / 1; z-index: 1; }
     .story-link { margin-top: 40vh; }
     .beat { margin-bottom: 1.25rem; }
+    /* A card read stays as it moves up, and fades only once it is under the figure: from when its
+       top is at 45% of the screen until it is at 25% (for every visitor, like the figure's fade).
+       This overrides the fade on .is-past. Its own rule, as for the figure's fade. */
+    .beat { animation: beat-out linear both; }
+    .beat.beat { animation-timeline: view(); animation-range: cover 55vh cover 75vh; }
     /* The room after the scene text is 40vh here; the scene's end lies about 27vh below the next
        story's top. */
     .story + .story { margin-top: calc(-40vh + 5rem); }
@@ -134,7 +140,7 @@ const id = `${layer}-${index + 1}`;
     .story-body { padding-bottom: 45vh; }
     .scene-text { grid-area: 1 / 2; }
     .story-link { margin-top: 45vh; }
-    .beat { margin: 0 0 30vh; }
+    .beat { margin: 0 0 30vh; animation: none; }
     .beat:first-child { margin-top: 60vh; }
   }
 </style>
