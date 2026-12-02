@@ -126,10 +126,10 @@ const phoneAt = { above: -96, below: 52 } as const;
   .cv a:hover { background: var(--ok); color: var(--on-ink); }
   .chapter { display: grid; grid-template-columns: 15rem 1fr; gap: 2.5rem; padding: 1.4rem 0 .4rem; border-top: 1px solid var(--rule-soft); }
   .chapter:first-child { border-top: 1px solid var(--ink); }
-  /* The chapter's start year, a small red-pencil outline above the place: an accent, not the
-     headline (the chapter's title leads). */
-  .chapter-year { display: block; margin: 0 0 .15rem; font: 800 1.6rem/1 var(--serif); letter-spacing: -.01em;
-                  color: transparent; -webkit-text-stroke: 1px var(--pencil-mark); }
+  /* The chapter's start year above the place, in the headings' monospace and solid red pencil: an
+     accent, not the headline (the chapter's title leads). */
+  .chapter-year { display: block; margin: 0 0 .35rem; font: 600 1.1rem/1 var(--mono); letter-spacing: .02em;
+                  color: var(--pencil); }
   .place { margin: 0; color: var(--muted); }
   h3 { margin: .35rem 0 0; font: 600 1.5rem/1.2 var(--display); letter-spacing: -.02em; }
 
