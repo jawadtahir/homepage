@@ -131,12 +131,15 @@ const id = `${layer}-${index + 1}`;
     .story + .story { margin-top: calc(-40vh + 5rem); }
     .story-fig.story-fig { animation-range: cover calc(100% - 112vh) cover calc(100% - 67vh); }
     /* As the scene ends the link scrolls up off the bottom of the screen, towards the figure,
-       which is on top of it and fading: it would show through it. So it fades first, from when
-       the next story's top is at 95% of the screen until it is at 75% (by then the link, 5rem
-       above it, has not yet reached the figure). Its keyframes have no start, so before then it
-       keeps its own opacity: hidden before the last beat, shown from it. */
+       which is on top of it and fading: it would show through it. So it fades first: it is gone
+       when the next story's top is 10rem below the figure's bottom (the link, at most 5rem tall,
+       sits 5rem above that top). The figure's bottom: 3.4rem + max(50vh - 3.2rem, 290px) + 3.2rem.
+       The fade starts 15vh of scrolling earlier; the scene's end lies 27vh below the next story's
+       top. Its keyframes have no start, so before then it keeps its own opacity: hidden before the
+       last beat, shown from it. */
     .story-link { animation: link-out linear both; }
-    .story-link.story-link { animation-timeline: --scene; animation-range: cover calc(100% - 122vh) cover calc(100% - 102vh); }
+    .story-link.story-link { animation-timeline: --scene;
+      animation-range: cover calc(100% - max(92vh + 13.4rem, 42vh + 290px + 16.6rem)) cover calc(100% - max(77vh + 13.4rem, 27vh + 290px + 16.6rem)); }
     .beat:first-child { margin-top: 70vh; }
     .story-link a { display: block; width: 100%; }
   }
