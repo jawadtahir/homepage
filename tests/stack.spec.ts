@@ -296,6 +296,26 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
   });
 }
 
+for (const [width, height] of [[390, 844], [375, 667]] as const) {
+  test(`on a phone a story's link is gone before it reaches the figure (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const story = page.locator('[data-story="product-1"]');
+    const link = story.locator(".story-link");
+    const fig = story.locator(".story-fig");
+    const opacity = () => link.evaluate((el) => Number(getComputedStyle(el).opacity));
+    await beatToTrigger(page, "product-1", await story.locator(".beat").count());
+    await expect.poll(opacity).toBeGreaterThan(0.9);
+    // Scroll on down, as the scene ends, until the link's top meets the figure's bottom.
+    for (let i = 0; i < 400; i++) {
+      const [l, f] = await Promise.all([link.boundingBox(), fig.boundingBox()]);
+      if (l!.y <= f!.y + f!.height) break;
+      await page.evaluate(() => window.scrollBy({ top: 8, behavior: "instant" }));
+    }
+    await expect.poll(opacity).toBeLessThan(0.05);
+  });
+}
+
 test("as a story ends its figure fades away", async ({ page }) => {
   for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.emulateMedia({ reducedMotion });
