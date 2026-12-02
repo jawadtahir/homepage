@@ -93,6 +93,9 @@ for (const path of PAGES) {
   });
 
   test(`${path} keeps its text off the screen edges on a phone`, async ({ page }) => {
+    // The settled layout: with reduced motion the journey's chapters do not slide in, so none is
+    // measured mid-slide.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(path);
     const boxes = await page.locator("main :is(h1, h2, p, address)").evaluateAll((elements) =>
@@ -247,7 +250,7 @@ test("the homepage describes itself with the site description", async ({ page })
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
   expect(description).toBe(
-    "Dr. Jawad Tahir: I build complete AI stacks, from the GPU to the answer, with a PhD in making them resilient.",
+    "Dr. Jawad Tahir: I study failure in distributed systems, and build AI stacks that survive it, from the GPU to the answer.",
   );
 });
 
@@ -344,7 +347,7 @@ test("on a 375px phone the header still links to every section", async ({ page }
 
 test("the homepage title names Jawad and the work, with nothing missing", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Dr. Jawad Tahir — I build complete AI stacks, with a PhD in making them resilient");
+  await expect(page).toHaveTitle("Dr. Jawad Tahir — I study failure in distributed systems, and build AI stacks that survive it");
 });
 
 test("sections appear in the agreed order", async ({ page }) => {

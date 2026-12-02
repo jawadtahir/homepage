@@ -6,8 +6,8 @@ site served by unprivileged nginx on the self-hosted cluster
 
 ## Editing content
 
-The page tells one story: "I build complete AI stacks, with a PhD in making
-them resilient." The hero introduces Jawad. Then **the stack** goes down six
+The page tells one story: "I study failure in distributed systems, and build AI
+stacks that survive it." The hero introduces Jawad. Then **the stack** goes down six
 layers (Product, AI, Data, Platform, Network, Hardware), one scene each with one
 story (the platform has two), and a gauge that links to each layer. It has no
 heading of its own. After it come Journey (ending with a link to the CV),
@@ -21,15 +21,35 @@ text lives in two files, so no code changes are needed to edit it:
   need a `venue` and a `link`), `title`, `intro`, `beats` (one per
   change in its figure), optional `venue` and `link`; generic terms in titles and
   beats, facts only, never sizes or vendor names),
+  `route` (the Journey's flight map, oldest first: `city`, `year`, `kind` home,
+  visit or now, `at` [latitude, longitude], `label`, where the city and its year
+  sit by its dot on wide screens, and `phone`, the fewer, larger labels phones
+  show instead),
   `chapters` (work and study together, teaching in the notes; shown newest first by
   each entry's `end`, `YYYY-MM` or `present`; each chapter's `place` and `years`
-  read "Place · years"), `contact_line`, links, the meta `description`, and the
+  read "Place · years"; an entry's optional `highlight` is shown as a red-pencil
+  chip), `contact_line`, links, the meta `description`, and the
   operator's address for the legal pages
 - `public/cv.pdf`: the CV, linked at the end of the Journey and served at
   `https://cv.jawadtahir.de/` (the `homepage-cv` route in self-hosting-blog).
   To update it, replace the file and push
 - `src/data/publications.yaml`: publications, newest first; `featured: true`
-  shows a paper in full, the rest are folded away
+  shows a paper as a card, the rest are folded away. A card also takes `summary`
+  (one line on what the paper shows), `story` (its stack story, `data-1` etc.; the
+  card links to `#story-<story>`) and `cover` (`src/assets/papers/<cover>.png`, the
+  top of the first page, made with `node scripts/make-paper-cover.mjs <paper.pdf>
+  <cover>`; keep the PDFs out of git)
+
+The Journey's map draws land as dots from `src/data/flight-map.json`, made once from
+Natural Earth's public-domain land polygons with `node scripts/make-flight-map.mjs
+<ne_110m_land.geojson>` (see its header); the frame it covers is set there. The
+script in `src/scripts/motion.ts` (`initFlightMap`) flies a paper plane along each
+leg when the map comes into view, for every visitor; without it the map shows the
+whole route.
+
+The blog cards come from the blog's feed at build time (`src/lib/feed.ts`): title,
+date, the excerpt (the post's subtitle) and its banner, made small and inlined as a
+`data:` URL, so the page loads nothing from the blog.
 
 Facts come from the CV. Each story has a figure in `src/components/figures/`
 (listed by layer in `index.ts`, framed by `Figure.astro`, 340 units wide): inline SVG
@@ -60,10 +80,12 @@ The figures move for every visitor, including those who ask for reduced motion
 GSAP (with ScrollTrigger and MotionPathPlugin), bundled into `/_astro/` like every
 script; the Content-Security-Policy allows GSAP's CSSOM style writes, and
 `tests/motion.spec.ts` checks this under the real policy from `nginx.conf`. A
-story's figure stays in view with CSS `position: sticky` (it scrolls normally on
-screens under 700px tall) while its beats scroll past. The story's current beat is
-the number of beats whose top has passed the trigger line, at 55% of the screen
-height (72% on phones, below the figure). Moving on by one beat plays that beat's
+story's figure stays in view with CSS `position: sticky` while its beats scroll
+past: beside them on wide and short screens, above them on phones held upright (full
+width, at most 62% of the screen height). The story's current beat is the number of beats whose top has
+passed the trigger line, at 55% of the screen height (95% on phones, below the
+figure). On screens at most 500px tall (a phone held sideways) the figure stays in
+view beside its beats, as on wide screens. Moving on by one beat plays that beat's
 transition, and scrolling back reverses it. A bigger jump (a fast scroll, a link, a
 reload) sets the state at once without replaying. Only one story animates at a
 time, and flows run only while their story is on screen. Nothing is pinned. Each
@@ -72,6 +94,11 @@ current beat gets `.is-current`. The gauge marks the layer whose top has passed
 the middle of the screen. The script only sets the starting states, so without it
 every figure shows its final frame. Section fade-ins (`.reveal`) still respect
 reduced motion.
+
+On phones and short screens no text is smaller than 14px (13px for uppercase
+labels), beats keep their full size, and figure labels show at 11px or more on
+screen. `tests/mobile.spec.ts` checks this from 320×568 portrait to 844×390
+landscape.
 
 Links to other sites open in a new tab and show a small "↗": spread
 `linkAttrs(href)` (`src/lib/links.ts`) on every `<a>`. Links in the page body

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>Blog</title>
-<item><title>Third post</title><link>https://jawadtahir.de/third/</link><pubDate>Mon, 23 Nov 2026 10:00:00 GMT</pubDate></item>
-<item><title><![CDATA[Second post & more]]></title><link>https://jawadtahir.de/second/</link><pubDate>Mon, 12 Oct 2026 10:00:00 GMT</pubDate></item>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Blog</title>
+<item><title>Third post</title><link>https://jawadtahir.de/third/</link><description><![CDATA[What the third post is about, in one line.]]></description><pubDate>Mon, 23 Nov 2026 10:00:00 GMT</pubDate><media:content url="banner.svg" medium="image"/></item>
+<item><title><![CDATA[Second post & more]]></title><link>https://jawadtahir.de/second/</link><description><![CDATA[Its banner is missing: the card goes without.]]></description><media:content url="missing-banner.svg" medium="image"/><pubDate>Mon, 12 Oct 2026 10:00:00 GMT</pubDate></item>
 <item><title>First post</title><link>https://jawadtahir.de/first/</link><pubDate>Tue, 01 Sep 2026 10:00:00 GMT</pubDate></item>
 <item><title>Oldest post</title><link>https://jawadtahir.de/oldest/</link><pubDate>Sat, 01 Aug 2026 10:00:00 GMT</pubDate></item>
 </channel></rss>

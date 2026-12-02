@@ -59,7 +59,13 @@ section { padding: 3.5rem 0; }
   body { font-size: 17px; }
   /* A compact row of the section links under the name: no menu script needed. */
   .site-nav { flex-wrap: wrap; gap: .5rem 1rem; padding: 1.1rem 0 .7rem; }
-  .site-nav ul { gap: .9rem; font-size: 13px; flex-wrap: wrap; }
+  .site-nav ul { gap: .9rem; font-size: 14px; flex-wrap: wrap; }
+}
+/* Phones and short (landscape) screens: no running text under 14px, uppercase labels 13px. */
+@media (max-width: 720px), (max-height: 500px) {
+  .label { font-size: 13px; }
+  .label.fig-caption { font-size: 14px; } /* a caption in plain case, not a label */
+  .site-footer { font-size: 14px; }
 }
 
 /* --- figures (inline SVG): colours only through these classes, so they follow the theme --- */
@@ -79,7 +85,10 @@ section { padding: 3.5rem 0; }
 .fig-dot { fill: var(--pencil-mark); } /* travelling dots: they loop along the connectors */
 .fig-caret { fill: currentColor; }
 .fig-caption { margin-top: .6rem; font-weight: 400; text-transform: none; letter-spacing: .02em; }
+/* Larger labels on phones, where the figure is about as wide as its 340-unit viewBox; every label
+   still fits its box at this size (tests/stack.spec.ts). */
 @media (max-width: 720px) { .fig { padding: .5rem; } }
+@media (max-width: 720px), (max-height: 500px) { .fig-text { font-size: 13px; } }
 
 /* --- scroll reveal ---------------------------------------------------------------------
    Visible by default. Only browsers with scroll-driven animations, for visitors who have

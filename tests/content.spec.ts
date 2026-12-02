@@ -92,7 +92,8 @@ test("the AI story points to the blog for more", () => {
 });
 
 test("the headline and the availability line", () => {
-  expect(site.intro.headline).toBe("I build complete AI stacks, with a PhD in making them resilient.");
+  expect(site.intro.headline).toBe("I study failure in distributed systems, and build AI stacks that survive it.");
+  expect(site.intro.headline_mark).toBe("survive it");
   expect(site.intro.headline).toContain(site.intro.headline_mark);
   // Not limited to one city, and open to forward-deployed and consulting work.
   for (const line of [site.availability, site.contact_line, site.description]) expect(line).not.toMatch(/Munich/);
