@@ -45,12 +45,14 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
      hidden but keep their place, so nothing reflows; the typing cursor sits after the last one
      typed and takes no room; the cursor at the end waits, and blinks once the typing is done. */
   h1.is-typing :global(.tw:not(.is-typed)) { visibility: hidden; }
-  /* The character spans (and the cursor) add no line height of their own: many small inline boxes
+  /* The character spans add no line height of their own: many small inline boxes
      would round the heading a pixel taller while it is typed. */
-  h1 :global(.tw), h1 :global(.tw-cursor) { line-height: 0; }
+  h1 :global(.tw) { line-height: 0; }
   h1.is-typing::after { visibility: hidden; animation: none; }
-  h1 :global(.tw-cursor) { position: relative; color: var(--ok-mark); font-weight: 400; }
-  h1 :global(.tw-cursor)::before { content: "\2588"; position: absolute; left: .08em; top: 0; transform: scaleX(.55); transform-origin: left; }
+  /* The typing cursor sits on the line like a character, but 0 wide: its block overhangs the
+     next (hidden) character, so nothing after it moves. */
+  h1 :global(.tw-cursor) { display: inline-block; width: 0; overflow: visible; color: var(--ok-mark); font-weight: 400; }
+  h1 :global(.tw-cursor)::before { content: "\2588"; display: inline-block; margin-left: .08em; transform: scaleX(.55); transform-origin: left; }
   /* The underlined phrase stays on one line, so its pencil stroke is never split. */
   .mark { white-space: nowrap; text-decoration: underline; text-decoration-color: var(--ok-mark); text-decoration-thickness: .12em;
           text-underline-offset: .14em; text-decoration-skip-ink: none; }
