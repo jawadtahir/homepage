@@ -28,6 +28,11 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   <Polaroid caption={site.portrait_caption} />
 </header>
 
+<script>
+  import { typeHeadline } from "../scripts/typewriter";
+  typeHeadline(document.querySelector<HTMLElement>(".intro h1"));
+</script>
+
 <style>
   .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; align-items: start; padding: 3rem 0 2rem; }
   .greeting { font: 600 15px/1.2 var(--mono); color: var(--pencil); letter-spacing: .04em; margin: 0 0 .8rem; }
@@ -36,6 +41,16 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   h1::after { content: "\2588" / ""; display: inline-block; margin-left: .08em; color: var(--ok-mark); font-weight: 400;
               transform: scaleX(.55); transform-origin: left; animation: cursor-blink 1s steps(1) 4; }
   @keyframes cursor-blink { 50% { opacity: 0; } }
+  /* While the cursor types the headline (scripts/typewriter.ts): the characters not typed yet are
+     hidden but keep their place, so nothing reflows; the typing cursor sits after the last one
+     typed and takes no room; the cursor at the end waits, and blinks once the typing is done. */
+  h1.is-typing :global(.tw:not(.is-typed)) { visibility: hidden; }
+  /* The character spans (and the cursor) add no line height of their own: many small inline boxes
+     would round the heading a pixel taller while it is typed. */
+  h1 :global(.tw), h1 :global(.tw-cursor) { line-height: 0; }
+  h1.is-typing::after { visibility: hidden; animation: none; }
+  h1 :global(.tw-cursor) { position: relative; color: var(--ok-mark); font-weight: 400; }
+  h1 :global(.tw-cursor)::before { content: "\2588"; position: absolute; left: .08em; top: 0; transform: scaleX(.55); transform-origin: left; }
   /* The underlined phrase stays on one line, so its pencil stroke is never split. */
   .mark { white-space: nowrap; text-decoration: underline; text-decoration-color: var(--ok-mark); text-decoration-thickness: .12em;
           text-underline-offset: .14em; text-decoration-skip-ink: none; }
