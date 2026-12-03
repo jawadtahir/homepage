@@ -127,14 +127,16 @@ test("the cursor types the headline, which stays whole for screen readers", asyn
   expect(typed).toBeLessThan(total);
   // The typing cursor sits on the line of the last character typed, not above it.
   await expect.poll(async () => (await shown())[0]).toBeGreaterThan(50);
-  const [last, cursor] = await h1.evaluate((el) => {
+  // (The block comes from a fallback font, whose box is a little taller than the text's, so
+  // their middles are compared: half a line off would be about 0.55em; allowed is 0.2em.)
+  const [last, cursor, size] = await h1.evaluate((el) => {
     const typed = el.querySelectorAll(".tw.is-typed");
     const glyph = document.createRange();
     glyph.selectNodeContents(el.querySelector(".tw-cursor")!);
-    return [typed[typed.length - 1].getBoundingClientRect(), glyph.getBoundingClientRect()].map((r) => ({ top: r.top, bottom: r.bottom }));
+    const middle = (r: DOMRect) => (r.top + r.bottom) / 2;
+    return [middle(typed[typed.length - 1].getBoundingClientRect()), middle(glyph.getBoundingClientRect()), parseFloat(getComputedStyle(el).fontSize)];
   });
-  expect(Math.abs(cursor.top - last.top)).toBeLessThan(2);
-  expect(Math.abs(cursor.bottom - last.bottom)).toBeLessThan(2);
+  expect(Math.abs(cursor - last)).toBeLessThan(size * 0.2);
   // The characters not typed yet keep their place: the heading does not change size.
   await page.evaluate(() => document.fonts.ready);
   const height = await h1.evaluate((el) => el.getBoundingClientRect().height);
