@@ -54,6 +54,8 @@ test("the dark theme is a terminal: near-black, monospace headings with a prompt
 
 test("headings are monospace, sections open with a $ prompt, the headline ends in a cursor", async ({ page }) => {
   await page.goto("/");
+  // Once the cursor has typed the headline (see "the cursor types the headline").
+  await expect(page.locator("h1")).toHaveAttribute("data-typed", "true", { timeout: 8000 });
   for (const sel of ["h1", "h2", "h3"]) expect(await page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily), sel).toContain("IBM Plex Mono");
   const prompt = await page.locator("h2").first().evaluate((el) => getComputedStyle(el, "::before").content);
   expect(prompt).toContain("$");
@@ -110,4 +112,37 @@ test("what can be clicked or is current is green", async ({ page }) => {
   expect(await page.locator(".chip").first().evaluate((el) => getComputedStyle(el).color)).toBe(ok);
   // Emphasis stays red pencil.
   expect(await page.locator(".greeting").evaluate((el) => getComputedStyle(el).color)).not.toBe(ok);
+});
+
+test("the cursor types the headline, which stays whole for screen readers", async ({ page }) => {
+  const headline = "I study failure in distributed systems, and build AI stacks that survive it.";
+  await page.goto("/");
+  const h1 = page.locator("h1");
+  await expect(h1).toHaveClass(/is-typing/);
+  // While it is typed, the heading keeps its full name, and only part of it shows.
+  await expect(page.getByRole("heading", { level: 1, name: headline })).toBeVisible();
+  const shown = () => h1.evaluate((el) => [el.querySelectorAll(".tw.is-typed").length, el.querySelectorAll(".tw").length]);
+  const [typed, total] = await shown();
+  expect(total).toBe(headline.length);
+  expect(typed).toBeLessThan(total);
+  // The characters not typed yet keep their place: the heading does not change size.
+  const height = await h1.evaluate((el) => el.getBoundingClientRect().height);
+  await expect(h1).toHaveAttribute("data-typed", "true", { timeout: 8000 });
+  expect(await h1.evaluate((el) => el.getBoundingClientRect().height)).toBe(height);
+  // Then the original text is back, with its underlined phrase on one line.
+  await expect(h1).toHaveText(headline);
+  await expect(h1.locator(".tw, .tw-cursor")).toHaveCount(0);
+  await expect(h1).not.toHaveAttribute("aria-label");
+  expect(await h1.locator(".mark").evaluate((el) => el.getClientRects().length)).toBe(1);
+});
+
+test("the headline is not typed for visitors who ask for reduced motion", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.waitForTimeout(800);
+  const h1 = page.locator("h1");
+  await expect(h1).not.toHaveClass(/is-typing/);
+  await expect(h1.locator(".tw")).toHaveCount(0);
+  await context.close();
 });
