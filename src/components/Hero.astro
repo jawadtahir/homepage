@@ -51,8 +51,8 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   h1.is-typing::after { visibility: hidden; animation: none; }
   /* The typing cursor sits on the line like a character, but 0 wide: its block overhangs the
      next (hidden) character, so nothing after it moves. */
-  h1 :global(.tw-cursor) { display: inline-block; width: 0; overflow: visible; color: var(--ok-mark); font-weight: 400; }
-  h1 :global(.tw-cursor)::before { content: "\2588"; display: inline-block; margin-left: .08em; transform: scaleX(.55); transform-origin: left; }
+  h1 :global(.tw-cursor) { display: inline-block; width: 0; overflow: visible; color: var(--ok-mark); font-weight: 400;
+                           transform: translateX(.08em) scaleX(.55); transform-origin: left; }
   /* The underlined phrase stays on one line, so its pencil stroke is never split. */
   .mark { white-space: nowrap; text-decoration: underline; text-decoration-color: var(--ok-mark); text-decoration-thickness: .12em;
           text-underline-offset: .14em; text-decoration-skip-ink: none; }

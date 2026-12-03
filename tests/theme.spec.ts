@@ -129,10 +129,12 @@ test("the cursor types the headline, which stays whole for screen readers", asyn
   await expect.poll(async () => (await shown())[0]).toBeGreaterThan(50);
   const [last, cursor] = await h1.evaluate((el) => {
     const typed = el.querySelectorAll(".tw.is-typed");
-    const box = (e: Element) => e.getBoundingClientRect();
-    return [box(typed[typed.length - 1]), box(el.querySelector(".tw-cursor")!)].map((r) => ({ top: r.top, bottom: r.bottom }));
+    const glyph = document.createRange();
+    glyph.selectNodeContents(el.querySelector(".tw-cursor")!);
+    return [typed[typed.length - 1].getBoundingClientRect(), glyph.getBoundingClientRect()].map((r) => ({ top: r.top, bottom: r.bottom }));
   });
-  expect(Math.abs(cursor.bottom - last.bottom)).toBeLessThan(4);
+  expect(Math.abs(cursor.top - last.top)).toBeLessThan(2);
+  expect(Math.abs(cursor.bottom - last.bottom)).toBeLessThan(2);
   // The characters not typed yet keep their place: the heading does not change size.
   await page.evaluate(() => document.fonts.ready);
   const height = await h1.evaluate((el) => el.getBoundingClientRect().height);

@@ -47,6 +47,7 @@ export function typeHeadline(h1: HTMLElement | null): void {
   h1.classList.add("is-typing");
   const cursor = document.createElement("span");
   cursor.className = "tw-cursor";
+  cursor.textContent = "\u2588"; // a full block, drawn as a character on the line (Hero.astro)
   cursor.setAttribute("aria-hidden", "true");
   chars[0]?.before(cursor);
 
