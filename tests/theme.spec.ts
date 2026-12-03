@@ -126,6 +126,7 @@ test("the cursor types the headline, which stays whole for screen readers", asyn
   expect(total).toBe(headline.length);
   expect(typed).toBeLessThan(total);
   // The characters not typed yet keep their place: the heading does not change size.
+  await page.evaluate(() => document.fonts.ready);
   const height = await h1.evaluate((el) => el.getBoundingClientRect().height);
   await expect(h1).toHaveAttribute("data-typed", "true", { timeout: 8000 });
   expect(await h1.evaluate((el) => el.getBoundingClientRect().height)).toBe(height);

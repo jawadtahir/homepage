@@ -66,5 +66,8 @@ export function typeHeadline(h1: HTMLElement | null): void {
     const pause = /[,.]/.test(ch.textContent ?? "") ? PAUSE : 0;
     window.setTimeout(next, CHAR + Math.random() * JITTER + pause);
   };
-  window.setTimeout(next, START);
+  // Start once the headline's font has loaded (or after a second at most), so the text does not
+  // change shape while it is typed.
+  const fonts = document.fonts?.ready ?? Promise.resolve();
+  Promise.race([fonts, new Promise((resolve) => window.setTimeout(resolve, 1000))]).then(() => window.setTimeout(next, START));
 }
