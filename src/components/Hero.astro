@@ -50,8 +50,9 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   h1 :global(.tw) { line-height: 0; }
   h1.is-typing::after { visibility: hidden; animation: none; }
   /* The typing cursor sits on the line like a character, but 0 wide: its block overhangs the
-     next (hidden) character, so nothing after it moves. */
-  h1 :global(.tw-cursor) { display: inline-block; width: 0; overflow: visible; color: var(--ok-mark); font-weight: 400;
+     next (hidden) character, so nothing after it moves. No line height either: its block comes
+     from a fallback font with a taller line, which would make the heading a pixel taller. */
+  h1 :global(.tw-cursor) { display: inline-block; width: 0; overflow: visible; line-height: 0; color: var(--ok-mark); font-weight: 400;
                            transform: translateX(.08em) scaleX(.55); transform-origin: left; }
   /* The underlined phrase stays on one line, so its pencil stroke is never split. */
   .mark { white-space: nowrap; text-decoration: underline; text-decoration-color: var(--ok-mark); text-decoration-thickness: .12em;
