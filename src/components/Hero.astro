@@ -45,6 +45,9 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
      hidden but keep their place, so nothing reflows; the typing cursor sits after the last one
      typed and takes no room; the cursor at the end waits, and blinks once the typing is done. */
   h1.is-typing :global(.tw:not(.is-typed)) { visibility: hidden; }
+  /* The character spans (and the cursor) add no line height of their own: many small inline boxes
+     would round the heading a pixel taller while it is typed. */
+  h1 :global(.tw), h1 :global(.tw-cursor) { line-height: 0; }
   h1.is-typing::after { visibility: hidden; animation: none; }
   h1 :global(.tw-cursor) { position: relative; color: var(--ok-mark); font-weight: 400; }
   h1 :global(.tw-cursor)::before { content: "\2588"; position: absolute; left: .08em; top: 0; transform: scaleX(.55); transform-origin: left; }
