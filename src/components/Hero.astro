@@ -46,8 +46,8 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
      typed and takes no room; the cursor at the end waits, and blinks once the typing is done. */
   h1.is-typing :global(.tw:not(.is-typed)) { visibility: hidden; }
   h1.is-typing::after { visibility: hidden; animation: none; }
-  h1 :global(.tw-cursor) { display: inline-block; width: 0; overflow: visible; color: var(--ok-mark); font-weight: 400; }
-  h1 :global(.tw-cursor)::before { content: "\2588"; display: inline-block; margin-left: .08em; transform: scaleX(.55); transform-origin: left; }
+  h1 :global(.tw-cursor) { position: relative; color: var(--ok-mark); font-weight: 400; }
+  h1 :global(.tw-cursor)::before { content: "\2588"; position: absolute; left: .08em; top: 0; transform: scaleX(.55); transform-origin: left; }
   /* The underlined phrase stays on one line, so its pencil stroke is never split. */
   .mark { white-space: nowrap; text-decoration: underline; text-decoration-color: var(--ok-mark); text-decoration-thickness: .12em;
           text-underline-offset: .14em; text-decoration-skip-ink: none; }

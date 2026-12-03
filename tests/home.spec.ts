@@ -14,7 +14,9 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   await expect(hero.getByTestId("greeting")).toHaveText("Hi, I'm Jawad.");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("I study failure in distributed systems, and build AI stacks that survive it.");
   await expect(hero.locator("h1 .mark")).toHaveText("survive it");
-  // The underlined phrase never breaks across lines, at any width.
+  // The underlined phrase never breaks across lines, at any width (once typed: while it is typed
+  // each character is its own box).
+  await expect(hero.locator("h1")).toHaveAttribute("data-typed", "true", { timeout: 8000 });
   for (const width of [1280, 1024, 375, 320]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await hero.locator("h1 .mark").evaluate((el) => el.getClientRects().length), `${width}px`).toBe(1);
