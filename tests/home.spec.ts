@@ -581,3 +581,40 @@ test("no id appears twice on the page", async ({ page }) => {
   const ids = await page.locator("[id]").evaluateAll((els) => els.map((el) => el.id));
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });
+
+// --- contact, from anywhere ----------------------------------------------------------------
+
+for (const [label, width, height] of [["laptop", 1280, 800], ["phone", 375, 700]] as const) {
+  test(`"Get in touch" stays in view while scrolling (${label})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const cta = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Get in touch" });
+    await expect(cta).toHaveAttribute("href", "#contact");
+    for (const id of ["#layer-data", "#journey", "#publications"]) {
+      await page.locator(id).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+      await expect(cta, id).toBeInViewport();
+    }
+  });
+
+  test(`the nav never covers a story's figure, the gauge or a linked heading (${label})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/#story-data-1");
+    const navBottom = () => page.locator(".site-head").evaluate((el) => el.getBoundingClientRect().bottom);
+    const heading = page.locator("#story-data-1");
+    await expect.poll(async () => (await heading.evaluate((el) => el.getBoundingClientRect().top)) >= (await navBottom()) - 0.5).toBe(true);
+    // Scroll into the story, where its figure sticks.
+    await page.locator("[data-story=data-1] .beat").nth(2).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(200);
+    const fig = await page.locator("[data-story=data-1] .story-fig").evaluate((el) => el.getBoundingClientRect().top);
+    expect(fig).toBeGreaterThanOrEqual((await navBottom()) - 0.5);
+    const gauge = await page.locator(".gauge-wrap").evaluate((el) => el.getBoundingClientRect().top);
+    expect(gauge).toBeGreaterThanOrEqual((await navBottom()) - 0.5);
+  });
+}
+
+test("the hero offers email and LinkedIn next to the fit check", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.getByTestId("hero");
+  await expect(hero.getByRole("link", { name: "Email me" })).toHaveAttribute("href", `mailto:${site.email_user}@${site.email_domain}`);
+  await expect(hero.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.links.linkedin);
+});

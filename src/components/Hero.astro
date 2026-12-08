@@ -1,7 +1,8 @@
 ---
 /**
  * The opening: who Jawad is, before any work. Greeting, the headline with its green
- * phrase, a row of plain facts, a way into the stack and to the fit check, the stack itself
+ * phrase, a row of plain facts, a way into the stack, to the fit check and to Jawad (email,
+ * LinkedIn), the stack itself
  * with one request travelling through it, and the polaroid portrait.
  */
 import { site } from "../lib/data";
@@ -22,6 +23,10 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
     <div class="actions">
       <a class="btn" href="#stack">Scroll down the stack <span class="arrow" aria-hidden="true">↓</span></a>
       <a class="btn-link" href={site.links.match} {...linkAttrs(site.links.match)}>Check my fit for a job</a>
+      <span class="reach">
+        <a href="#contact" data-email-user={site.email_user} data-email-domain={site.email_domain}>Email me</a> ·
+        <a href={site.links.linkedin} {...linkAttrs(site.links.linkedin)}>LinkedIn</a>
+      </span>
     </div>
     <HeroStack />
   </div>
@@ -63,6 +68,7 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   .facts b { color: var(--pencil); font-weight: 600; }
   .actions { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
   .arrow { font-family: var(--mono); }
+  .reach { font: 14px/1.4 var(--mono); color: var(--muted); }
 
   @media (max-width: 720px) {
     .intro { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 2rem; }

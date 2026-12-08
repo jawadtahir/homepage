@@ -50,9 +50,9 @@ const id = `${layer}-${index + 1}`;
      the right that slide up from below the screen. Cards are 30vh apart, so the current one is
      whole on screen until the next takes over (the trigger line is at 55%). */
   .story-body { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 1.5rem; align-items: start; }
-  .story-fig { grid-area: 1 / 1; position: sticky; top: 1.25rem; }
+  .story-fig { grid-area: 1 / 1; position: sticky; top: calc(var(--nav-stick) + 1.25rem); }
   /* As large as the screen allows, up to labels of 18px on screen (11.5px × 530/340). */
-  .story-fig :global(svg) { max-width: 530px; max-height: calc(100vh - 5.5rem); }
+  .story-fig :global(svg) { max-width: 530px; max-height: calc(100vh - 5.5rem - var(--nav-stick)); }
   /* The cards, then the story's link; after the scene text, room for the next story to rise into
      (see below). */
   .story-body { padding-bottom: 45vh; }
@@ -114,8 +114,8 @@ const id = `${layer}-${index + 1}`;
   @media (max-width: 720px) {
     h3 { scroll-margin-top: 4rem; } /* a link to the story clears the gauge strip */
     .story-body { grid-template-columns: minmax(0, 1fr); }
-    .story-fig { top: 3.4rem; z-index: 2; margin-inline: -1.25rem; }
-    .story-fig :global(svg) { max-height: max(calc(50vh - 3.2rem), 290px); }
+    .story-fig { top: calc(var(--nav-stick) + 3.4rem); z-index: 2; margin-inline: -1.25rem; }
+    .story-fig :global(svg) { max-height: max(calc(50vh - 3.2rem - var(--nav-stick)), 290px); }
     .story-fig :global(.fig) { padding: .25rem .5rem; border-inline: 0; }
     /* The caption lines up with the text (1.25rem from the screen's edge), not with the figure. */
     .story-fig :global(.fig-caption) { padding-inline: .75rem; }
