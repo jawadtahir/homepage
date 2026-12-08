@@ -217,10 +217,7 @@ test("the email address is assembled in the browser, not written into the page",
   const html = await (await request.get("/")).text();
   expect(html).not.toContain("ranajawadtahir@gmail.com");
   await page.goto("/");
-  // In the hero and in Contact.
-  const links = page.getByRole("link", { name: "Email me" });
-  await expect(links).toHaveCount(2);
-  for (const link of await links.all()) await expect(link).toHaveAttribute("href", "mailto:ranajawadtahir@gmail.com");
+  await expect(page.getByRole("link", { name: "Email me" })).toHaveAttribute("href", "mailto:ranajawadtahir@gmail.com");
 });
 
 // --- search engines, link previews and icons ------------------------------------------

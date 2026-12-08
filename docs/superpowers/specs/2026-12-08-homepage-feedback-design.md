@@ -32,8 +32,8 @@ the terminal look, and several scene texts undersell or misdescribe the work.
   (`TermSession.astro`).
 - **Availability:** "…FDE, research and consulting roles, worldwide" (no "remote or on-site").
   The contact line mentions research too.
-- **Contact:** a "Get in touch" button styled as a button in the nav, always visible. Email and
-  LinkedIn links sit next to "Check my fit" in the hero.
+- **Contact:** a "Get in touch" button styled as a button in the nav, always visible. (Email and
+  LinkedIn links in the hero were tried, then dropped by the owner: the button leads to Contact.)
 
 ## Approaches considered (photos)
 A terminal window with the caption as a prompt; B like A, dithered until hover; C a command line

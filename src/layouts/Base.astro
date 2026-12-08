@@ -105,7 +105,7 @@ const nav = [
     <!-- Described by every link to another site (src/lib/links.ts), so screen readers announce it. -->
     <span id="new-tab" hidden>opens in a new tab</span>
     <script>
-      // Email links (the hero, Contact) get their address here, so it is not in the page for scrapers.
+      // Email links (in Contact) get their address here, so it is not in the page for scrapers.
       for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-email-user]")) {
         link.href = `mailto:${link.dataset.emailUser}@${link.dataset.emailDomain}`;
       }

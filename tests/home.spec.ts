@@ -629,11 +629,11 @@ for (const [label, width, height] of [["laptop", 1280, 800], ["phone", 375, 700]
   });
 }
 
-test("the hero offers email and LinkedIn next to the fit check", async ({ page }) => {
+test("the hero leaves email and LinkedIn to Contact (the nav's Get in touch leads there)", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByTestId("hero");
-  await expect(hero.getByRole("link", { name: "Email me" })).toHaveAttribute("href", `mailto:${site.email_user}@${site.email_domain}`);
-  await expect(hero.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.links.linkedin);
+  await expect(hero.getByRole("link", { name: "Email me" })).toHaveCount(0);
+  await expect(hero.getByRole("link", { name: "LinkedIn" })).toHaveCount(0);
 });
 
 test("a session's command stays on one line, so the cards' images line up", async ({ page }) => {
