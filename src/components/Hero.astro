@@ -37,13 +37,14 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; align-items: start; padding: 3rem 0 2rem; }
   .greeting { font: 600 15px/1.2 var(--mono); color: var(--pencil); letter-spacing: .04em; margin: 0 0 .8rem; }
   h1 { font-size: clamp(1.6rem, 3.3vw, 2.5rem); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 1.4rem; font-weight: 600; }
-  /* A terminal's cursor after the headline: it blinks four times, then stays (WCAG 2.2.2). */
+  /* A terminal's cursor after the headline. It keeps blinking, like a terminal's (the owner's
+     call, past WCAG 2.2.2's five seconds). */
   h1::after { content: "\2588" / ""; display: inline-block; margin-left: .08em; color: var(--ok-mark); font-weight: 400;
-              transform: scaleX(.55); transform-origin: left; animation: cursor-blink 1s steps(1) 4; }
+              transform: scaleX(.55); transform-origin: left; animation: cursor-blink 1s steps(1) infinite; }
   @keyframes cursor-blink { 50% { opacity: 0; } }
   /* While the cursor types the headline (scripts/typewriter.ts): the characters not typed yet are
      hidden but keep their place, so nothing reflows; the typing cursor sits after the last one
-     typed and takes no room; the cursor at the end waits, and blinks once the typing is done. */
+     typed and takes no room; the cursor at the end waits, and starts blinking once the typing is done. */
   h1.is-typing :global(.tw:not(.is-typed)) { visibility: hidden; }
   /* The character spans add no line height of their own: many small inline boxes
      would round the heading a pixel taller while it is typed. */

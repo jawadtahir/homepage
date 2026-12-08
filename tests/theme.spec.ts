@@ -64,9 +64,9 @@ test("headings are monospace, sections open with a $ prompt, the headline ends i
     return { content: s.content, count: s.animationIterationCount, duration: parseFloat(s.animationDuration) };
   });
   expect(cursor.content).toContain("█");
-  // It blinks a few times and stops (WCAG 2.2.2: nothing blinks for more than 5 seconds).
-  expect(Number(cursor.count)).toBeGreaterThan(0);
-  expect(Number(cursor.count) * cursor.duration).toBeLessThanOrEqual(5);
+  // It blinks for as long as the page is open, like a terminal's (the owner's call, past WCAG 2.2.2).
+  expect(cursor.count).toBe("infinite");
+  expect(cursor.duration).toBeGreaterThan(0);
 });
 
 test("in the figures, what works is green and what fails is red", async ({ page }) => {
@@ -149,13 +149,13 @@ test("the cursor types the headline, which stays whole for screen readers", asyn
   expect(await h1.locator(".mark").evaluate((el) => el.getClientRects().length)).toBe(1);
 });
 
-test("the headline is not typed for visitors who ask for reduced motion", async ({ browser }) => {
+test("the headline is typed for visitors who ask for reduced motion too", async ({ browser }) => {
+  // The owner's call: the typing is the page's signature, and it moves nothing but the cursor.
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("/");
-  await page.waitForTimeout(800);
   const h1 = page.locator("h1");
-  await expect(h1).not.toHaveClass(/is-typing/);
-  await expect(h1.locator(".tw")).toHaveCount(0);
+  await expect(h1).toHaveClass(/is-typing/);
+  await expect(h1).toHaveAttribute("data-typed", "true", { timeout: 8000 });
   await context.close();
 });
