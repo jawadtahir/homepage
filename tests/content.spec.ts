@@ -97,6 +97,10 @@ test("the headline and the availability line", () => {
   for (const line of [site.availability, site.contact_line, site.description]) expect(line).not.toMatch(/Munich/);
   expect(site.availability).toMatch(/FDE/);
   expect(site.availability).toMatch(/consulting/);
+  // Open worldwide, and to research roles too (2026-12-08).
+  expect(site.availability).toMatch(/research/);
+  expect(site.availability).toMatch(/worldwide/);
+  expect(site.availability).not.toMatch(/remote or on-site/);
   expect(site.links.cv).toBe("https://cv.jawadtahir.de/");
 });
 
