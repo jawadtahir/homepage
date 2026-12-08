@@ -359,7 +359,6 @@ test("journey chapters: big start years, dots by kind, highlight chips", async (
   expect(new Set([work, study, visit]).size).toBe(3);
   await expect(journey.getByTestId("highlight")).toHaveText([
     "ACM DEBS Grand Challenge co-chair since 2021",
-    "IBM Research",
     "Intel Invention Discovery Award",
   ]);
 });

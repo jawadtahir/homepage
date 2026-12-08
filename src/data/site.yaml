@@ -196,7 +196,7 @@ chapters:
     entries:
       - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: "Taught Cloud Databases (5 semesters) and was TA for Distributed Systems (2 semesters)", highlight: ACM DEBS Grand Challenge co-chair since 2021 }
       - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11, note: "Researched fault-tolerant, real-time data processing" }
-      - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML, highlight: IBM Research }
+      - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML }
       - { kind: visit, title: Visiting graduate student, org: University of Toronto, when: "2023", end: 2023-04, note: Auto-grader; TA for Distributed Systems }
   - place: Munich
     years: 2017–20
