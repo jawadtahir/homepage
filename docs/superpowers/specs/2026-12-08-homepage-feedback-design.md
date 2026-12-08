@@ -45,7 +45,7 @@ Chips, in order: `13 years building software`, `PhD TU Munich`, `2 research exch
 New York`, `4 countries`, `8+ papers in top-tier venues`, `1 Intel invention award`, `Taught at TU
 Munich & U of Toronto`.
 
-Tile lines: Product "building and shipping AI apps"; AI "LLM apps that cite their sources"; Data
+Tile lines: Product "building and shipping AI apps"; AI "RAG apps that cite their sources"; Data
 "distributed stream and batch processing"; Platform "multi-tenant Kubernetes platforms"; Network
 "apps that survive network partitions"; Hardware "the cluster all of this runs on".
 
