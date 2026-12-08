@@ -634,3 +634,12 @@ test("the hero offers email and LinkedIn next to the fit check", async ({ page }
   await expect(hero.getByRole("link", { name: "Email me" })).toHaveAttribute("href", `mailto:${site.email_user}@${site.email_domain}`);
   await expect(hero.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", site.links.linkedin);
 });
+
+test("a window's command stays on one line, so the cards' images line up", async ({ page }) => {
+  await page.goto("/");
+  // Long post slugs are cut with an ellipsis rather than wrapped onto a second line.
+  for (const cmd of await page.locator("p.term-cmd").all()) {
+    const style = await cmd.evaluate((el) => ({ ws: getComputedStyle(el).whiteSpace, to: getComputedStyle(el).textOverflow }));
+    expect(style).toEqual({ ws: "nowrap", to: "ellipsis" });
+  }
+});

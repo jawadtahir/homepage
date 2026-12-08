@@ -40,6 +40,8 @@ const Tag = caption ? "figure" : "div";
   /* The text lines take the image's width, never widen the window (width 0, at least 100%). */
   .term-cmd { width: 0; min-width: 100%; margin: 0 0 .45rem; font: 13px/1.45 var(--mono); color: var(--ink-soft); }
   .term-cmd b { color: var(--ok); font-weight: 600; }
+  /* The command stays on one line, cut with an ellipsis, so side-by-side cards' images line up. */
+  p.term-cmd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   figcaption.term-cmd { margin: .5rem 0 0; }
   .comment { color: var(--muted); }
   .term-out { border-left: 3px solid var(--ok-mark); padding-left: .65rem; }
