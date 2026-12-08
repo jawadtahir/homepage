@@ -212,7 +212,7 @@ chapters:
       - { kind: study, title: M.S. Computer Science, org: LUMS, when: 2013–16, end: 2016-06, note: "Major courses: AI, networks, distributed systems, statistics" }
       - { kind: study, title: B.Sc. Computer Engineering, org: UET Lahore, when: 2009–13, end: 2013-08 }
 
-contact_line: Hiring for AI, platform or forward-deployed engineering, or need a consultant? Paste your job ad and see how I fit.
+contact_line: Hiring for AI, platform, forward-deployed engineering or research, or need a consultant? Paste your job ad and see how I fit.
 
 # The operator, for the legal notice (§ 5 DDG) and the privacy policy.
 operator:

@@ -101,6 +101,7 @@ test("the headline and the availability line", () => {
   expect(site.availability).toMatch(/research/);
   expect(site.availability).toMatch(/worldwide/);
   expect(site.availability).not.toMatch(/remote or on-site/);
+  expect(site.contact_line).toMatch(/research/);
   expect(site.links.cv).toBe("https://cv.jawadtahir.de/");
 });
 

@@ -1,0 +1,43 @@
+---
+/**
+ * An image shown as a terminal session's output, with no window frame: the `$ command` that
+ * "opens" the image, the image (the slot) on a green rule as its output, and, with a `caption`,
+ * the caption as a comment at the next prompt, with a blinking cursor. With a caption it is a
+ * <figure> and the caption its <figcaption>; without one, a plain <div>.
+ *
+ * `inset` pads it for the top of a card (the blog banners). Otherwise it is as wide as its image
+ * (the hero's portrait). The command and the prompt signs are decoration, hidden from screen readers.
+ */
+interface Props {
+  command: string;
+  caption?: string;
+  inset?: boolean;
+  class?: string;
+}
+const { command, caption, inset = false, class: className } = Astro.props;
+const Tag = caption ? "figure" : "div";
+---
+<Tag class:list={["term", { inset }, className]} data-testid="term-session">
+  <p class="term-cmd" aria-hidden="true"><b>$</b> {command}</p>
+  <div class="term-out"><slot /></div>
+  {caption && <figcaption class="term-cmd"><b aria-hidden="true">$</b> <span class="comment"><span aria-hidden="true"># </span>{caption}</span><span class="cursor" aria-hidden="true"></span></figcaption>}
+</Tag>
+
+<style>
+  .term { margin: 0; }
+  .term:not(.inset) { width: fit-content; }
+  .term.inset { padding: .55rem .65rem .6rem; }
+  /* The text lines take the image's width, never widen the session (width 0, at least 100%). */
+  .term-cmd { width: 0; min-width: 100%; margin: 0 0 .45rem; font: 13px/1.45 var(--mono); color: var(--ink-soft); }
+  /* The command stays on one line, cut with an ellipsis, so side-by-side cards' images line up. */
+  p.term-cmd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .term-cmd b { color: var(--ok); font-weight: 600; }
+  figcaption.term-cmd { margin: .5rem 0 0; }
+  .comment { color: var(--muted); }
+  .term-out { border-left: 3px solid var(--ok-mark); padding-left: .65rem; }
+  .term-out > :global(*) { display: block; }
+  /* The cursor keeps blinking, like the headline's (the owner's call, past WCAG 2.2.2). */
+  .cursor::after { content: "\2588" / ""; margin-left: .15em; color: var(--ok-mark); animation: term-blink 1s steps(1) infinite; }
+  @keyframes term-blink { 50% { opacity: 0; } }
+  @media (max-width: 720px), (max-height: 500px) { .term-cmd { font-size: 14px; } }
+</style>

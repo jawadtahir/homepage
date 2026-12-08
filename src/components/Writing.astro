@@ -1,6 +1,6 @@
 ---
 /**
- * The blog strip: the three newest posts as cards (banner in a terminal window, date, title, excerpt), read from the
+ * The blog strip: the three newest posts as cards (banner as a terminal command's output, date, title, excerpt), read from the
  * feed at build time, and a link to the blog. If the feed is unreachable only the posts are left
  * out: the header links here.
  */
@@ -8,10 +8,10 @@ import { site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
 import { linkAttrs } from "../lib/links";
 import SectionHead from "./SectionHead.astro";
-import TermWindow from "./TermWindow.astro";
+import TermSession from "./TermSession.astro";
 
 const posts = await latestPosts(3);
-/** The post's slug, the last part of its address, for the window's `open <slug>.png`. */
+/** The post's slug, the last part of its address, for the `$ open <slug>.png` line. */
 const slug = (url: string) => new URL(url).pathname.split("/").filter(Boolean).at(-1) ?? "post";
 const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "short" });
 ---
@@ -22,10 +22,10 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
         <li class="card" data-testid="post">
           {/* Decorative: the title is right below as text. Inlined at build time (lib/feed.ts). */}
           {post.banner && (
-            <TermWindow inset class="banner-win" title="jawad@munich: ~/blog" command={`open ${slug(post.url)}.png`}>
+            <TermSession inset command={`open ${slug(post.url)}.png`}>
               <img class="banner" src={post.banner.src} width={post.banner.width} height={post.banner.height}
                    alt="" loading="lazy" decoding="async" data-testid="post-banner" />
-            </TermWindow>
+            </TermSession>
           )}
           <div class="body">
             <time class="label" datetime={post.date.toISOString().slice(0, 10)}>{monthFormat.format(post.date)}</time>
@@ -45,8 +45,6 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
   .card { display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--ink);
           border-top: 4px solid var(--ok-mark); }
   .banner { display: block; width: 100%; height: auto; aspect-ratio: 40 / 21; object-fit: cover; }
-  /* The window is the card's top: the card's own frame stands in for the window's. */
-  .card :global(.banner-win) { border: 0; border-bottom: 1px solid var(--ink); }
   .body { display: flex; flex-direction: column; gap: .45rem; padding: .9rem 1.1rem 1.1rem; }
   .card .title { font: 700 1.12rem/1.3 var(--serif); color: var(--ink); }
   .card .title:hover { text-decoration-color: var(--ok-mark); }

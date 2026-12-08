@@ -2,15 +2,15 @@
 /**
  * The opening: who Jawad is, before any work. Greeting, the headline with its green
  * phrase, a row of plain facts, a way into the stack, to the fit check and to Jawad (email,
- * LinkedIn), the stack itself with a dot travelling through it, and the portrait in a
- * terminal window.
+ * LinkedIn), the stack itself with a dot travelling through it, and the portrait as a
+ * terminal command's output.
  */
 import { Picture } from "astro:assets";
 import portrait from "../assets/portrait.jpg";
 import { site } from "../lib/data";
 import { linkAttrs } from "../lib/links";
 import HeroStack from "./HeroStack.astro";
-import TermWindow from "./TermWindow.astro";
+import TermSession from "./TermSession.astro";
 
 const { intro } = site;
 const [before, after = ""] = intro.headline.split(intro.headline_mark);
@@ -32,11 +32,11 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
     </div>
     <HeroStack />
   </div>
-  <TermWindow class="portrait" title="jawad@munich: ~" command="open portrait.jpg" caption={site.portrait_caption}>
+  <TermSession class="portrait" command="open portrait.jpg" caption={site.portrait_caption}>
     {/* 240 px across (160 px on phones), at 1x and 2x pixel density. Above the fold, so not lazy. */}
     <Picture src={portrait} alt={site.portrait_alt} width={240} height={240} densities={[1, 2]} formats={["avif", "webp"]}
              fallbackFormat="jpg" loading="eager" class="portrait-img" data-testid="portrait" />
-  </TermWindow>
+  </TermSession>
 </header>
 
 <script>
