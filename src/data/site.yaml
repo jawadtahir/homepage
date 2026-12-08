@@ -6,9 +6,9 @@ location: Munich, Germany
 # The photo is src/assets/portrait.jpg (see README.md); this describes it for
 # screen readers. The name is already in the text next to it.
 portrait_alt: Jawad Tahir smiling, in sunglasses and a blue rain jacket, against a cloudy sky
-# The polaroid's caption under the portrait.
+# The portrait's caption, shown as a comment at the prompt under it.
 portrait_caption: On a rare day away from the terminal
-availability: Open to AI and platform engineering, forward-deployed engineering (FDE) and consulting roles, remote or on-site.
+availability: Open to AI and platform engineering, forward-deployed engineering (FDE), research and consulting roles, worldwide.
 
 # Shown as a mailto link; the address is assembled in the browser.
 email_user: ranajawadtahir
@@ -35,24 +35,23 @@ intro:
   headline: I study failure in distributed systems, and build AI stacks that survive it.
   # The phrase in the headline that gets the red-pencil underline.
   headline_mark: survive it
-  # The hero ticker's last line, shown while the request travels back up the stack.
-  return_step: ← a grounded CV comes back
   facts:
     - { value: "13", label: years building software }
-    - { value: "4", label: countries }
     - { value: PhD, label: TU Munich }
+    - { value: "2", label: "research exchanges · Toronto, New York" }
+    - { value: "4", label: countries }
     - { value: 8+, label: papers in top-tier venues }
     - { value: "1", label: Intel invention award }
+    - { value: Taught, label: at TU Munich & U of Toronto }
 
 # The stack, top to bottom. Each layer tells one visual story (the platform two): an intro,
 # a figure, and beats, each beat one change in the figure (see README). Figures and beats use
 # generic terms (vector database, not the product's name); facts only from the CV, the code and
-# the spec. `short` labels the layer in the hero, `ticker` is the hero's line while it is lit.
+# the spec. `short` labels the layer in the hero.
 stack:
   - id: product
     name: Product
-    short: AIRel, shipped
-    ticker: → AIRel takes your job ad
+    short: building and shipping AI apps
     stories:
       - kind: built
         title: Building and shipping AIRel, end to end
@@ -61,26 +60,25 @@ stack:
           source. It is live, and here is how a change reaches it.
         beats:
           - I commit on my machine, and the tests run before anything leaves it.
-          - A push to GitHub queues the pipeline.
-          - GitHub hands the job to my own runner, inside the cluster, which runs the whole suite again.
+          - A push to GitHub queues the job.
+          - GitHub hands the job to my own runner, inside the cluster, which runs the integration tests.
           - It builds the images into the cluster's own registry, tagged with the date and commit.
-          - The new version rolls out. A failing test would have stopped it a step earlier.
-          - Live, minutes later.
+          - The new version rolls out with zero downtime. A failing test would have stopped it a step earlier.
+          - From local to prod, with no friction.
         link: { label: Try AIRel, url: "https://airel.jawadtahir.de/" }
   - id: ai
     name: AI
-    short: the RAG pipeline
-    ticker: → hybrid search finds the evidence; an LLM drafts
+    short: "trustworthy AI, grounded by RAG"
     stories:
       - kind: built
         title: "A RAG pipeline: evidence first, then words"
         intro: >-
-          AIRel finds evidence for every requirement in what you uploaded, with two kinds of
-          search, a fused ranking and a reranker, before a model writes a single line. Any line
-          the evidence does not support is dropped.
+          AIRel reads a job ad and your documents, and writes a tailored CV and cover letter in
+          English or German. Every line cites its evidence, and a skill it cannot find is reported
+          as a gap, never invented.
         beats:
-          - The job ad is split into the requirements it asks for.
-          - Each one is searched two ways, by meaning in a vector database and by keyword.
+          - The requirements are extracted from the job ad.
+          - "Each requirement is searched two ways: by meaning in a vector database, and by keyword. Meaning catches paraphrases; keywords catch exact names and acronyms."
           - The two rankings are fused into one list of candidates.
           - A reranker scores them. Weak matches are cut, and a requirement with no evidence is flagged as a gap instead of being invented.
           - An LLM drafts each role's bullets from the evidence that survived.
@@ -88,17 +86,16 @@ stack:
         link: { label: Read the blog, url: "https://blog.jawadtahir.de/" }
   - id: data
     name: Data
-    short: stream processing
-    ticker: → a worker takes the job off the queue
+    short: distributed stream and batch processing
     stories:
       - kind: researched
         title: Do stream processors keep their promises?
         intro: >-
-          Distributed stream processors promise not to lose or duplicate your data, even when
-          part of them fails. In my PhD I built PGVal to check that by breaking the
+          Distributed stream processors, such as Apache Flink and Kafka Streams, promise not to
+          lose or duplicate your data, even when part of them fails. In my PhD I built PGVal to check that by breaking the
           infrastructure under them, and to measure what the failure costs.
         beats:
-          - Events flow from a generator, through an event log, into a stream processor spread over several workers, and on to a sink.
+          - Events flow from a data source into a stream processor spread over several workers, and on to a data sink.
           - The processor promises a guarantee, for example exactly-once.
           - PGVal crashes one of the workers, and throughput drops and stays low while it is down.
           - The worker restarts and rejoins, and throughput climbs back.
@@ -108,27 +105,28 @@ stack:
         link: { label: Read the paper, url: "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf" }
   - id: platform
     name: Platform
-    short: benchmarking and grading platforms
-    ticker: → Kubernetes runs it, on-prem and in the cloud
+    short: multi-tenant Kubernetes platforms
     stories:
       - kind: researched
-        title: "Challenger: every team's system on one shared cluster"
+        title: "Challenger: benchmarking distributed systems on a shared cluster"
         intro: >-
-          I have co-chaired the ACM DEBS Grand Challenge since 2021. Challenger is the platform
-          that runs it.
+          Since 2021 I have co-chaired the ACM DEBS Grand Challenge, an international programming
+          competition. Challenger is the platform that runs it.
         beats:
           - Teams submit their solutions to the challenge.
-          - Challenger deploys each one automatically on shared, multi-tenant Kubernetes.
+          - Challenger deploys each one automatically on a shared, multi-tenant Kubernetes cluster.
           - It streams the benchmark data to every solution.
           - It measures each one and publishes the results.
           - Sharing the cluster raised resource efficiency by 50%.
         venue: ACM DEBS
         link: { label: Read the paper, url: "https://doi.org/10.1145/3629104.3666027" }
       - kind: researched
-        title: "pTA: grading code by breaking it"
+        title: "pTA: my programmable teaching assistant"
         intro: >-
-          In lab courses at TU Munich I built pTA, a programmable teaching assistant that checks
-          not only whether students' code works, but whether it keeps working when things fail.
+          I taught Cloud Databases at TU Munich for five semesters. To grade every team's
+          assignment the same way, I built pTA: it deploys each submission, evaluates and grades
+          it, and checks not only that it works, but that it stays correct when nodes fail. The
+          University of Toronto later used it too.
         beats:
           - A student submits their distributed system.
           - pTA deploys it and runs the tests.
@@ -139,8 +137,7 @@ stack:
         link: { label: Read the paper, url: "https://doi.org/10.1145/3596673.3596975" }
   - id: network
     name: Network
-    short: Kafka under network faults
-    ticker: → across one encrypted network
+    short: apps that survive network partitions
     stories:
       - kind: researched
         title: What a network fault does to a message broker
@@ -153,16 +150,16 @@ stack:
           - The chart shows how throughput reacts.
           - The fault clears, and the measurements show how the broker recovers.
         venue: ACM Middleware Demos and Posters
-        link: { label: Find it on Google Scholar, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
+        link: { label: Read the paper, url: "https://doi.org/10.1145/3491086.3492470" }
   - id: hardware
     name: Hardware
-    short: my own HA cluster
-    ticker: → the model answers, in the cloud or on my GPU
+    short: the cluster all of this runs on
     stories:
       - kind: built
         title: A cloud goes down; the cluster stays up
         intro: >-
-          The platform I build and run: one Kubernetes cluster whose control plane runs on three
+          I own and run this cluster, and every app on this page runs on it, AIRel included. It is
+          one Kubernetes cluster whose control plane runs on three
           cloud providers, with workers on-prem and in the cloud, so no single failure takes it
           down.
         beats:
@@ -199,7 +196,7 @@ chapters:
     entries:
       - { kind: work, title: Scientific Researcher, org: TU Munich, when: 2020–26, end: 2026-03, note: "Taught Cloud Databases (5 semesters) and was TA for Distributed Systems (2 semesters)", highlight: ACM DEBS Grand Challenge co-chair since 2021 }
       - { kind: study, title: Ph.D. Computer Science, org: TU Munich, when: 2020–25, end: 2025-11, note: "Researched fault-tolerant, real-time data processing" }
-      - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML, highlight: IBM Research }
+      - { kind: visit, title: Visiting Researcher, org: IBM T.J. Watson Research Center, when: "2024", end: 2024-06, note: Kubernetes scheduling for ML }
       - { kind: visit, title: Visiting graduate student, org: University of Toronto, when: "2023", end: 2023-04, note: Auto-grader; TA for Distributed Systems }
   - place: Munich
     years: 2017–20
@@ -215,7 +212,7 @@ chapters:
       - { kind: study, title: M.S. Computer Science, org: LUMS, when: 2013–16, end: 2016-06, note: "Major courses: AI, networks, distributed systems, statistics" }
       - { kind: study, title: B.Sc. Computer Engineering, org: UET Lahore, when: 2009–13, end: 2013-08 }
 
-contact_line: Hiring for AI, platform or forward-deployed engineering, or need a consultant? Paste your job ad and see how I fit.
+contact_line: Hiring for AI, platform, forward-deployed engineering or research, or need a consultant? Paste your job ad and see how I fit.
 
 # The operator, for the legal notice (§ 5 DDG) and the privacy policy.
 operator:

@@ -33,7 +33,6 @@ const nav = [
   ["Journey", "#journey"],
   ["Publications", "#publications"],
   ["Blog", "#writing"],
-  ["Contact", "#contact"],
 ];
 ---
 <!doctype html>
@@ -82,14 +81,18 @@ const nav = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div class="wrap">
-      <nav class="site-nav" aria-label="Main">
-        <a class="brand" href="/">{site.name}</a>
-        {isHome && (
-          <ul>{nav.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
-        )}
-      </nav>
-    </div>
+    {/* Sticky, so "Get in touch" is one tap away from anywhere on the page (global.css). */}
+    <header class="site-head">
+      <div class="wrap">
+        <nav class="site-nav" aria-label="Main">
+          <a class="brand" href="/">{site.name}</a>
+          {isHome && (
+            <ul>{nav.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+          )}
+          <a class="nav-cta" href={isHome ? "#contact" : "/#contact"}>Get in touch</a>
+        </nav>
+      </div>
+    </header>
     <main id="main">
       <slot />
     </main>
@@ -101,5 +104,11 @@ const nav = [
     </div>
     <!-- Described by every link to another site (src/lib/links.ts), so screen readers announce it. -->
     <span id="new-tab" hidden>opens in a new tab</span>
+    <script>
+      // Email links (in Contact) get their address here, so it is not in the page for scrapers.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-email-user]")) {
+        link.href = `mailto:${link.dataset.emailUser}@${link.dataset.emailDomain}`;
+      }
+    </script>
   </body>
 </html>

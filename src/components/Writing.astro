@@ -1,6 +1,6 @@
 ---
 /**
- * The blog strip: the three newest posts as cards (banner, date, title, excerpt), read from the
+ * The blog strip: the three newest posts as cards (banner as a terminal command's output, date, title, excerpt), read from the
  * feed at build time, and a link to the blog. If the feed is unreachable only the posts are left
  * out: the header links here.
  */
@@ -8,8 +8,11 @@ import { site } from "../lib/data";
 import { latestPosts } from "../lib/feed";
 import { linkAttrs } from "../lib/links";
 import SectionHead from "./SectionHead.astro";
+import TermSession from "./TermSession.astro";
 
 const posts = await latestPosts(3);
+/** The post's slug, the last part of its address, for the `$ open <slug>.png` line. */
+const slug = (url: string) => new URL(url).pathname.split("/").filter(Boolean).at(-1) ?? "post";
 const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "short" });
 ---
 <SectionHead id="writing" label="Writing" title="From the blog">
@@ -18,8 +21,12 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
       {posts.map((post) => (
         <li class="card" data-testid="post">
           {/* Decorative: the title is right below as text. Inlined at build time (lib/feed.ts). */}
-          {post.banner && <img class="banner" src={post.banner.src} width={post.banner.width} height={post.banner.height}
-                               alt="" loading="lazy" decoding="async" data-testid="post-banner" />}
+          {post.banner && (
+            <TermSession inset command={`open ${slug(post.url)}.png`}>
+              <img class="banner" src={post.banner.src} width={post.banner.width} height={post.banner.height}
+                   alt="" loading="lazy" decoding="async" data-testid="post-banner" />
+            </TermSession>
+          )}
           <div class="body">
             <time class="label" datetime={post.date.toISOString().slice(0, 10)}>{monthFormat.format(post.date)}</time>
             <a class="title" href={post.url} {...linkAttrs(post.url)}>{post.title}</a>
@@ -37,7 +44,7 @@ const monthFormat = new Intl.DateTimeFormat("en", { year: "numeric", month: "sho
   .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
   .card { display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--ink);
           border-top: 4px solid var(--ok-mark); }
-  .banner { display: block; width: 100%; height: auto; aspect-ratio: 40 / 21; object-fit: cover; border-bottom: 1px solid var(--ink); }
+  .banner { display: block; width: 100%; height: auto; aspect-ratio: 40 / 21; object-fit: cover; }
   .body { display: flex; flex-direction: column; gap: .45rem; padding: .9rem 1.1rem 1.1rem; }
   .card .title { font: 700 1.12rem/1.3 var(--serif); color: var(--ink); }
   .card .title:hover { text-decoration-color: var(--ok-mark); }

@@ -15,13 +15,6 @@ import SectionHead from "./SectionHead.astro";
   <p class="availability">{site.availability}</p>
 </SectionHead>
 
-<script>
-  // The address is put together here, so it is not in the page for scrapers.
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-email-user]")) {
-    link.href = `mailto:${link.dataset.emailUser}@${link.dataset.emailDomain}`;
-  }
-</script>
-
 <style>
   .links { margin: 1.6rem 0 .4rem; }
   .availability { margin: 0 0 2rem; color: var(--muted); font: 14px/1.5 var(--mono); }

@@ -460,3 +460,13 @@ test("without the script a story's link is always shown", async ({ browser }) =>
   for (const link of await page.locator(".story-link").all()) expect(await link.evaluate((el) => getComputedStyle(el).visibility)).toBe("visible");
   await context.close();
 });
+
+test("the data figure names a data source and a data sink; the platform figure a Kubernetes cluster", async ({ page }) => {
+  await page.goto("/");
+  const data = page.locator("[data-story=data-1] svg");
+  await expect(data).toContainText("data source");
+  await expect(data).toContainText("data sink");
+  await expect(data).not.toContainText("generator");
+  await expect(data).not.toContainText("event log");
+  await expect(page.locator("[data-story=platform-1] svg")).toContainText("Kubernetes cluster");
+});

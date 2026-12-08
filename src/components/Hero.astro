@@ -2,12 +2,14 @@
 /**
  * The opening: who Jawad is, before any work. Greeting, the headline with its green
  * phrase, a row of plain facts, a way into the stack and to the fit check, the stack itself
- * with one request travelling through it, and the polaroid portrait.
+ * with a dot travelling through it, and the portrait as a terminal command's output.
  */
+import { Picture } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
 import { site } from "../lib/data";
 import { linkAttrs } from "../lib/links";
 import HeroStack from "./HeroStack.astro";
-import Polaroid from "./Polaroid.astro";
+import TermSession from "./TermSession.astro";
 
 const { intro } = site;
 const [before, after = ""] = intro.headline.split(intro.headline_mark);
@@ -25,7 +27,11 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
     </div>
     <HeroStack />
   </div>
-  <Polaroid caption={site.portrait_caption} />
+  <TermSession class="portrait" command="open portrait.jpg" caption={site.portrait_caption}>
+    {/* 240 px across (160 px on phones), at 1x and 2x pixel density. Above the fold, so not lazy. */}
+    <Picture src={portrait} alt={site.portrait_alt} width={240} height={240} densities={[1, 2]} formats={["avif", "webp"]}
+             fallbackFormat="jpg" loading="eager" class="portrait-img" data-testid="portrait" />
+  </TermSession>
 </header>
 
 <script>
@@ -37,13 +43,14 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.5rem; align-items: start; padding: 3rem 0 2rem; }
   .greeting { font: 600 15px/1.2 var(--mono); color: var(--pencil); letter-spacing: .04em; margin: 0 0 .8rem; }
   h1 { font-size: clamp(1.6rem, 3.3vw, 2.5rem); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 1.4rem; font-weight: 600; }
-  /* A terminal's cursor after the headline: it blinks four times, then stays (WCAG 2.2.2). */
+  /* A terminal's cursor after the headline. It keeps blinking, like a terminal's (the owner's
+     call, past WCAG 2.2.2's five seconds). */
   h1::after { content: "\2588" / ""; display: inline-block; margin-left: .08em; color: var(--ok-mark); font-weight: 400;
-              transform: scaleX(.55); transform-origin: left; animation: cursor-blink 1s steps(1) 4; }
+              transform: scaleX(.55); transform-origin: left; animation: cursor-blink 1s steps(1) infinite; }
   @keyframes cursor-blink { 50% { opacity: 0; } }
   /* While the cursor types the headline (scripts/typewriter.ts): the characters not typed yet are
      hidden but keep their place, so nothing reflows; the typing cursor sits after the last one
-     typed and takes no room; the cursor at the end waits, and blinks once the typing is done. */
+     typed and takes no room; the cursor at the end waits, and starts blinking once the typing is done. */
   h1.is-typing :global(.tw:not(.is-typed)) { visibility: hidden; }
   /* The character spans add no line height of their own: many small inline boxes
      would round the heading a pixel taller while it is typed. */
@@ -62,9 +69,12 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   .facts b { color: var(--pencil); font-weight: 600; }
   .actions { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
   .arrow { font-family: var(--mono); }
+  .intro :global(.portrait) { justify-self: center; }
+  .intro :global(.portrait-img) { width: 240px; height: 240px; object-fit: cover; }
 
   @media (max-width: 720px) {
     .intro { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 2rem; }
-    .intro :global(.polaroid) { order: -1; }
+    .intro :global(.portrait) { order: -1; justify-self: start; }
+    .intro :global(.portrait-img) { width: 160px; height: 160px; }
   }
 </style>

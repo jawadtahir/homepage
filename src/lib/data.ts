@@ -26,8 +26,6 @@ export interface Layer {
   name: string;
   /** The layer's label in the hero stack, e.g. "AIRel, shipped". */
   short: string;
-  /** The hero ticker's line while this layer is lit. */
-  ticker: string;
   stories: Story[];
 }
 
@@ -46,8 +44,7 @@ export interface Site {
   /** The meta and link-preview description. */
   description: string;
   /** The hero: greeting, headline (headline_mark is the underlined phrase in it) and fact row. */
-  /** `return_step` is the hero ticker's line on the request's way back up. */
-  intro: { greeting: string; headline: string; headline_mark: string; return_step: string; facts: { value: string; label: string }[] };
+  intro: { greeting: string; headline: string; headline_mark: string; facts: { value: string; label: string }[] };
   /** The stack, top to bottom. */
   stack: Layer[];
   /** The journey's route, oldest first, for its flight map (see `route` in site.yaml). */

@@ -338,7 +338,7 @@ test("on a 375px phone the header still links to every section", async ({ page }
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  const sections = { Stack: "#stack", Journey: "#journey", Publications: "#publications", Blog: "#writing", Contact: "#contact" };
+  const sections = { Stack: "#stack", Journey: "#journey", Publications: "#publications", Blog: "#writing", "Get in touch": "#contact" };
   for (const [name, href] of Object.entries(sections)) {
     await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();

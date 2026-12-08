@@ -1,15 +1,15 @@
 /**
  * Types the hero's headline like a terminal: on load the cursor writes it out, one character at
- * a time, then blinks a few times at the end and stays (the CSS cursor in Hero.astro).
+ * a time, then keeps blinking at the end (the CSS cursor in Hero.astro).
  *
  * The headline is complete in the page throughout: each character is wrapped in a span that is
  * only hidden (visibility), so the text never reflows while it is typed, and the heading keeps
  * its full name for screen readers (aria-label) while its characters are in pieces. Once typed,
  * the original text is put back. Without the script, the headline is simply there.
  *
- * It is skipped for visitors who ask for reduced motion (the message matters more than the
- * effect), and when the headline is not on screen at load (a link into the page, a reload
- * further down).
+ * It runs for every visitor, also those who ask for reduced motion: nothing moves but the cursor
+ * (the owner's call). It is skipped when the headline is not on screen at load (a link into the
+ * page, a reload further down).
  */
 const START = 450; // ms before the first character, so the page has settled
 const CHAR = 26; // ms per character
@@ -17,7 +17,7 @@ const JITTER = 18; // ms of random variation per character, so it reads as typed
 const PAUSE = 220; // ms extra after a comma or a full stop
 
 export function typeHeadline(h1: HTMLElement | null): void {
-  if (!h1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!h1) return;
   const box = h1.getBoundingClientRect();
   if (box.bottom < 0 || box.top > window.innerHeight) return;
 

@@ -23,10 +23,21 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   }
   await expect(hero.getByTestId("fact")).toHaveText([
     /^13\s*years building software$/,
-    /^4\s*countries$/,
     /^PhD\s*TU Munich$/,
+    /^2\s*research exchanges · Toronto, New York$/,
+    /^4\s*countries$/,
     /^8\+\s*papers in top-tier venues$/,
     /^1\s*Intel invention award$/,
+    /^Taught\s*at TU Munich & U of Toronto$/,
+  ]);
+  // The grey line on each stack tile says what the layer is about.
+  await expect(hero.locator(".layer-short")).toHaveText([
+    "building and shipping AI apps",
+    "trustworthy AI, grounded by RAG",
+    "distributed stream and batch processing",
+    "multi-tenant Kubernetes platforms",
+    "apps that survive network partitions",
+    "the cluster all of this runs on",
   ]);
   await expect(hero.getByRole("link", { name: "Scroll down the stack" })).toHaveAttribute("href", "#stack");
   await expect(hero.locator("a.btn")).toHaveCount(1);
@@ -53,7 +64,6 @@ test("the hero stack lists the six layers as links", async ({ page }) => {
     await expect(rows.nth(i)).toHaveAttribute("href", `#layer-${layer.id}`);
     await expect(rows.nth(i)).toHaveAccessibleName(new RegExp(`^${layer.name}\\W+${layer.short}$`));
   }
-  await expect(stack.locator(".hero-ticker li")).toHaveText([...site.stack.map((layer) => layer.ticker), site.intro.return_step]);
   await expect(stack.getByRole("img")).toHaveCount(0);
   await rows.nth(2).click();
   await expect.poll(() => page.locator("#layer-data").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
@@ -77,7 +87,7 @@ test("the hook fits above the fold on a laptop", async ({ page }) => {
   for (const box of boxes) expect(box!.y + box!.height).toBeLessThanOrEqual(800);
 });
 
-test("the portrait is a 240px polaroid with a caption, 160px on a phone", async ({ page }) => {
+test("the portrait is a 240px photo shown as a command's output, 160px on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const portrait = page.getByTestId("portrait");
@@ -86,12 +96,20 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
   await expect(portrait).toHaveAttribute("width", "240");
   await expect(portrait).toHaveAttribute("height", "240");
   await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
-  // The layout size: the polaroid's 2° tilt makes the bounding box a little larger.
   const size = () => portrait.evaluate((img: HTMLImageElement) => ({ width: img.offsetWidth, height: img.offsetHeight }));
   expect(await size()).toEqual({ width: 240, height: 240 });
+  // A terminal session with no window frame: the command that "opens" the photo, the photo as its
+  // output, and the caption as a comment at the prompt. Upright, and no tape.
+  const win = page.getByTestId("hero").getByTestId("term-session");
+  await expect(win.locator(".term-bar")).toHaveCount(0);
+  expect(await win.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("none");
+  await expect(win.locator(".term-cmd").first()).toHaveText("$ open portrait.jpg");
+  await expect(win.locator(".term-out img")).toHaveCount(1);
+  expect(await win.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
   // A caption about the person in the photo, not a numbered figure.
-  const caption = page.locator(".polaroid figcaption");
-  await expect(caption).toHaveText("On a rare day away from the terminal");
+  await expect(win.locator("figcaption")).toHaveText("$ # On a rare day away from the terminal");
+  // Only the headline has a cursor; the caption has none (2026-12-08).
+  expect(await win.locator("figcaption").evaluate((el) => [...el.querySelectorAll("*")].some((c) => getComputedStyle(c, "::after").content.includes("█")))).toBe(false);
 
   const alt = (await portrait.getAttribute("alt")) ?? "";
   const h1 = await page.getByRole("heading", { level: 1 }).textContent();
@@ -243,13 +261,17 @@ test("each featured paper is a card that says what it shows and links to its sto
     await expect(card.getByTestId("summary")).toContainText(summary);
     await expect(card.getByRole("link", { name: /See it in the stack/ })).toHaveAttribute("href", `#story-${story}`);
     await expect(page.locator(`#story-${story}`)).toHaveCount(1);
-    // The top of the paper's first page, on a taped, tilted sheet above the venue line. Decorative:
-    // the title is right below it as text.
+    // The top of the paper's first page, as a command's output (upright, no tape) above the venue
+    // line. Decorative: the title is right below it as text.
     const cover = card.getByTestId("paper-cover");
     await expect(cover).toHaveAttribute("alt", "");
     await cover.scrollIntoViewIfNeeded();
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    expect(await card.locator(".sheet").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+    const win = card.getByTestId("term-session");
+    await expect(win.locator(".term-cmd")).toHaveText(/^\$ head [a-z]+\.pdf$/);
+    await expect(win.getByTestId("paper-cover")).toHaveCount(1);
+    expect(await win.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    await expect(card.locator(".sheet")).toHaveCount(0);
     const [coverBox, label] = await Promise.all([cover.boundingBox(), card.locator(".label").first().boundingBox()]);
     expect(coverBox!.y + coverBox!.height).toBeLessThanOrEqual(label!.y);
     // A card like the figures: on the sheet colour, framed in ink.
@@ -337,7 +359,6 @@ test("journey chapters: big start years, dots by kind, highlight chips", async (
   expect(new Set([work, study, visit]).size).toBe(3);
   await expect(journey.getByTestId("highlight")).toHaveText([
     "ACM DEBS Grand Challenge co-chair since 2021",
-    "IBM Research",
     "Intel Invention Discovery Award",
   ]);
 });
@@ -434,9 +455,14 @@ test("each post is a card with its banner, date, title and excerpt", async ({ pa
   await expect(banner).toHaveAttribute("src", /^data:image\/webp;base64,/);
   await banner.scrollIntoViewIfNeeded();
   await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  // A command's output like the papers', opened by the post's slug.
+  const win = third.getByTestId("term-session");
+  await expect(win.locator(".term-cmd")).toHaveText("$ open third.png");
+  await expect(win.getByTestId("post-banner")).toHaveCount(1);
   // A banner that cannot be read leaves the card without one; a post without an excerpt has none.
   await expect(posts.nth(1).getByTestId("excerpt")).toHaveText("Its banner is missing: the card goes without.");
   await expect(posts.nth(1).getByTestId("post-banner")).toHaveCount(0);
+  await expect(posts.nth(1).getByTestId("term-session")).toHaveCount(0);
   await expect(posts.nth(2).getByTestId("excerpt")).toHaveCount(0);
   await expect(posts.nth(2).getByTestId("post-banner")).toHaveCount(0);
 });
@@ -570,4 +596,50 @@ test("no id appears twice on the page", async ({ page }) => {
   await page.goto("/");
   const ids = await page.locator("[id]").evaluateAll((els) => els.map((el) => el.id));
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+});
+
+// --- contact, from anywhere ----------------------------------------------------------------
+
+for (const [label, width, height] of [["laptop", 1280, 800], ["phone", 375, 700]] as const) {
+  test(`"Get in touch" stays in view while scrolling (${label})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const cta = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Get in touch" });
+    await expect(cta).toHaveAttribute("href", "#contact");
+    for (const id of ["#layer-data", "#journey", "#publications"]) {
+      await page.locator(id).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+      await expect(cta, id).toBeInViewport();
+    }
+  });
+
+  test(`the nav never covers a story's figure, the gauge or a linked heading (${label})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/#story-data-1");
+    const navBottom = () => page.locator(".site-head").evaluate((el) => el.getBoundingClientRect().bottom);
+    const heading = page.locator("#story-data-1");
+    await expect.poll(async () => (await heading.evaluate((el) => el.getBoundingClientRect().top)) >= (await navBottom()) - 0.5).toBe(true);
+    // Scroll into the story, where its figure sticks.
+    await page.locator("[data-story=data-1] .beat").nth(2).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(200);
+    const fig = await page.locator("[data-story=data-1] .story-fig").evaluate((el) => el.getBoundingClientRect().top);
+    expect(fig).toBeGreaterThanOrEqual((await navBottom()) - 0.5);
+    const gauge = await page.locator(".gauge-wrap").evaluate((el) => el.getBoundingClientRect().top);
+    expect(gauge).toBeGreaterThanOrEqual((await navBottom()) - 0.5);
+  });
+}
+
+test("the hero leaves email and LinkedIn to Contact (the nav's Get in touch leads there)", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.getByTestId("hero");
+  await expect(hero.getByRole("link", { name: "Email me" })).toHaveCount(0);
+  await expect(hero.getByRole("link", { name: "LinkedIn" })).toHaveCount(0);
+});
+
+test("a session's command stays on one line, so the cards' images line up", async ({ page }) => {
+  await page.goto("/");
+  // Long post slugs are cut with an ellipsis rather than wrapped onto a second line.
+  for (const cmd of await page.locator("p.term-cmd").all()) {
+    const style = await cmd.evaluate((el) => ({ ws: getComputedStyle(el).whiteSpace, to: getComputedStyle(el).textOverflow }));
+    expect(style).toEqual({ ws: "nowrap", to: "ellipsis" });
+  }
 });
