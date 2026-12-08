@@ -15,8 +15,8 @@ Publications, a strip of the newest blog posts, and Contact. Each section is a c
 text lives in two files, so no code changes are needed to edit it:
 
 - `src/data/site.yaml`: the hero (`intro`: greeting, headline and its underlined
-  `headline_mark`, facts, `return_step` for the ticker's way back up), `stack` (six
-  layers, top to bottom: `id`, `name`, `short` and `ticker` for the hero, and one or
+  `headline_mark`, facts), `stack` (six
+  layers, top to bottom: `id`, `name`, `short` for the hero, and one or
   two `stories`, each `kind` (built or researched, not shown; researched stories
   need a `venue` and a `link`), `title`, `intro`, `beats` (one per
   change in its figure), optional `venue` and `link`; generic terms in titles and
@@ -75,11 +75,11 @@ beats. Tokens and dots travel only along drawn lines. Every box and its labels f
 a `<g class="node">` whose first `<rect>` must contain all its text: the tests
 check this, and that the figure has exactly as many beats as its story.
 
-The hero's stack is a list of links, one per layer, to that layer's stories. While
-it plays (on its own clock, pausing off screen, with a Pause/Play button for WCAG
-2.2.2) the ticker shows the lit layer's `ticker` line on the way down and
-`intro.return_step` on the way back up. A layer lights up, and its line shows,
-as the dot sets off towards it, and each line holds for 1.6 s (`HERO_HOLD`).
+The hero's stack is a list of links, one per layer, to that layer's stories. A dot
+travels down it and back on its own clock, pausing only while the hero is off
+screen (no pause button: the owner's call, past WCAG 2.2.2). A layer lights up as
+the dot sets off towards it, and holds for 1.6 s (`HERO_HOLD`). The headline types
+itself and its cursor keeps blinking, for every visitor.
 
 The figures move for every visitor, including those who ask for reduced motion
 (a deliberate choice: the figures are the story). `src/scripts/motion.ts` uses

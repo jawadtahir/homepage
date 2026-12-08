@@ -14,7 +14,6 @@ test("every layer tells its stories", () => {
   expect(site.stack.map((l) => l.id)).toEqual(["product", "ai", "data", "platform", "network", "hardware"]);
   expect(site.stack.map((l) => l.stories.length)).toEqual([1, 1, 1, 2, 1, 1]);
   for (const l of site.stack) {
-    expect(l.ticker?.trim(), l.id).toBeTruthy();
     for (const story of l.stories) {
       expect(["built", "researched"]).toContain(story.kind);
       expect(story.title?.trim(), `${l.id}: title`).toBeTruthy();
@@ -55,10 +54,9 @@ test("the stack keeps its claims sized-free", () => {
   expect(text).not.toMatch(/GPU (workers|machines|nodes)/i); // one GPU worker, not a fleet
 });
 
-test("the hero's lines", () => {
-  for (const l of site.stack) expect(l.ticker, l.id).toMatch(/^→/);
-  expect(site.intro.return_step).toMatch(/^←/);
-  expect(layer("hardware").ticker).toMatch(/cloud or on my GPU/);
+test("the hero has no ticker lines", () => {
+  for (const l of site.stack) expect(l, l.id).not.toHaveProperty("ticker");
+  expect(site.intro).not.toHaveProperty("return_step");
 });
 
 test("the AI pipeline is the real one", () => {

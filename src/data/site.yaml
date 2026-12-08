@@ -35,8 +35,6 @@ intro:
   headline: I study failure in distributed systems, and build AI stacks that survive it.
   # The phrase in the headline that gets the red-pencil underline.
   headline_mark: survive it
-  # The hero ticker's last line, shown while the request travels back up the stack.
-  return_step: ← a grounded CV comes back
   facts:
     - { value: "13", label: years building software }
     - { value: "4", label: countries }
@@ -47,12 +45,11 @@ intro:
 # The stack, top to bottom. Each layer tells one visual story (the platform two): an intro,
 # a figure, and beats, each beat one change in the figure (see README). Figures and beats use
 # generic terms (vector database, not the product's name); facts only from the CV, the code and
-# the spec. `short` labels the layer in the hero, `ticker` is the hero's line while it is lit.
+# the spec. `short` labels the layer in the hero.
 stack:
   - id: product
     name: Product
     short: AIRel, shipped
-    ticker: → AIRel takes your job ad
     stories:
       - kind: built
         title: Building and shipping AIRel, end to end
@@ -70,7 +67,6 @@ stack:
   - id: ai
     name: AI
     short: the RAG pipeline
-    ticker: → hybrid search finds the evidence; an LLM drafts
     stories:
       - kind: built
         title: "A RAG pipeline: evidence first, then words"
@@ -89,7 +85,6 @@ stack:
   - id: data
     name: Data
     short: stream processing
-    ticker: → a worker takes the job off the queue
     stories:
       - kind: researched
         title: Do stream processors keep their promises?
@@ -109,7 +104,6 @@ stack:
   - id: platform
     name: Platform
     short: benchmarking and grading platforms
-    ticker: → Kubernetes runs it, on-prem and in the cloud
     stories:
       - kind: researched
         title: "Challenger: every team's system on one shared cluster"
@@ -140,7 +134,6 @@ stack:
   - id: network
     name: Network
     short: Kafka under network faults
-    ticker: → across one encrypted network
     stories:
       - kind: researched
         title: What a network fault does to a message broker
@@ -157,7 +150,6 @@ stack:
   - id: hardware
     name: Hardware
     short: my own HA cluster
-    ticker: → the model answers, in the cloud or on my GPU
     stories:
       - kind: built
         title: A cloud goes down; the cluster stays up

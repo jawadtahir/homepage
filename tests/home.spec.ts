@@ -53,7 +53,6 @@ test("the hero stack lists the six layers as links", async ({ page }) => {
     await expect(rows.nth(i)).toHaveAttribute("href", `#layer-${layer.id}`);
     await expect(rows.nth(i)).toHaveAccessibleName(new RegExp(`^${layer.name}\\W+${layer.short}$`));
   }
-  await expect(stack.locator(".hero-ticker li")).toHaveText([...site.stack.map((layer) => layer.ticker), site.intro.return_step]);
   await expect(stack.getByRole("img")).toHaveCount(0);
   await rows.nth(2).click();
   await expect.poll(() => page.locator("#layer-data").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
