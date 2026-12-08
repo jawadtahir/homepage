@@ -33,7 +33,7 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   // The grey line on each stack tile says what the layer is about.
   await expect(hero.locator(".layer-short")).toHaveText([
     "building and shipping AI apps",
-    "RAG apps that cite their sources",
+    "trustworthy AI, grounded by RAG",
     "distributed stream and batch processing",
     "multi-tenant Kubernetes platforms",
     "apps that survive network partitions",

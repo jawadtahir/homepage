@@ -68,7 +68,7 @@ stack:
         link: { label: Try AIRel, url: "https://airel.jawadtahir.de/" }
   - id: ai
     name: AI
-    short: RAG apps that cite their sources
+    short: "trustworthy AI, grounded by RAG"
     stories:
       - kind: built
         title: "A RAG pipeline: evidence first, then words"
