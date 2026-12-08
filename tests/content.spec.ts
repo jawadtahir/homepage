@@ -79,7 +79,7 @@ test("each layer tells the story agreed for it", () => {
     ["Building and shipping AIRel, end to end"],
     ["A RAG pipeline: evidence first, then words"],
     ["Do stream processors keep their promises?"],
-    ["Challenger: every team's system on one shared cluster", "pTA: grading code by breaking it"],
+    ["Challenger: benchmarking distributed systems on a shared cluster", "pTA: my programmable teaching assistant"],
     ["What a network fault does to a message broker"],
     ["A cloud goes down; the cluster stays up"],
   ]);
@@ -102,5 +102,33 @@ test("the headline and the availability line", () => {
 
 test("story links say what they lead to, briefly", () => {
   const labels = site.stack.flatMap((layer) => layer.stories.flatMap((s) => (s.link ? [s.link.label] : [])));
-  expect(labels).toEqual(["Try AIRel", "Read the blog", "Read the paper", "Read the paper", "Read the paper", "Find it on Google Scholar"]);
+  expect(labels).toEqual(["Try AIRel", "Read the blog", "Read the paper", "Read the paper", "Read the paper", "Read the paper"]);
+});
+
+const KAFKA_DOI = "https://doi.org/10.1145/3491086.3492470";
+
+test("the network story and the publications link to the Kafka paper itself", () => {
+  expect(layer("network").stories[0].link?.url).toBe(KAFKA_DOI);
+  const pubs = parse(readFileSync("src/data/publications.yaml", "utf8")) as { title: string; url: string }[];
+  expect(pubs.find((p) => p.title === "Benchmarking Apache Kafka under Network Faults")?.url).toBe(KAFKA_DOI);
+});
+
+test("the agreed copy of the 2026-12-08 round", () => {
+  const product = layer("product").stories[0].beats;
+  expect(product).toContain("A push to GitHub queues the job.");
+  expect(product.join(" ")).toMatch(/runs the integration tests/);
+  expect(product.join(" ")).toMatch(/rolls out with zero downtime/);
+  expect(product.at(-1)).toBe("From local to prod, with no friction.");
+  const ai = layer("ai").stories[0];
+  expect(ai.intro).toMatch(/cites/);
+  expect(ai.beats[0]).toBe("The requirements are extracted from the job ad.");
+  expect(ai.beats[1]).toMatch(/^Each requirement is searched two ways.*Meaning catches/);
+  const data = layer("data").stories[0];
+  expect(data.intro).toMatch(/Apache Flink and Kafka Streams/);
+  expect(data.beats[0]).toMatch(/data source.*data sink/);
+  const [challenger, pta] = layer("platform").stories;
+  expect(challenger.intro).toMatch(/international programming competition/);
+  expect(challenger.beats.join(" ")).toMatch(/Kubernetes cluster/);
+  expect(pta.intro).toMatch(/Cloud Databases.*University of Toronto/s);
+  expect(layer("hardware").stories[0].intro).toMatch(/every app on this page/);
 });

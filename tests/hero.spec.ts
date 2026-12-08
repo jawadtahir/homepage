@@ -1,9 +1,8 @@
 // The hero: a dot travels down the stack and back, lighting each layer, and pauses off screen.
 // No ticker line and no pause button (the owner's call, 2026-12-08).
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 const IDS = ["product", "ai", "data", "platform", "network", "hardware"];
-const frames = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
