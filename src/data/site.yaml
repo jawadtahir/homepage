@@ -37,10 +37,12 @@ intro:
   headline_mark: survive it
   facts:
     - { value: "13", label: years building software }
-    - { value: "4", label: countries }
     - { value: PhD, label: TU Munich }
+    - { value: "2", label: "research exchanges · Toronto, New York" }
+    - { value: "4", label: countries }
     - { value: 8+, label: papers in top-tier venues }
     - { value: "1", label: Intel invention award }
+    - { value: Taught, label: at TU Munich & U of Toronto }
 
 # The stack, top to bottom. Each layer tells one visual story (the platform two): an intro,
 # a figure, and beats, each beat one change in the figure (see README). Figures and beats use
@@ -49,7 +51,7 @@ intro:
 stack:
   - id: product
     name: Product
-    short: AIRel, shipped
+    short: building and shipping AI apps
     stories:
       - kind: built
         title: Building and shipping AIRel, end to end
@@ -66,7 +68,7 @@ stack:
         link: { label: Try AIRel, url: "https://airel.jawadtahir.de/" }
   - id: ai
     name: AI
-    short: the RAG pipeline
+    short: LLM apps that cite their sources
     stories:
       - kind: built
         title: "A RAG pipeline: evidence first, then words"
@@ -84,7 +86,7 @@ stack:
         link: { label: Read the blog, url: "https://blog.jawadtahir.de/" }
   - id: data
     name: Data
-    short: stream processing
+    short: distributed stream and batch processing
     stories:
       - kind: researched
         title: Do stream processors keep their promises?
@@ -103,7 +105,7 @@ stack:
         link: { label: Read the paper, url: "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf" }
   - id: platform
     name: Platform
-    short: benchmarking and grading platforms
+    short: multi-tenant Kubernetes platforms
     stories:
       - kind: researched
         title: "Challenger: every team's system on one shared cluster"
@@ -133,7 +135,7 @@ stack:
         link: { label: Read the paper, url: "https://doi.org/10.1145/3596673.3596975" }
   - id: network
     name: Network
-    short: Kafka under network faults
+    short: apps that survive network partitions
     stories:
       - kind: researched
         title: What a network fault does to a message broker
@@ -149,7 +151,7 @@ stack:
         link: { label: Find it on Google Scholar, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
   - id: hardware
     name: Hardware
-    short: my own HA cluster
+    short: the cluster all of this runs on
     stories:
       - kind: built
         title: A cloud goes down; the cluster stays up

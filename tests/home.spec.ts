@@ -23,10 +23,21 @@ test("the hero introduces Jawad before any work", async ({ page }) => {
   }
   await expect(hero.getByTestId("fact")).toHaveText([
     /^13\s*years building software$/,
-    /^4\s*countries$/,
     /^PhD\s*TU Munich$/,
+    /^2\s*research exchanges · Toronto, New York$/,
+    /^4\s*countries$/,
     /^8\+\s*papers in top-tier venues$/,
     /^1\s*Intel invention award$/,
+    /^Taught\s*at TU Munich & U of Toronto$/,
+  ]);
+  // The grey line on each stack tile says what the layer is about.
+  await expect(hero.locator(".layer-short")).toHaveText([
+    "building and shipping AI apps",
+    "LLM apps that cite their sources",
+    "distributed stream and batch processing",
+    "multi-tenant Kubernetes platforms",
+    "apps that survive network partitions",
+    "the cluster all of this runs on",
   ]);
   await expect(hero.getByRole("link", { name: "Scroll down the stack" })).toHaveAttribute("href", "#stack");
   await expect(hero.locator("a.btn")).toHaveCount(1);
