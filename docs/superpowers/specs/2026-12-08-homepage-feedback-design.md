@@ -28,7 +28,7 @@ the terminal look, and several scene texts undersell or misdescribe the work.
   same window without the trailing prompt. Tape and tilt are removed everywhere.
   Mockup: `scratchpad/photo-mockups/index.html` (session-only).
   **Revised after seeing it on the page:** no window frame at all (no border, no title bar), so
-  only the `$ command`, the image on the green rule and the caption prompt remain
+  only the `$ command`, the image on the green rule and the caption prompt (no cursor) remain
   (`TermSession.astro`).
 - **Availability:** "…FDE, research and consulting roles, worldwide" (no "remote or on-site").
   The contact line mentions research too.

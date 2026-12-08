@@ -108,6 +108,8 @@ test("the portrait is a 240px photo shown as a command's output, 160px on a phon
   expect(await win.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
   // A caption about the person in the photo, not a numbered figure.
   await expect(win.locator("figcaption")).toHaveText("$ # On a rare day away from the terminal");
+  // Only the headline has a cursor; the caption has none (2026-12-08).
+  expect(await win.locator("figcaption").evaluate((el) => [...el.querySelectorAll("*")].some((c) => getComputedStyle(c, "::after").content.includes("█")))).toBe(false);
 
   const alt = (await portrait.getAttribute("alt")) ?? "";
   const h1 = await page.getByRole("heading", { level: 1 }).textContent();

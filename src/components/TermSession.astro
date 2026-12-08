@@ -2,7 +2,7 @@
 /**
  * An image shown as a terminal session's output, with no window frame: the `$ command` that
  * "opens" the image, the image (the slot) on a green rule as its output, and, with a `caption`,
- * the caption as a comment at the next prompt, with a blinking cursor. With a caption it is a
+ * the caption as a comment at the next prompt. With a caption it is a
  * <figure> and the caption its <figcaption>; without one, a plain <div>.
  *
  * `inset` pads it for the top of a card (the blog banners). Otherwise it is as wide as its image
@@ -20,7 +20,7 @@ const Tag = caption ? "figure" : "div";
 <Tag class:list={["term", { inset }, className]} data-testid="term-session">
   <p class="term-cmd" aria-hidden="true"><b>$</b> {command}</p>
   <div class="term-out"><slot /></div>
-  {caption && <figcaption class="term-cmd"><b aria-hidden="true">$</b> <span class="comment"><span aria-hidden="true"># </span>{caption}</span><span class="cursor" aria-hidden="true"></span></figcaption>}
+  {caption && <figcaption class="term-cmd"><b aria-hidden="true">$</b> <span class="comment"><span aria-hidden="true"># </span>{caption}</span></figcaption>}
 </Tag>
 
 <style>
@@ -36,8 +36,5 @@ const Tag = caption ? "figure" : "div";
   .comment { color: var(--muted); }
   .term-out { border-left: 3px solid var(--ok-mark); padding-left: .65rem; }
   .term-out > :global(*) { display: block; }
-  /* The cursor keeps blinking, like the headline's (the owner's call, past WCAG 2.2.2). */
-  .cursor::after { content: "\2588" / ""; margin-left: .15em; color: var(--ok-mark); animation: term-blink 1s steps(1) infinite; }
-  @keyframes term-blink { 50% { opacity: 0; } }
   @media (max-width: 720px), (max-height: 500px) { .term-cmd { font-size: 14px; } }
 </style>
