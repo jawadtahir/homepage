@@ -1,6 +1,7 @@
 ---
 /**
- * Publications: the three featured papers as cards (the top of the paper's first page, what it
+ * Publications: the three featured papers as cards (the top of the paper's first page in a
+ * terminal window, what it
  * shows, and a link to its story in the stack), the rest folded away, and Google Scholar.
  */
 import type { ImageMetadata } from "astro";
@@ -8,6 +9,7 @@ import { Picture } from "astro:assets";
 import { publications, site } from "../lib/data";
 import { linkAttrs } from "../lib/links";
 import SectionHead from "./SectionHead.astro";
+import TermWindow from "./TermWindow.astro";
 
 /** Paper covers by name (`cover:` in publications.yaml), made by scripts/make-paper-cover.mjs. */
 const covers = Object.fromEntries(
@@ -24,11 +26,11 @@ const rest = publications.filter((pub) => !pub.featured);
     {featured.map((pub) => (
       <li class="card" data-testid="featured">
         {pub.cover && (
-          <div class="sheet">
+          <TermWindow inset title="jawad@munich: ~/papers" command={`head ${pub.cover}.pdf`}>
             {/* Decorative: the title is right below as text. */}
             <Picture src={covers[pub.cover]} alt="" widths={[340, 680]} sizes="(max-width: 900px) 92vw, 340px"
                      formats={["avif", "webp"]} fallbackFormat="png" loading="lazy" class="cover" data-testid="paper-cover" />
-          </div>
+          </TermWindow>
         )}
         <span class="label">{pub.venue} · {pub.year}</span>
         <a class="title" href={pub.url} {...linkAttrs(pub.url)}>{pub.title}</a>
@@ -57,16 +59,10 @@ const rest = publications.filter((pub) => !pub.featured);
   .card { display: flex; flex-direction: column; gap: .6rem; background: var(--sheet); border: 1px solid var(--ink);
           border-top: 4px solid var(--ok-mark); padding: 1rem 1.1rem 1.1rem; }
   .card .label { color: var(--ok); }
-  /* The top of the first page, like the hero's polaroid: a white sheet, taped and slightly tilted,
-     each card the other way. One shape for every cover (cropped from the top), so the cards' text
-     starts at the same height side by side. */
-  .sheet { position: relative; margin: .4rem .2rem .7rem; padding: .35rem; background: #fff;
-           box-shadow: 0 2px 12px rgb(0 0 0 / .14); transform: rotate(-1.2deg); }
-  .card:nth-child(even) .sheet { transform: rotate(1deg); }
-  .sheet::before { content: ""; position: absolute; top: -10px; left: 40%; width: 64px; height: 20px;
-                   background: rgb(216 67 43 / .28); transform: rotate(-4deg); }
-  .sheet :global(.cover) { display: block; width: 100%; height: auto; aspect-ratio: 900 / 500; object-fit: cover; object-position: top; }
-  @media (prefers-color-scheme: dark) { .sheet :global(.cover) { filter: brightness(.88); } }
+  /* The top of the paper's first page, "opened" in a terminal window. One shape for every cover
+     (cropped from the top), so the cards' text starts at the same height side by side. */
+  .card :global(.cover) { width: 100%; height: auto; aspect-ratio: 900 / 500; object-fit: cover; object-position: top; }
+  @media (prefers-color-scheme: dark) { .card :global(.cover) { filter: brightness(.88); } }
   .card .title { font: 700 1.12rem/1.3 var(--serif); color: var(--ink); }
   .card .title:hover { text-decoration-color: var(--ok-mark); }
   .summary { margin: 0; color: var(--ink-soft); font-size: .95em; line-height: 1.5; }

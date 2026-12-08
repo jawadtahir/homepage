@@ -2,13 +2,15 @@
 /**
  * The opening: who Jawad is, before any work. Greeting, the headline with its green
  * phrase, a row of plain facts, a way into the stack, to the fit check and to Jawad (email,
- * LinkedIn), the stack itself
- * with one request travelling through it, and the polaroid portrait.
+ * LinkedIn), the stack itself with a dot travelling through it, and the portrait in a
+ * terminal window.
  */
+import { Picture } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
 import { site } from "../lib/data";
 import { linkAttrs } from "../lib/links";
 import HeroStack from "./HeroStack.astro";
-import Polaroid from "./Polaroid.astro";
+import TermWindow from "./TermWindow.astro";
 
 const { intro } = site;
 const [before, after = ""] = intro.headline.split(intro.headline_mark);
@@ -30,7 +32,11 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
     </div>
     <HeroStack />
   </div>
-  <Polaroid caption={site.portrait_caption} />
+  <TermWindow class="portrait" title="jawad@munich: ~" command="open portrait.jpg" caption={site.portrait_caption}>
+    {/* 240 px across (160 px on phones), at 1x and 2x pixel density. Above the fold, so not lazy. */}
+    <Picture src={portrait} alt={site.portrait_alt} width={240} height={240} densities={[1, 2]} formats={["avif", "webp"]}
+             fallbackFormat="jpg" loading="eager" class="portrait-img" data-testid="portrait" />
+  </TermWindow>
 </header>
 
 <script>
@@ -68,10 +74,13 @@ const [before, after = ""] = intro.headline.split(intro.headline_mark);
   .facts b { color: var(--pencil); font-weight: 600; }
   .actions { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
   .arrow { font-family: var(--mono); }
+  .intro :global(.portrait) { justify-self: center; }
+  .intro :global(.portrait-img) { width: 240px; height: 240px; object-fit: cover; }
   .reach { font: 14px/1.4 var(--mono); color: var(--muted); }
 
   @media (max-width: 720px) {
     .intro { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 2rem; }
-    .intro :global(.polaroid) { order: -1; }
+    .intro :global(.portrait) { order: -1; justify-self: start; }
+    .intro :global(.portrait-img) { width: 160px; height: 160px; }
   }
 </style>

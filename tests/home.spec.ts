@@ -87,7 +87,7 @@ test("the hook fits above the fold on a laptop", async ({ page }) => {
   for (const box of boxes) expect(box!.y + box!.height).toBeLessThanOrEqual(800);
 });
 
-test("the portrait is a 240px polaroid with a caption, 160px on a phone", async ({ page }) => {
+test("the portrait is a 240px photo in a terminal window, 160px on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const portrait = page.getByTestId("portrait");
@@ -96,12 +96,17 @@ test("the portrait is a 240px polaroid with a caption, 160px on a phone", async 
   await expect(portrait).toHaveAttribute("width", "240");
   await expect(portrait).toHaveAttribute("height", "240");
   await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
-  // The layout size: the polaroid's 2° tilt makes the bounding box a little larger.
   const size = () => portrait.evaluate((img: HTMLImageElement) => ({ width: img.offsetWidth, height: img.offsetHeight }));
   expect(await size()).toEqual({ width: 240, height: 240 });
+  // A terminal window: a title bar, the command that "opens" the photo, the photo as its output,
+  // and the caption as a comment at the prompt. Upright, and no tape.
+  const win = page.getByTestId("hero").getByTestId("term-window");
+  await expect(win.locator(".term-bar")).toHaveText("jawad@munich: ~");
+  await expect(win.locator(".term-cmd").first()).toHaveText("$ open portrait.jpg");
+  await expect(win.locator(".term-out img")).toHaveCount(1);
+  expect(await win.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
   // A caption about the person in the photo, not a numbered figure.
-  const caption = page.locator(".polaroid figcaption");
-  await expect(caption).toHaveText("On a rare day away from the terminal");
+  await expect(win.locator("figcaption")).toHaveText("$ # On a rare day away from the terminal");
 
   const alt = (await portrait.getAttribute("alt")) ?? "";
   const h1 = await page.getByRole("heading", { level: 1 }).textContent();
@@ -253,13 +258,18 @@ test("each featured paper is a card that says what it shows and links to its sto
     await expect(card.getByTestId("summary")).toContainText(summary);
     await expect(card.getByRole("link", { name: /See it in the stack/ })).toHaveAttribute("href", `#story-${story}`);
     await expect(page.locator(`#story-${story}`)).toHaveCount(1);
-    // The top of the paper's first page, on a taped, tilted sheet above the venue line. Decorative:
-    // the title is right below it as text.
+    // The top of the paper's first page, in a terminal window (upright, no tape) above the venue
+    // line. Decorative: the title is right below it as text.
     const cover = card.getByTestId("paper-cover");
     await expect(cover).toHaveAttribute("alt", "");
     await cover.scrollIntoViewIfNeeded();
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    expect(await card.locator(".sheet").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+    const win = card.getByTestId("term-window");
+    await expect(win.locator(".term-bar")).toHaveText("jawad@munich: ~/papers");
+    await expect(win.locator(".term-cmd")).toHaveText(/^\$ head [a-z]+\.pdf$/);
+    await expect(win.getByTestId("paper-cover")).toHaveCount(1);
+    expect(await win.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    await expect(card.locator(".sheet")).toHaveCount(0);
     const [coverBox, label] = await Promise.all([cover.boundingBox(), card.locator(".label").first().boundingBox()]);
     expect(coverBox!.y + coverBox!.height).toBeLessThanOrEqual(label!.y);
     // A card like the figures: on the sheet colour, framed in ink.
@@ -444,9 +454,15 @@ test("each post is a card with its banner, date, title and excerpt", async ({ pa
   await expect(banner).toHaveAttribute("src", /^data:image\/webp;base64,/);
   await banner.scrollIntoViewIfNeeded();
   await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  // In a terminal window like the papers', opened by the post's slug.
+  const win = third.getByTestId("term-window");
+  await expect(win.locator(".term-bar")).toHaveText("jawad@munich: ~/blog");
+  await expect(win.locator(".term-cmd")).toHaveText("$ open third.png");
+  await expect(win.getByTestId("post-banner")).toHaveCount(1);
   // A banner that cannot be read leaves the card without one; a post without an excerpt has none.
   await expect(posts.nth(1).getByTestId("excerpt")).toHaveText("Its banner is missing: the card goes without.");
   await expect(posts.nth(1).getByTestId("post-banner")).toHaveCount(0);
+  await expect(posts.nth(1).getByTestId("term-window")).toHaveCount(0);
   await expect(posts.nth(2).getByTestId("excerpt")).toHaveCount(0);
   await expect(posts.nth(2).getByTestId("post-banner")).toHaveCount(0);
 });

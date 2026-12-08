@@ -6,7 +6,7 @@ location: Munich, Germany
 # The photo is src/assets/portrait.jpg (see README.md); this describes it for
 # screen readers. The name is already in the text next to it.
 portrait_alt: Jawad Tahir smiling, in sunglasses and a blue rain jacket, against a cloudy sky
-# The polaroid's caption under the portrait.
+# The portrait's caption, shown as a comment at the prompt under it.
 portrait_caption: On a rare day away from the terminal
 availability: Open to AI and platform engineering, forward-deployed engineering (FDE) and consulting roles, remote or on-site.
 
