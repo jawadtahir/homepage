@@ -284,4 +284,11 @@ scenes:
     title: Thank you
     threads: [bench, stream, cloud]
     beats: [{ id: "7.1" }, { id: "7.2" }]
-    content: {}
+    content:
+      joined: reliable benchmarking · stream processing · cloud-native systems
+      thanks: Thank you.
+      # Public pages only: no e-mail, no Instagram.
+      links:
+        - { label: GitHub, url: "https://github.com/jawadtahir" }
+        - { label: Google Scholar, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
+        - { label: Homepage, url: "https://jawadtahir.de" }

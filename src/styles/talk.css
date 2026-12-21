@@ -183,14 +183,6 @@ h2[data-now],
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.stub {
-  display: grid;
-  place-content: center;
-  text-align: center;
-}
-.stub h2 {
-  font-size: 4cqw;
-}
 
 /* A line drawn by its dash offset: give the path pathLength="1". */
 .draw {
@@ -1536,4 +1528,69 @@ h2[data-now],
   margin: 1cqw 0 0;
   font-size: 2cqw;
   color: var(--t-cloud);
+}
+
+/* ---- scene 7: close --------------------------------------------------------------------- */
+
+.close-scene {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 2cqw;
+}
+/* The strip's threads are drawn again here as one line they join into; the strip itself fades. */
+.stage[data-scene="7"] .strip {
+  opacity: 0;
+}
+.joined {
+  width: 100%;
+  overflow: visible;
+}
+.join-line {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 2000;
+  transition: stroke-dashoffset 1.8s var(--t-ease);
+}
+.close-join[data-state="on"] .join-line {
+  stroke-dashoffset: 0;
+}
+.join-line.bench { stroke: var(--t-bench); filter: drop-shadow(0 0 6px var(--t-bench)); }
+.join-line.stream { stroke: var(--t-stream); filter: drop-shadow(0 0 6px var(--t-stream)); }
+.join-line.cloud { stroke: var(--t-cloud); filter: drop-shadow(0 0 6px var(--t-cloud)); }
+.close-joined {
+  margin: 1cqw 0 0;
+  font-size: 1.8cqw;
+  text-align: right;
+}
+.close-thanks h2 {
+  font-size: 4cqw;
+}
+.close-codes {
+  display: flex;
+  gap: 5cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.close-codes li {
+  display: grid;
+  justify-items: center;
+  gap: 0.4cqw;
+}
+.close-codes .qr {
+  width: 13cqw;
+  height: 13cqw;
+  border-radius: 0.6cqw;
+  background: #e6edf3;
+}
+.code-label {
+  margin: 0.6cqw 0 0;
+  font-size: 1.5cqw;
+}
+.code-url {
+  margin: 0;
+  font-size: 1cqw;
+  color: var(--t-muted);
 }

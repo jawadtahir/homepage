@@ -83,9 +83,16 @@ test("the scene counter shows n / 7 after the title", async ({ page }) => {
   await expect(page.locator(".counter")).toHaveText("1 / 7");
 });
 
-test("scenes not built yet show their title card", async ({ page }) => {
-  await openAt(page, "5.1");
-  await expect(page.locator(".scene[data-active]")).toContainText("Challenger 2.0");
+test("every beat lands in a built scene of its own", async ({ page }) => {
+  await openAt(page);
+  const ids = (await page.locator(".stage").getAttribute("data-ids"))!.split(" ");
+  const scenes = await page.locator(".scene").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.scene));
+  expect(scenes).toEqual(["0", "1", "2", "3", "4", "5", "6", "7"]);
+  // Every beat an element names exists, so no element waits for a beat that never comes.
+  const named = await page.locator("[data-on], [data-off], [data-goto]").evaluateAll((els) =>
+    els.flatMap((el) => [(el as HTMLElement).dataset.on, (el as HTMLElement).dataset.off, (el as HTMLElement).dataset.goto]).filter(Boolean),
+  );
+  for (const id of new Set(named)) expect(ids, `data attribute names beat ${id}`).toContain(id);
 });
 
 test("the title types the name, then three threads", async ({ page }) => {
@@ -242,4 +249,20 @@ test("AIRel strikes the unsupported line, benchmarks its GPU, and links nowhere"
   await openAt(page, "6.7");
   await expect(scene.getByText("airel.jawadtahir.de")).toBeVisible();
   await expect(scene.locator('a[href*="airel"]')).toHaveCount(0);
+});
+
+test("the close joins the threads and shows three QR codes, and the page names no e-mail", async ({ page }) => {
+  const scene = page.locator('.scene[data-scene="7"]');
+  await openAt(page, "7.1");
+  await expect(scene.getByText("reliable benchmarking · stream processing · cloud-native systems")).toBeVisible();
+  await openAt(page, "7.2");
+  await expect(scene.getByText("Thank you.")).toBeVisible();
+  await expect(scene.locator("svg.qr")).toHaveCount(3);
+  expect(await scene.locator("svg.qr").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))).toEqual([
+    "QR code: https://github.com/jawadtahir",
+    "QR code: https://scholar.google.com/citations?user=7bbJS58AAAAJ",
+    "QR code: https://jawadtahir.de",
+  ]);
+  for (const label of ["GitHub", "Google Scholar", "Homepage"]) await expect(scene.getByText(label, { exact: true })).toBeVisible();
+  expect(await page.content()).not.toMatch(/mailto:|instagram/i);
 });

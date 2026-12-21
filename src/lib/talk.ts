@@ -102,3 +102,10 @@ export interface AirelContent {
   cluster: string[];
   url: string;
 }
+
+/** Scene 7: the close. The three threads join; QR codes to the owner's public pages. No e-mail. */
+export interface CloseContent {
+  joined: string;
+  thanks: string;
+  links: { label: string; url: string }[];
+}

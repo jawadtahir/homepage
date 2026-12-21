@@ -1,0 +1,42 @@
+---
+/**
+ * Scene 7, the close: the three threads join into one line (7.1); thank you, with QR codes to
+ * the owner's public pages (7.2). The codes are rendered at build time as inline SVG markup
+ * (no style attributes, so the CSP allows them); nothing is fetched. Dark modules on a light
+ * tile: phone cameras often fail on inverted codes.
+ */
+import QRCode from "qrcode";
+import { type CloseContent, sceneContent, talk } from "../../lib/talk";
+
+const c = sceneContent<CloseContent>("7");
+const codes = await Promise.all(
+  c.links.map(async (link) => ({
+    ...link,
+    svg: (await QRCode.toString(link.url, { type: "svg", margin: 1, color: { dark: "#0d1117", light: "#e6edf3" } })).replace("<svg ", `<svg class="qr" role="img" aria-label="QR code: ${link.url}" `),
+    // The caption: the address without its scheme or query (the Scholar link is long).
+    shown: link.url.replace(/^https:\/\//, "").replace(/\?.*$/, ""),
+  })),
+);
+---
+<section class="scene close-scene" data-scene="7" aria-label="Thank you">
+  <div class="close-join" data-on="7.1">
+    <svg class="joined" viewBox="0 0 1600 200" aria-hidden="true">
+      {talk.threads.map((thread, i) => (
+        <path class={`join-line ${thread.id}`} d={`M0 ${40 + i * 60} C 500 ${40 + i * 60} 700 100 1000 100 H1600`} />
+      ))}
+    </svg>
+    <p class="close-joined">{c.joined}</p>
+  </div>
+  <div class="close-thanks" data-on="7.2">
+    <h2>{c.thanks}</h2>
+    <ul class="close-codes">
+      {codes.map((code) => (
+        <li>
+          <Fragment set:html={code.svg} />
+          <p class="code-label">{code.label}</p>
+          <p class="code-url">{code.shown}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

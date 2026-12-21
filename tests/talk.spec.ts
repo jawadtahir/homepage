@@ -2,7 +2,7 @@
 // tests pin the values the talk shows to the ones in the design (docs/superpowers/specs/
 // 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
 import { expect, test } from "@playwright/test";
-import { type AirelContent, type ChallengerContent, type ConfigContent, beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
+import { type AirelContent, type CloseContent, type ChallengerContent, type ConfigContent, beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
@@ -140,4 +140,15 @@ test("AIRel's benchmark numbers are the draft's", () => {
   expect(content.bench.label).toBe("the GPU behind AIRel's local tier");
   expect(content.verdicts).toEqual(["met", "partial", "not met"]);
   expect(content.grounding.filter((line) => !line.supported)).toHaveLength(1);
+});
+
+test("the close links to GitHub, Scholar and the homepage, and the talk names no e-mail", () => {
+  const content = sceneContent<CloseContent>("7");
+  expect(content.links).toEqual([
+    { label: "GitHub", url: "https://github.com/jawadtahir" },
+    { label: "Google Scholar", url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" },
+    { label: "Homepage", url: "https://jawadtahir.de" },
+  ]);
+  expect(content.joined).toBe("reliable benchmarking · stream processing · cloud-native systems");
+  expect(JSON.stringify(talk)).not.toMatch(/instagram|@gmail|mailto|120th/i);
 });
