@@ -73,3 +73,16 @@ export interface ConfigContent {
   paper: { authors: string; venue: string; topic: string; facts: string[] };
   proposal: { venue: string; lines: string[]; agent: string; loop: string[] };
 }
+
+/** Scene 5: Challenger 2.0 (DEBS '24). Finish times from the deck (slide 6), in seconds. */
+export interface ChallengerContent {
+  headings: { beat: string; text: string }[];
+  intro: string;
+  /** What each slot of the platform is: the API, the store, where solutions run. */
+  slots: string[];
+  old: { parts: string[]; pains: string[] };
+  new: { parts: string[]; yaml: string };
+  fault: string;
+  finish: { cores: number; vm: number; container: number }[];
+  outcomes: string[];
+}

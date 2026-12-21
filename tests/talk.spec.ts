@@ -2,7 +2,7 @@
 // tests pin the values the talk shows to the ones in the design (docs/superpowers/specs/
 // 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
 import { expect, test } from "@playwright/test";
-import { type ConfigContent, beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
+import { type ChallengerContent, type ConfigContent, beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
@@ -115,4 +115,17 @@ test("only the callback names the lab's work", () => {
   for (const scene of talk.scenes.filter((s) => s.id !== "4")) {
     expect(JSON.stringify(scene), `scene ${scene.id}`).not.toMatch(/Rabiser|Henning|Vogel|ShuffleBench|Chen|Matteussi|Dynatrace/);
   }
+});
+
+test("Challenger numbers are the deck's", () => {
+  const content = sceneContent<ChallengerContent>("5");
+  expect(content.finish).toEqual([
+    { cores: 1, vm: 68, container: 49 },
+    { cores: 2, vm: 47, container: 31 },
+    { cores: 4, vm: 32, container: 27 },
+    { cores: 8, vm: 26, container: 24 },
+  ]);
+  expect(content.old.parts).toEqual(["RPC", "PostgreSQL", "participants' own VMs"]);
+  expect(content.new.parts).toEqual(["REST", "MongoDB", "containers on Kubernetes"]);
+  expect(content.outcomes).toContain("challenge2025.debs.org");
 });

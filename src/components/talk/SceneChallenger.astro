@@ -1,0 +1,131 @@
+---
+/**
+ * Scene 5, Challenger 2.0 (DEBS '24): the Grand Challenge (5.1); the old platform and its pains
+ * (5.2) turn into the new one in place, slot by slot, and a job YAML deploys a solution (5.3);
+ * faults are injected into the running solutions (5.4); finish times, VM vs container (5.5); what
+ * it brought (5.6). All three threads at once.
+ */
+import { type ChallengerContent, sceneContent } from "../../lib/talk";
+
+const c = sceneContent<ChallengerContent>("5");
+const nextHeading = (i: number) => c.headings[i + 1]?.beat;
+
+// The platform: Challenger's core, then its three slots, each holding its old and new part.
+// Each slot is as wide as its longer part needs (about 15.6 units per character at 26px).
+const SLOT = { h: 110, y: 230, gap: 40, x0: 330 };
+let nextX = SLOT.x0;
+const slots = c.slots.map((name, i) => {
+  const w = Math.max(300, Math.max(c.old.parts[i].length, c.new.parts[i].length) * 15.6 + 50);
+  const slot = { name, x: nextX, w, old: c.old.parts[i], now: c.new.parts[i] };
+  nextX += w + SLOT.gap;
+  return slot;
+});
+const archWidth = nextX - SLOT.gap;
+const runtime = slots.at(-1)!;
+// The old platform's pains, as tags under the runtime slot, each as wide as its text (19px).
+let painX = runtime.x;
+const pains = c.old.pains.map((text) => {
+  const pain = { text, x: painX, w: text.length * 11.5 + 36 };
+  painX += pain.w + 16;
+  return pain;
+});
+
+// Finish times: grouped bars, VM then container, one group per core count.
+const CHART = { base: 330, top: 40, groupW: 300, barW: 100 };
+const maxTime = Math.max(...c.finish.flatMap((f) => [f.vm, f.container]));
+const barH = (seconds: number) => (seconds / maxTime) * (CHART.base - CHART.top);
+
+// 5.1: teams around the world, all sending to Challenger.
+const teams = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 2) * 70, y: 40 + i * 52 }));
+---
+<section class="scene ch-scene" data-scene="5" aria-label="Challenger 2.0">
+  <div class="ch-heads">
+    {c.headings.map((heading, i) => <h2 data-on={heading.beat} data-off={nextHeading(i)}>{heading.text}</h2>)}
+  </div>
+
+  <div class="ch-body">
+    <div class="ch-panel ch-intro" data-on="5.1" data-off="5.2">
+      <p>{c.intro}</p>
+      <svg viewBox="0 0 900 400" role="img" aria-label="Teams send their solutions' results to Challenger">
+        {teams.map((team) => (
+          <g class="team">
+            <path class="wire" d={`M${team.x} ${team.y} C 400 ${team.y} 450 200 640 200`} />
+            <circle cx={team.x} cy={team.y} r="12" />
+            <circle class="packet" r="6"><animateMotion dur={`${2.4 + (team.y % 5) * 0.3}s`} repeatCount="indefinite" path={`M${team.x} ${team.y} C 400 ${team.y} 450 200 640 200`} /></circle>
+          </g>
+        ))}
+        <rect class="core" x="640" y="150" width="240" height="100" rx="12" />
+        <text class="core-label" x="760" y="208">Challenger</text>
+      </svg>
+    </div>
+
+    <div class="ch-panel ch-arch" data-on="5.2" data-off="5.5">
+      <svg viewBox={`0 0 ${archWidth} 530`} role="img" aria-label={`Challenger's platform. Before: ${c.old.parts.join(", ")}. After: ${c.new.parts.join(", ")}.`}>
+        <rect class="core" x="0" y={SLOT.y} width="250" height={SLOT.h} rx="12" />
+        <text class="core-label" x="125" y={SLOT.y + SLOT.h / 2 + 9}>Challenger</text>
+        <path class="wire" d={`M250 ${SLOT.y + SLOT.h / 2} H${SLOT.x0}`} />
+        {slots.map((slot, i) => (
+          <g class="ch-slot">
+            {i > 0 && <path class="wire" d={`M${slot.x - SLOT.gap} ${SLOT.y + SLOT.h / 2} H${slot.x}`} />}
+            <text class="slot-name" x={slot.x + slot.w / 2} y={SLOT.y - 22}>{slot.name}</text>
+            <rect class="slot-old ch-old" data-on="5.2" data-off="5.3" x={slot.x} y={SLOT.y} width={slot.w} height={SLOT.h} rx="12" />
+            <rect class="slot-new ch-new" data-on="5.3" x={slot.x} y={SLOT.y} width={slot.w} height={SLOT.h} rx="12" />
+            <text class="part ch-old" data-on="5.2" data-off="5.3" x={slot.x + slot.w / 2} y={SLOT.y + SLOT.h / 2 + 9}>{slot.old}</text>
+            <text class="part ch-new" data-on="5.3" x={slot.x + slot.w / 2} y={SLOT.y + SLOT.h / 2 + 9}>{slot.now}</text>
+          </g>
+        ))}
+        {pains.map((pain) => (
+          <g class="pain ch-old" data-on="5.2" data-off="5.3">
+            <rect x={pain.x} y={SLOT.y + SLOT.h + 30} width={pain.w} height="44" rx="22" />
+            <text x={pain.x + pain.w / 2} y={SLOT.y + SLOT.h + 59}>{pain.text}</text>
+          </g>
+        ))}
+        <g class="ch-fault" data-on="5.4">
+          <path class="bolt" d={`M${runtime.x + runtime.w / 2 + 10} 30 l-34 62 h26 l-16 52 l44 -70 h-26 l18 -44 z`} />
+          <text x={runtime.x + runtime.w / 2 + 50} y="80">{c.fault}</text>
+          <rect class="hit" x={runtime.x - 6} y={SLOT.y - 6} width={runtime.w + 12} height={SLOT.h + 12} rx="16" />
+        </g>
+      </svg>
+      <pre class="ch-yaml" data-on="5.3">{c.new.yaml}</pre>
+    </div>
+
+    <div class="ch-panel ch-finish" data-on="5.5" data-off="5.6">
+      <svg viewBox="0 0 1300 420" role="img" aria-label={`Finish time in seconds, VM vs container: ${c.finish.map((f) => `${f.cores} cores ${f.vm} vs ${f.container}`).join("; ")}`}>
+        <line class="axis" x1="20" y1={CHART.base} x2="1280" y2={CHART.base} />
+        {c.finish.map((row, i) => {
+          const x = 60 + i * CHART.groupW;
+          return (
+            <g class="finish-group">
+              {([["vm", row.vm], ["container", row.container]] as const).map(([kind, seconds], j) => (
+                <>
+                  <rect class={`finish-bar ${kind}`} data-kind={kind} data-cores={row.cores} x={x + j * (CHART.barW + 12)} y={CHART.base - barH(seconds)} width={CHART.barW} height={barH(seconds)} rx="6" />
+                  <text class="bar-value" x={x + j * (CHART.barW + 12) + CHART.barW / 2} y={CHART.base - barH(seconds) - 14}>{seconds} s</text>
+                </>
+              ))}
+              <text class="cores" x={x + CHART.barW + 6} y={CHART.base + 44}>{row.cores} {row.cores === 1 ? "core" : "cores"}</text>
+            </g>
+          );
+        })}
+        <g class="legend">
+          <rect class="swatch vm" x="1000" y="10" width="28" height="28" rx="4" /><text x="1040" y="33">VM</text>
+          <rect class="swatch container" x="1110" y="10" width="28" height="28" rx="4" /><text x="1150" y="33">container</text>
+        </g>
+      </svg>
+    </div>
+
+    <ul class="ch-panel ch-outcomes" data-on="5.6">
+      {c.outcomes.map((outcome) => <li>{outcome}</li>)}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
+
+  registerHook("5", (scene) => {
+    for (const svg of scene.querySelectorAll<SVGSVGElement>("svg")) {
+      if (prefersReducedMotion()) svg.pauseAnimations();
+      else svg.unpauseAnimations();
+    }
+  });
+</script>

@@ -214,3 +214,18 @@ test("the callback shows the lab's paper, then Config 2.0's loop", async ({ page
   for (const label of ["observe", "configure", "reward"]) await expect(scene.locator(".cfg-loop").getByText(label)).toBeVisible();
   await expect(page.locator(".strip")).toHaveAttribute("data-lit", "stream");
 });
+
+test("Challenger's old platform morphs into the new one, then the finish times", async ({ page }) => {
+  const scene = page.locator('.scene[data-scene="5"]');
+  await openAt(page, "5.2");
+  await expect(scene.getByText("PostgreSQL")).toBeVisible();
+  await openAt(page, "5.3");
+  for (const old of await scene.locator(".ch-old").all()) await expect(old).toHaveAttribute("data-state", "off");
+  for (const part of ["REST", "MongoDB", "containers on Kubernetes"]) await expect(scene.getByText(part, { exact: true })).toBeVisible();
+  await openAt(page, "5.5");
+  const bars = scene.locator(".finish-bar");
+  await expect(bars).toHaveCount(8);
+  const heights = await bars.evaluateAll((els) => els.map((el) => ({ id: `${el.getAttribute("data-kind")}-${el.getAttribute("data-cores")}`, h: el.getBoundingClientRect().height })));
+  const tallest = heights.reduce((a, b) => (b.h > a.h ? b : a));
+  expect(tallest.id).toBe("vm-1");
+});
