@@ -2,7 +2,7 @@
 // tests pin the values the talk shows to the ones in the design (docs/superpowers/specs/
 // 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
 import { expect, test } from "@playwright/test";
-import { beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
+import { type ConfigContent, beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
@@ -94,4 +94,25 @@ test("PGVal numbers are the paper's, and the talk keeps to its own work", () => 
   expect(content.cards).toContain("github.com/jawadtahir/DSPF-BM");
   expect(content.architecture.flow).toContain("Kafka Streams");
   expect(JSON.stringify(content)).not.toMatch(/90 s|30 s|Vogel|\[47\]/);
+});
+
+test("the callback paraphrases: no quote marks and no spoken lines", () => {
+  const content = sceneContent<ConfigContent>("4");
+  const strings: string[] = [];
+  JSON.stringify(content, (_key, value) => (typeof value === "string" && strings.push(value), value));
+  for (const text of strings) {
+    expect(text).not.toMatch(/["“”„]/);
+    expect(text).not.toMatch(/great to see|avenue we could explore/i);
+  }
+  expect(content.paper.authors).toBe("Chen, Henning, Matteussi, Rabiser");
+  expect(content.paper.venue).toBe("HotCloudPerf @ ICPE '26");
+  expect(content.paper.facts).toEqual(["9 parameters", "LHS → simulated annealing → hill climbing", "up to +23 % throughput over default"]);
+  expect(content.proposal.venue).toBe("Middleware Doctoral Symposium '21");
+  expect(content.proposal.loop).toEqual(["observe", "configure", "reward"]);
+});
+
+test("only the callback names the lab's work", () => {
+  for (const scene of talk.scenes.filter((s) => s.id !== "4")) {
+    expect(JSON.stringify(scene), `scene ${scene.id}`).not.toMatch(/Rabiser|Henning|Vogel|ShuffleBench|Chen|Matteussi|Dynatrace/);
+  }
 });

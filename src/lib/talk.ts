@@ -61,3 +61,15 @@ export interface PgvalContent {
   cards: string[];
   curveNote: string;
 }
+
+/** Scene 4: the Config 2.0 callback. Paraphrased: no quote marks, no spoken lines on screen. */
+export interface ConfigContent {
+  headings: { beat: string; text: string }[];
+  asked: string;
+  answer: string;
+  /** Kafka Streams setting names, shown as sliders that never settle. */
+  knobs: string[];
+  students: string;
+  paper: { authors: string; venue: string; topic: string; facts: string[] };
+  proposal: { venue: string; lines: string[]; agent: string; loop: string[] };
+}

@@ -172,7 +172,32 @@ scenes:
     title: Config 2.0
     threads: [stream]
     beats: [{ id: "4.1" }, { id: "4.2" }, { id: "4.3" }, { id: "4.4" }, { id: "4.5" }]
-    content: {}
+    # The one explicit callback to the lab. Paraphrased, never quoted: no quote marks anywhere.
+    # Spoken only, not shown: at 4.4 "great to see it published"; at 4.5 "maybe an avenue we
+    # could explore together".
+    content:
+      headings:
+        - { beat: "4.1", text: An open problem }
+        - { beat: "4.4", text: Experiment-driven tuning }
+        - { beat: "4.5", text: "Config 2.0: tune for failures, too" }
+      asked: Last year, after my talk, you asked me which problems in stream processing frameworks are still open.
+      answer: "My answer: configuration. Many settings, they interact, and the best setting depends on the workload."
+      knobs: [num.stream.threads, commit.interval.ms, cache.max.bytes.buffering, max.poll.records, processing.guarantee]
+      students: You told me your students were already working on it.
+      paper:
+        authors: Chen, Henning, Matteussi, Rabiser
+        venue: HotCloudPerf @ ICPE '26
+        topic: experiment-driven configuration tuning for Kafka Streams
+        facts: [9 parameters, LHS → simulated annealing → hill climbing, up to +23 % throughput over default]
+      proposal:
+        venue: Middleware Doctoral Symposium '21
+        lines:
+          - "Tune not only for speed, but to cut the cost of failures"
+          - "snapshot interval: short recovery vs fewer writes"
+          - RocksDB
+          - disk
+        agent: RL agent
+        loop: [observe, configure, reward]
 
   - id: "5"
     title: Challenger 2.0

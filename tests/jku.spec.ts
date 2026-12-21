@@ -202,3 +202,15 @@ test("the PGVal failure-cost bars scale with the seconds", async ({ page }) => {
   expect(await width("Flink")).toBeGreaterThan(await width("Kafka Streams"));
   await expect(page.locator('.scene[data-scene="3"]').getByText("440 s")).toBeVisible();
 });
+
+test("the callback shows the lab's paper, then Config 2.0's loop", async ({ page }) => {
+  const scene = page.locator('.scene[data-scene="4"]');
+  await openAt(page, "4.3");
+  await expect(scene.getByText("You told me your students were already working on it.")).toBeVisible();
+  await openAt(page, "4.4");
+  await expect(scene.locator(".cfg-paper")).toBeVisible();
+  await expect(scene.getByText("Chen, Henning, Matteussi, Rabiser")).toBeVisible();
+  await openAt(page, "4.5");
+  for (const label of ["observe", "configure", "reward"]) await expect(scene.locator(".cfg-loop").getByText(label)).toBeVisible();
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "stream");
+});
