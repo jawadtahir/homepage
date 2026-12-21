@@ -229,3 +229,17 @@ test("Challenger's old platform morphs into the new one, then the finish times",
   const tallest = heights.reduce((a, b) => (b.h > a.h ? b : a));
   expect(tallest.id).toBe("vm-1");
 });
+
+test("AIRel strikes the unsupported line, benchmarks its GPU, and links nowhere", async ({ page }) => {
+  const scene = page.locator('.scene[data-scene="6"]');
+  await openAt(page, "6.4");
+  await expect(scene.locator(".ai-ground .struck")).toHaveCount(1);
+  await expect(scene.locator(".ai-ground .struck")).toBeVisible();
+  await openAt(page, "6.6");
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "bench cloud");
+  await expect(scene.getByText("17.6 min")).toBeVisible();
+  await expect(scene.locator(".run-box")).toHaveCount(8);
+  await openAt(page, "6.7");
+  await expect(scene.getByText("airel.jawadtahir.de")).toBeVisible();
+  await expect(scene.locator('a[href*="airel"]')).toHaveCount(0);
+});

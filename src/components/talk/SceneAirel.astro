@@ -1,0 +1,113 @@
+---
+/**
+ * Scene 6, AIRel, where the owner is heading (GenAI): a job posting drops in (6.1); ingestion
+ * (6.2); matching, each requirement met / partial / not met (6.3); grounding strikes an
+ * unsupported line (6.4); failover to the own GPU (6.5); the benchmark of that GPU, run in the
+ * order 1-2-3-4-4-3-2-1 (6.6); the self-hosted cluster (6.7). Static: nothing links to the live site.
+ */
+import { type AirelContent, sceneContent } from "../../lib/talk";
+
+const c = sceneContent<AirelContent>("6");
+const nextHeading = (i: number) => c.headings[i + 1]?.beat;
+const maxTotal = Math.max(...c.bench.total_min);
+const maxWait = Math.max(...c.bench.wait_s);
+const settings = c.bench.total_min.map((total, i) => ({ n: i + 1, total, wait: c.bench.wait_s[i] }));
+---
+<section class="scene ai-scene" data-scene="6" aria-label="AIRel">
+  <div class="ai-heads">
+    {c.headings.map((heading, i) => <h2 data-on={heading.beat} data-off={nextHeading(i)}>{heading.text}</h2>)}
+  </div>
+
+  <div class="ai-body">
+    <div class="ai-panel ai-intro" data-on="6.1" data-off="6.2">
+      <p class="ai-name">{c.name}</p>
+      <article class="ai-posting">
+        <h3>{c.posting.title}</h3>
+        <ul>{c.posting.lines.map((line) => <li>{line}</li>)}</ul>
+      </article>
+    </div>
+
+    <div class="ai-panel ai-flow" data-on="6.2" data-off="6.4">
+      <ol class="ai-row" aria-label="Ingestion">
+        {c.ingest.map((step) => <li>{step}</li>)}
+      </ol>
+      <ol class="ai-row match" data-on="6.3" aria-label="Matching">
+        {c.match.map((step) => <li>{step}</li>)}
+      </ol>
+      <ul class="ai-verdicts" data-on="6.3">
+        {c.requirements.map((req) => (
+          <li><span>{req.name}</span><b class={`verdict ${req.verdict.replace(" ", "-")}`}>{req.verdict}</b></li>
+        ))}
+      </ul>
+    </div>
+
+    <ul class="ai-panel ai-ground" data-on="6.4" data-off="6.5">
+      {c.grounding.map((line) => (
+        <li class={line.supported ? "cited" : "struck"}>
+          <span class="line-text">{line.text}</span>
+          {line.cites ? <code>{line.cites}</code> : <code class="no-cite">no source → dropped</code>}
+        </li>
+      ))}
+    </ul>
+
+    <div class="ai-panel ai-failover" data-on="6.5" data-off="6.6">
+      <div class="tier down"><span aria-hidden="true">✕</span> {c.failover[0]}</div>
+      <svg class="failover-arrow" viewBox="0 0 200 40" aria-hidden="true"><path d="M0 20 H180 M166 8 L184 20 L166 32" /></svg>
+      <div class="tier up"><span aria-hidden="true">●</span> {c.failover[1]}</div>
+    </div>
+
+    <div class="ai-panel ai-bench" data-on="6.6" data-off="6.7">
+      <p class="bench-label">{c.bench.label} · {c.bench.setting}, 1 to 4</p>
+      <ol class="run-order" aria-label={`Run order ${c.bench.order.join("-")}`}>
+        {c.bench.order.map((n) => <li class="run-box">{n}</li>)}
+      </ol>
+      <div class="bench-rows">
+        <div class="bench-row">
+          <p>whole repository</p>
+          {settings.map((s) => (
+            <div class="bench-bar"><span class="bar total" data-n={s.n} data-width={Math.round((s.total / maxTotal) * 100)}></span><b>{s.total.toFixed(1)} min</b></div>
+          ))}
+          <p class="saved">{c.bench.saved} at 4</p>
+        </div>
+        <div class="bench-row">
+          <p>median wait per file</p>
+          {settings.map((s) => (
+            <div class="bench-bar"><span class="bar wait" data-n={s.n} data-width={Math.round((s.wait / maxWait) * 100)}></span><b>{s.wait} s</b></div>
+          ))}
+          <p class="saved">{c.bench.tradeoff}</p>
+        </div>
+      </div>
+      <p class="bench-note">{c.bench.note}</p>
+    </div>
+
+    <div class="ai-panel ai-cluster" data-on="6.7">
+      <svg viewBox="0 0 1200 300" role="img" aria-label={`${c.cluster[0]} ↔ ${c.cluster[1]}`}>
+        <rect class="edge" x="40" y="80" width="360" height="130" rx="14" />
+        <text x="220" y="155">{c.cluster[0]}</text>
+        <rect class="home" x="800" y="80" width="360" height="130" rx="14" />
+        <text x="980" y="155">{c.cluster[1]}</text>
+        <path class="tunnel" d="M400 145 H800" />
+        <circle class="packet" r="8"><animateMotion dur="2.2s" repeatCount="indefinite" path="M400 145 H800" /></circle>
+        <circle class="packet back" r="8"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M800 145 H400" /></circle>
+      </svg>
+      <p class="ai-url">{c.url}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
+
+  // Bar lengths are percentages in data-width, set through the CSSOM (the CSP forbids style="").
+  let sized = false;
+  registerHook("6", (scene) => {
+    if (!sized) {
+      for (const bar of scene.querySelectorAll<HTMLElement>(".bar")) bar.style.setProperty("--w", `${bar.dataset.width}%`);
+      sized = true;
+    }
+    for (const svg of scene.querySelectorAll<SVGSVGElement>("svg")) {
+      if (prefersReducedMotion()) svg.pauseAnimations();
+      else svg.unpauseAnimations();
+    }
+  });
+</script>

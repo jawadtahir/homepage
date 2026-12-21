@@ -86,3 +86,19 @@ export interface ChallengerContent {
   finish: { cores: number; vm: number; container: number }[];
   outcomes: string[];
 }
+
+/** Scene 6: AIRel. The benchmark is from the draft post "Every Megabyte Counts" (2 runs per setting). */
+export interface AirelContent {
+  headings: { beat: string; text: string }[];
+  name: string;
+  posting: { title: string; lines: string[] };
+  ingest: string[];
+  match: string[];
+  requirements: { name: string; verdict: "met" | "partial" | "not met" }[];
+  verdicts: string[];
+  grounding: { text: string; cites?: string; supported: boolean }[];
+  failover: [string, string];
+  bench: { label: string; setting: string; order: number[]; total_min: number[]; saved: string; wait_s: number[]; note: string; tradeoff: string };
+  cluster: string[];
+  url: string;
+}

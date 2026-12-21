@@ -1247,3 +1247,293 @@ h2[data-now],
 .ch-outcomes li:last-child {
   color: var(--t-bench);
 }
+
+/* ---- scene 6: AIRel -------------------------------------------------------------------- */
+
+.ai-scene {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1.6cqw;
+}
+.ai-heads {
+  display: grid;
+}
+.ai-heads h2 {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.ai-body {
+  position: relative;
+}
+.ai-panel {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+}
+.ai-name {
+  margin: 0 0 2.4cqw;
+  font-size: 3.4cqw;
+  font-weight: 600;
+  color: var(--t-cloud);
+}
+.ai-posting {
+  width: 40cqw;
+  padding: 2cqw;
+  border: 1px solid var(--t-line);
+  border-radius: 0.6cqw;
+  background: var(--t-panel);
+  transition: transform 0.8s var(--t-ease) 0.3s, opacity 0.8s 0.3s;
+}
+.ai-intro[data-state="off"] .ai-posting {
+  transform: translateY(-4cqw);
+  opacity: 0;
+}
+.ai-posting h3 {
+  margin: 0 0 1cqw;
+  font-size: 1.8cqw;
+}
+.ai-posting ul,
+.ai-row,
+.ai-verdicts,
+.run-order {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-posting li {
+  font-size: 1.4cqw;
+  color: var(--t-muted);
+}
+.ai-flow {
+  display: grid;
+  align-content: start;
+  gap: 2.4cqw;
+}
+.ai-row {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+.ai-row li {
+  padding: 1.1cqw 1.6cqw;
+  border: 1px solid var(--t-line);
+  border-radius: 0.6cqw;
+  background: var(--t-panel);
+  font-size: 1.45cqw;
+}
+.ai-row li + li::before {
+  content: "→";
+  margin: 0 1.2cqw 0 -2.3cqw;
+  color: var(--t-muted);
+}
+.ai-row li:last-child {
+  border-color: var(--t-cloud);
+}
+.ai-row.match li:first-child {
+  border-color: var(--t-bench);
+}
+.ai-verdicts {
+  display: grid;
+  gap: 0.9cqw;
+  width: 46cqw;
+}
+.ai-verdicts li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.5cqw;
+}
+.verdict {
+  padding: 0.2cqw 1cqw;
+  border-radius: 1cqw;
+  font-weight: 400;
+  font-size: 1.3cqw;
+}
+.verdict.met { color: var(--t-cloud); border: 1px solid var(--t-cloud); }
+.verdict.partial { color: var(--t-bench); border: 1px solid var(--t-bench); }
+.verdict.not-met { color: var(--t-stream); border: 1px solid var(--t-stream); }
+.ai-ground {
+  display: grid;
+  align-content: start;
+  gap: 1.8cqw;
+  list-style: none;
+}
+.ai-ground li {
+  display: flex;
+  align-items: baseline;
+  gap: 1.6cqw;
+  font-size: 2cqw;
+}
+.ai-ground code {
+  font: 1.4cqw var(--t-mono);
+  color: var(--t-cloud);
+}
+.ai-ground .no-cite {
+  color: var(--t-stream);
+}
+/* The strike: a red line drawn across the unsupported claim, which then dims. */
+.ai-ground .struck .line-text {
+  position: relative;
+  display: inline-block;
+  color: var(--t-muted);
+  transition: color 0.6s 1.2s;
+}
+.ai-ground .struck .line-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 55%;
+  height: 0.22cqw;
+  width: 100%;
+  background: var(--t-stream);
+  transform-origin: left;
+  transition: transform 0.8s var(--t-ease) 0.6s;
+}
+.ai-ground[data-state="off"] .struck .line-text::after {
+  transform: scaleX(0);
+}
+.ai-ground[data-state="off"] .struck .line-text {
+  color: var(--t-ink);
+}
+.ai-failover {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding-top: 4cqw;
+}
+.tier {
+  padding: 2cqw 2.4cqw;
+  border-radius: 0.6cqw;
+  background: var(--t-panel);
+  font-size: 2cqw;
+}
+.tier.down {
+  border: 1px solid var(--t-stream);
+  color: var(--t-stream);
+}
+.tier.up {
+  border: 1px solid var(--t-cloud);
+  box-shadow: 0 0 1.4cqw rgb(63 185 80 / 0.35);
+}
+.tier.up span {
+  color: var(--t-cloud);
+}
+.failover-arrow {
+  width: 12cqw;
+}
+.failover-arrow path {
+  fill: none;
+  stroke: var(--t-ink);
+  stroke-width: 3;
+}
+.bench-label {
+  margin: 0 0 1.4cqw;
+  font-size: 1.4cqw;
+  color: var(--t-muted);
+}
+.run-order {
+  display: flex;
+  gap: 0.8cqw;
+  margin-bottom: 2.4cqw;
+}
+.run-box {
+  display: grid;
+  place-items: center;
+  width: 4cqw;
+  height: 4cqw;
+  border: 1px solid var(--t-bench);
+  border-radius: 0.5cqw;
+  font-size: 1.8cqw;
+  /* End state: lit. On the beat they light one by one, in run order (run-light). */
+  background: var(--t-bench);
+  color: var(--t-bg);
+}
+.ai-bench[data-state="on"] .run-box {
+  animation: run-light 0.5s both;
+}
+.run-box:nth-child(2) { animation-delay: 0.35s !important; }
+.run-box:nth-child(3) { animation-delay: 0.7s !important; }
+.run-box:nth-child(4) { animation-delay: 1.05s !important; }
+.run-box:nth-child(5) { animation-delay: 1.4s !important; }
+.run-box:nth-child(6) { animation-delay: 1.75s !important; }
+.run-box:nth-child(7) { animation-delay: 2.1s !important; }
+.run-box:nth-child(8) { animation-delay: 2.45s !important; }
+.stage.instant .run-box { animation-delay: 0s !important; }
+@keyframes run-light {
+  from { background: transparent; color: var(--t-bench); }
+  to { background: var(--t-bench); color: var(--t-bg); }
+}
+.bench-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4cqw;
+}
+.bench-row > p {
+  margin: 0 0 0.8cqw;
+  font-size: 1.4cqw;
+  color: var(--t-muted);
+}
+.bench-row > .saved {
+  margin-top: 0.8cqw;
+  color: var(--t-cloud);
+}
+.bench-bar {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  height: 2.6cqw;
+  font-size: 1.4cqw;
+}
+.bar {
+  display: block;
+  height: 1.8cqw;
+  width: calc(var(--w, 0%) * 0.7);
+  border-radius: 0.3cqw;
+  transition: width 1s var(--t-ease) 2.8s;
+}
+.ai-bench[data-state="off"] .bar {
+  width: 0;
+}
+.bar.total { background: var(--t-cloud); }
+.bar.wait { background: var(--t-stream); }
+.bench-note {
+  margin: 1.6cqw 0 0;
+  font-size: 1.1cqw;
+  color: var(--t-muted);
+}
+.ai-cluster svg {
+  width: 80%;
+  overflow: visible;
+}
+.ai-cluster rect {
+  fill: var(--t-panel);
+  stroke-width: 3;
+}
+.ai-cluster .edge { stroke: var(--t-bench); }
+.ai-cluster .home { stroke: var(--t-cloud); }
+.ai-cluster text {
+  fill: var(--t-ink);
+  font: 30px var(--t-mono);
+  text-anchor: middle;
+}
+.ai-cluster .tunnel {
+  stroke: var(--t-line);
+  stroke-width: 3;
+  stroke-dasharray: 10 8;
+}
+.ai-cluster .packet {
+  fill: var(--t-cloud);
+}
+.ai-cluster .packet.back {
+  fill: var(--t-bench);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-cluster .packet {
+    display: none;
+  }
+}
+.ai-url {
+  margin: 1cqw 0 0;
+  font-size: 2cqw;
+  color: var(--t-cloud);
+}

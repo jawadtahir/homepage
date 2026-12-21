@@ -2,7 +2,7 @@
 // tests pin the values the talk shows to the ones in the design (docs/superpowers/specs/
 // 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
 import { expect, test } from "@playwright/test";
-import { type ChallengerContent, type ConfigContent, beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
+import { type AirelContent, type ChallengerContent, type ConfigContent, beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
@@ -128,4 +128,16 @@ test("Challenger numbers are the deck's", () => {
   expect(content.old.parts).toEqual(["RPC", "PostgreSQL", "participants' own VMs"]);
   expect(content.new.parts).toEqual(["REST", "MongoDB", "containers on Kubernetes"]);
   expect(content.outcomes).toContain("challenge2025.debs.org");
+});
+
+test("AIRel's benchmark numbers are the draft's", () => {
+  const content = sceneContent<AirelContent>("6");
+  expect(content.bench.order).toEqual([1, 2, 3, 4, 4, 3, 2, 1]);
+  expect(content.bench.total_min).toEqual([17.6, 15.4, 14.9, 14.0]);
+  expect(content.bench.wait_s).toEqual([11, 18, 25, 31]);
+  expect(content.bench.saved).toBe("−21 %");
+  expect(content.bench.note).toContain("two runs per setting, ≤ 43 s apart");
+  expect(content.bench.label).toBe("the GPU behind AIRel's local tier");
+  expect(content.verdicts).toEqual(["met", "partial", "not met"]);
+  expect(content.grounding.filter((line) => !line.supported)).toHaveLength(1);
 });
