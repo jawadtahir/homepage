@@ -36,7 +36,7 @@ function metricLine(y: number, seed: number): string {
 </section>
 
 <script>
-  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
+  import { registerHook } from "../../scripts/talk/presenter";
 
   const CHAR_MS = 70;
 
@@ -52,12 +52,12 @@ function metricLine(y: number, seed: number): string {
   }
 
   let timer = 0;
-  registerHook("0", (scene, beat, animate) => {
+  registerHook("0", (scene, beatId, beat) => {
     const h1 = scene.querySelector<HTMLElement>(".title-name");
     if (!h1) return;
     const chars = letters(h1);
     window.clearTimeout(timer);
-    const typing = beat === "0.1" && animate && !prefersReducedMotion();
+    const typing = beatId === "0.1" && beat !== null;
     for (const ch of chars) ch.classList.toggle("is-hidden", typing);
     if (!typing) return;
     let i = 0;

@@ -147,15 +147,3 @@ const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
     </div>
   </div>
 </section>
-
-<script>
-  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
-
-  // The events flowing through the architecture stop for visitors who ask for reduced motion.
-  registerHook("3", (scene) => {
-    const svg = scene.querySelector<SVGSVGElement>(".pg-arch svg");
-    if (!svg) return;
-    if (prefersReducedMotion()) svg.pauseAnimations();
-    else svg.unpauseAnimations();
-  });
-</script>

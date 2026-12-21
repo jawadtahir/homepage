@@ -96,7 +96,7 @@ const settings = c.bench.total_min.map((total, i) => ({ n: i + 1, total, wait: c
 </section>
 
 <script>
-  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
+  import { registerHook } from "../../scripts/talk/presenter";
 
   // Bar lengths are percentages in data-width, set through the CSSOM (the CSP forbids style="").
   let sized = false;
@@ -104,10 +104,6 @@ const settings = c.bench.total_min.map((total, i) => ({ n: i + 1, total, wait: c
     if (!sized) {
       for (const bar of scene.querySelectorAll<HTMLElement>(".bar")) bar.style.setProperty("--w", `${bar.dataset.width}%`);
       sized = true;
-    }
-    for (const svg of scene.querySelectorAll<SVGSVGElement>("svg")) {
-      if (prefersReducedMotion()) svg.pauseAnimations();
-      else svg.unpauseAnimations();
     }
   });
 </script>

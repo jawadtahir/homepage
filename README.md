@@ -164,7 +164,13 @@ the site, carries `noindex`, and is left out of `sitemap.xml`; its route is the
 
 - **Keys:** → / Space / PageDown next beat, ← / PageUp back, Home the first beat.
   The hash names the beat (`#3.5b`), so a reload resumes there. One beat forward
-  animates; back, a jump, a reload or reduced motion show the beat's end state.
+  animates, also for visitors who ask for reduced motion (as on the landing page);
+  back, a jump or a reload show the beat's end state at once.
+- **Screens:** the page fills the window, whatever its shape. Sizes are in `--u`, a
+  hundredth of the largest 16:9 box that fits, so text and figures keep their
+  proportions: on a wider screen the layouts spread sideways, on a taller one the
+  16:9 composition sits in a band across the middle. `tests/jku.spec.ts` checks
+  every beat on six screen shapes.
 - **Content:** every word and number is in `src/data/jku.yaml`, one block per
   scene (`content`), with the beats and the threads each lights. Its types are
   in `src/lib/talk.ts`; `tests/talk.spec.ts` pins the numbers to their sources,
@@ -173,7 +179,11 @@ the site, carries `noindex`, and is left out of `sitemap.xml`; its route is the
   one component per scene) on `src/layouts/Talk.astro`, styled by
   `src/styles/talk.css`. `src/scripts/talk/presenter.ts` holds the current beat.
   An element with `data-on="<beat>"` (and optionally `data-off`) is shown from
-  that beat on, through `data-state`; CSS does the motion. A `<button
+  that beat on, through `data-state`, whose look the stylesheet holds. The motion
+  is GSAP, as on the landing page: each forward beat is a timeline that fades out
+  what leaves and fades and lifts in what arrives, and a scene's hook
+  (`registerHook`) adds its own tweens, such as Daisytuner's curves reshaping in
+  place. Tweens clear their inline styles when they end. A `<button
   data-goto="<beat>">` is a live button: it is its own beat, and → presses it.
 
 ## Develop and test

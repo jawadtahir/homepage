@@ -53,26 +53,80 @@ test("a hash resumes at its beat, a bad hash starts at the beginning", async ({ 
   await expect(page).toHaveURL(beatInUrl("0.1"));
 });
 
-test("reduced motion shows each beat's end state at once", async ({ browser }) => {
+/** Sample `read` (a JS expression) every frame for `ms`, to see a transition in flight. */
+async function sample(page: Page, ms: number, read: string): Promise<number[]> {
+  return page.evaluate(
+    ([ms, read]) =>
+      new Promise<number[]>((resolve) => {
+        const values: number[] = [];
+        const until = performance.now() + Number(ms);
+        const tick = () => {
+          values.push(Number(new Function(`return (${read})`)()));
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(values);
+        };
+        requestAnimationFrame(tick);
+      }),
+    [ms, read] as const,
+  );
+}
+
+test("a forward beat animates even when the computer asks for reduced motion", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
-  await openAt(page, "0.5");
-  const shown = page.locator('[data-on="0.5"]').first();
-  expect(await shown.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
-  expect(await shown.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  await openAt(page, "1.1");
+  await page.keyboard.press("ArrowRight");
+  const opacities = await sample(page, 900, `getComputedStyle(document.querySelector('.scene[data-active] [data-on="1.2"]')).opacity`);
+  expect(opacities.some((o) => o > 0.05 && o < 0.95), `opacities: ${opacities.join(" ")}`).toBe(true);
   await context.close();
 });
 
-for (const [width, height] of [[1280, 720], [1920, 1080]]) {
-  test(`the stage fits a ${width}×${height} screen`, async ({ page }) => {
+test("a beat skipped by a quick → or undone by ← leaves no animation state behind", async ({ page }) => {
+  await openAt(page, "2.1");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "2.3");
+  await page.waitForTimeout(100);
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForTimeout(2500);
+  const lab = page.locator(".dt-lab");
+  await expect(lab).toHaveAttribute("data-state", "off");
+  await expect(lab).toBeHidden();
+  await expect(page.locator(".pipeline")).toBeVisible();
+  // Every animated element is back on the stylesheet: no inline opacity or transform is left.
+  const inline = await page.locator(".scene [data-on]").evaluateAll((els) =>
+    els.filter((el) => (el as HTMLElement).style.opacity || (el as HTMLElement).style.transform).map((el) => el.outerHTML.slice(0, 80)),
+  );
+  expect(inline).toEqual([]);
+});
+
+// Screens the talk may be shown on: 16:9, ultrawide, 16:10, 4:3 and a browser window with its toolbars.
+const SCREENS = [[1280, 720], [1920, 1080], [2560, 1080], [1440, 900], [1024, 768], [1920, 960]];
+for (const [width, height] of SCREENS) {
+  test(`the stage fills a ${width}×${height} screen and every beat stays on it`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openAt(page);
     const box = (await page.locator(".stage").boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5);
-    expect(box.y + box.height).toBeLessThanOrEqual(height + 0.5);
+    expect([box.x, box.y, box.width, box.height].map(Math.round)).toEqual([0, 0, width, height]);
     expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+    const ids = (await page.locator(".stage").getAttribute("data-ids"))!.split(" ");
+    const outside: string[] = [];
+    for (const id of ids) {
+      await page.evaluate((id) => (location.hash = id), id);
+      await expect(page.locator(".stage")).toHaveAttribute("data-beat", id);
+      outside.push(
+        ...(await page.evaluate(
+          ([id, width, height]) =>
+            [...document.querySelectorAll(".scene[data-active] *")]
+              .filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+              .map((el) => [el, el.getBoundingClientRect()] as const)
+              .filter(([, r]) => r.width > 0 && (r.left < -1 || r.top < -1 || r.right > Number(width) + 1 || r.bottom > Number(height) + 1))
+              .map(([el]) => `${id} ${el.tagName} ${el.getAttribute("class") ?? ""}`),
+          [id, width, height] as const,
+        )),
+      );
+    }
+    expect(outside).toEqual([]);
   });
 }
 
@@ -126,6 +180,7 @@ test("no accessibility violations", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await openAt(page, "0.5");
+  await page.waitForTimeout(1500);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   await context.close();
@@ -170,12 +225,29 @@ test("Space on a focused toggle advances once", async ({ page }) => {
   await expect(page).toHaveURL(beatInUrl("2.4"));
 });
 
-test("reduced motion pauses the pipeline particles", async ({ browser }) => {
+test("the commit rides the pipeline, also with reduced motion", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await openAt(page, "2.2");
-  expect(await page.locator(".pipeline").evaluate((svg) => (svg as SVGSVGElement).animationsPaused())).toBe(true);
+  const xs = await sample(page, 1200, `document.querySelector(".commit").getBoundingClientRect().x`);
+  expect(new Set(xs.map(Math.round)).size, `x: ${xs.join(" ")}`).toBeGreaterThan(5);
   await context.close();
+});
+
+test("the spread narrows in place: one curve per build, reshaped on each toggle", async ({ page }) => {
+  await openAt(page, "2.3");
+  const old = page.locator(".noise .dist.old");
+  await expect(old).toHaveCount(1);
+  const shapes = (await old.getAttribute("data-shapes"))!.split("|");
+  expect(shapes).toHaveLength(4);
+  expect(await old.getAttribute("d")).toBe(shapes[0]);
+  await page.keyboard.press("ArrowRight");
+  // In flight the curve is neither the wide nor the narrower shape.
+  const known = await sample(page, 600, `${JSON.stringify(shapes)}.indexOf(document.querySelector(".noise .dist.old").getAttribute("d"))`);
+  expect(known.some((i) => i === -1), `shape indices: ${known.join(" ")}`).toBe(true);
+  await expect(old).toHaveAttribute("d", shapes[1], { timeout: 3000 });
+  await openAt(page, "2.6");
+  await expect(old).toHaveAttribute("d", shapes[3]);
 });
 
 test("the noise chart says it is an illustration", async ({ page }) => {

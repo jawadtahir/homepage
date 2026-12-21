@@ -6,21 +6,39 @@
  *   the others `inert` and `aria-hidden`;
  * - an element with `data-on="<beat>"` (and optionally `data-off="<beat>"`) gets
  *   `data-state="on"` from its on beat until its off beat, `data-state="off"` otherwise, and
- *   `data-now` on its on beat; CSS (src/styles/talk.css) does the motion;
+ *   `data-now` on its on beat; the stylesheet (src/styles/talk.css) holds each state's look;
  * - a `<button data-goto="<beat>">` jumps to its beat and is pressed from that beat on;
- * - a scene may register a hook for what CSS cannot do (SMIL particles, typing).
+ * - a scene may register a hook for its own motion (a path that reshapes, a token that rides).
  *
- * One beat forward animates; anything else (back, a jump, a reload, reduced motion) shows the
- * beat's end state at once, by setting the class `instant` on the stage for two frames.
+ * One beat forward animates, as the landing page's stories do (src/scripts/motion.ts): a GSAP
+ * timeline fades out what leaves and fades and lifts in what arrives, and the scene's hook adds
+ * its own tweens to the same timeline. Every tween clears its inline styles when it ends, so the
+ * resting state is always the stylesheet's. Anything else (back, a jump, a reload) shows the
+ * beat's end state at once: the running timeline is finished, and the class `instant` turns CSS
+ * transitions off for two frames. The talk animates whatever the reduced-motion setting is, like
+ * the landing page (Jawad's call: the motion is the story).
  * Keys: → / Space / PageDown next, ← / PageUp back, Home the first beat. The hash is the beat id.
  */
+import { gsap } from "gsap";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { beatFromHash, isShown, step } from "../../lib/beats";
 
-export type Hook = (scene: HTMLElement, beatId: string, animate: boolean) => void;
+gsap.registerPlugin(MotionPathPlugin);
+
+/**
+ * A scene's own motion, run after every beat applied in that scene. `beat` is the beat's
+ * timeline when the beat animates (add tweens to it, from time 0, ending with clearProps), and
+ * null when it shows its end state at once (set that state, or leave it to the stylesheet).
+ */
+export type Hook = (scene: HTMLElement, beatId: string, beat: gsap.core.Timeline | null) => void;
+
+/** How long an element takes to arrive, in seconds; leaving is quicker. */
+const ARRIVE = 0.8;
+const LEAVE = 0.4;
 
 const hooks = new Map<string, Hook>();
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 let current = -1;
+let running: gsap.core.Timeline | undefined;
 let apply: ((index: number, animate: boolean) => void) | undefined;
 
 /** Run `hook` after every beat applied in scene `sceneId` (also at once, if the talk is already there). */
@@ -30,8 +48,11 @@ export function registerHook(sceneId: string, hook: Hook): void {
   if (apply && current >= 0) apply(current, false);
 }
 
-/** Whether the visitor asked for reduced motion: hooks then show end states only. */
-export const prefersReducedMotion = () => reduced.matches;
+/** The talk's size unit in pixels (--u in talk.css): a hundredth of the largest 16:9 box that fits. */
+export const unit = (stage: Element) => Math.min(stage.clientWidth / 100, (stage.clientHeight * 16) / 9 / 100);
+
+/** Inline styles the generic motion writes, cleared at its end; SVG elements are only faded. */
+const cleared = (el: Element) => (el instanceof SVGElement ? "opacity,visibility" : "opacity,visibility,transform");
 
 /** Wire the presenter to the page's `.stage`. */
 export function start(): void {
@@ -50,7 +71,11 @@ export function start(): void {
     current = index;
     const id = ids[index];
     const sceneId = id.split(".")[0];
-    const instant = !animate || reduced.matches;
+    const instant = !animate;
+    // A beat still in flight lands at once (its tweens render their end and clear their styles).
+    running?.progress(1).kill();
+    running = undefined;
+    if (instant) for (const el of timed) gsap.set(el, { clearProps: cleared(el) });
     stage.classList.toggle("instant", instant);
     stage.dataset.beat = id;
     stage.dataset.scene = sceneId;
@@ -61,10 +86,16 @@ export function start(): void {
       if (active) scene.removeAttribute("aria-hidden");
       else scene.setAttribute("aria-hidden", "true");
     }
+    const arriving: (HTMLElement | SVGElement)[] = [];
+    const leaving: (HTMLElement | SVGElement)[] = [];
     for (const el of timed) {
       const { on = "", off } = el.dataset;
+      const was = el.dataset.state;
       el.dataset.state = isShown(on, off, index, ids) ? "on" : "off";
       el.toggleAttribute("data-now", on === id);
+      if (instant || !el.closest(`.scene[data-scene="${sceneId}"]`)) continue;
+      if (el.dataset.state === "on" && was !== "on") arriving.push(el);
+      if (el.dataset.state === "off" && was === "on") leaving.push(el);
     }
     for (const button of buttons) {
       const at = ids.indexOf(button.dataset.goto ?? "");
@@ -74,8 +105,25 @@ export function start(): void {
     if (counter) counter.textContent = sceneId === "0" ? "" : `${sceneId} / ${lastScene}`;
     history.replaceState(null, "", `#${id}`);
     const scene = scenes.find((s) => s.dataset.scene === sceneId);
-    if (scene) hooks.get(sceneId)?.(scene, id, !instant);
+    const beat = instant ? null : (running = timeline(stage, arriving, leaving));
+    if (scene) hooks.get(sceneId)?.(scene, id, beat);
     if (instant) requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove("instant")));
+  };
+
+  /** The beat's timeline: what leaves fades out, then what arrives fades in, lifting if it is HTML. */
+  const timeline = (stage: HTMLElement, arriving: Element[], leaving: Element[]) => {
+    const beat = gsap.timeline({ defaults: { ease: "power2.out" } });
+    // An element that arrives with its parent moves with it, not on its own.
+    const outer = arriving.filter((el) => !arriving.some((other) => other !== el && other.contains(el)));
+    for (const el of leaving) {
+      beat.fromTo(el, { autoAlpha: 1 }, { autoAlpha: 0, duration: LEAVE, ease: "power1.in", clearProps: cleared(el) }, 0);
+    }
+    const lift = 1.6 * unit(stage);
+    outer.forEach((el, i) => {
+      const from = el instanceof SVGElement ? { autoAlpha: 0 } : { autoAlpha: 0, y: lift };
+      beat.from(el, { ...from, duration: ARRIVE, clearProps: cleared(el) }, (leaving.length ? LEAVE * 0.6 : 0) + i * 0.12);
+    });
+    return beat;
   };
 
   const go = (index: number) => {

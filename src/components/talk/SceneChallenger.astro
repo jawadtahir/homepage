@@ -118,14 +118,3 @@ const teams = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 2) * 70, y: 40
     </ul>
   </div>
 </section>
-
-<script>
-  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
-
-  registerHook("5", (scene) => {
-    for (const svg of scene.querySelectorAll<SVGSVGElement>("svg")) {
-      if (prefersReducedMotion()) svg.pauseAnimations();
-      else svg.unpauseAnimations();
-    }
-  });
-</script>

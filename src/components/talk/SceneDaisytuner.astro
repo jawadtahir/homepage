@@ -30,14 +30,23 @@ const SPREAD_BEATS = ["2.3", ...toggles.map((t) => t.beat)];
 const OLD_MEAN = 640;
 const NEW_MEAN = 470;
 const BASE = 340;
+// Every shape has the same number of points, so one shape can be tweened into the next.
+const POINTS = 120;
 function bell(mean: number, sigma: number): string {
   const peak = 40 + 8400 / sigma;
+  const from = Math.max(20, mean - 4 * sigma);
+  const to = Math.min(1080, mean + 4 * sigma);
   const points: string[] = [];
-  for (let x = Math.max(20, mean - 4 * sigma); x <= Math.min(1080, mean + 4 * sigma); x += 4) {
-    points.push(`${x} ${(BASE - peak * Math.exp(-(((x - mean) / sigma) ** 2) / 2)).toFixed(1)}`);
+  for (let i = 0; i < POINTS; i++) {
+    const x = from + ((to - from) * i) / (POINTS - 1);
+    points.push(`${x.toFixed(1)} ${(BASE - peak * Math.exp(-(((x - mean) / sigma) ** 2) / 2)).toFixed(1)}`);
   }
-  return `M${points[0].split(" ")[0]} ${BASE} L${points.join(" L")} L${points.at(-1)!.split(" ")[0]} ${BASE} Z`;
+  return `M${from.toFixed(1)} ${BASE} L${points.join(" L")} L${to.toFixed(1)} ${BASE} Z`;
 }
+// One curve per build, reshaped on each isolation step: its shapes in beat order.
+const oldShapes = SPREADS.map((sigma) => bell(OLD_MEAN, sigma));
+const newShapes = SPREADS.map((sigma) => bell(NEW_MEAN, sigma));
+const lines = (text: string) => text.trimEnd().split("\n");
 const lastPeak = BASE - (40 + 8400 / SPREADS.at(-1)!);
 const nextHeading = (i: number) => headings[i + 1]?.beat;
 ---
@@ -48,12 +57,12 @@ const nextHeading = (i: number) => headings[i + 1]?.beat;
 
   <div class="dt-body">
     <div class="dt-code" data-on="2.1" data-off="2.2">
-      <pre class="before">{code.before}</pre>
-      <pre class="after">{code.after}</pre>
+      <pre class="before">{lines(code.before).map((line) => <span class="ln">{line || " "}</span>)}</pre>
+      <pre class="after">{lines(code.after).map((line) => <span class="ln">{line || " "}</span>)}</pre>
     </div>
 
     <svg class="pipeline" data-on="2.2" viewBox={`-6 0 ${pipelineWidth + 12} 150`} role="img" aria-label={`CI pipeline: ${pipeline.join(" → ")}`}>
-      <path class="wire" d={wire} />
+      <path class="wire" d={wire} pathLength="1" />
       {boxes.map((box, i) => (
         <g class="stage-box" data-step={i === boxes.length - 1 ? "analysis" : undefined}>
           <rect x={box.x} y={BOX.y} width={BOX.w} height={BOX.h} rx="10" />
@@ -62,24 +71,18 @@ const nextHeading = (i: number) => headings[i + 1]?.beat;
           ))}
         </g>
       ))}
-      <circle class="commit" r="9" cx="0" cy="0">
-        <animateMotion class="commit-motion" begin="indefinite" dur="5s" repeatCount="indefinite" path={wire} />
-      </circle>
+      <circle class="commit" r="9" cx="0" cy="0" />
     </svg>
 
     <div class="dt-lab" data-on="2.3">
       <div class="dt-chart">
         <svg class="noise" viewBox="0 0 1100 400" role="img" aria-label="Run-time spread of the old and the new build, narrowing with each isolation step (illustration)">
-          <line class="axis" x1="20" y1={BASE} x2="1080" y2={BASE} />
+          <line class="axis" x1="20" y1={BASE} x2="1080" y2={BASE} pathLength="1" />
           <text class="axis-label" x="1080" y={BASE + 36} text-anchor="end">run time →</text>
-          {SPREADS.map((sigma, i) => (
-            <g class="spread" data-on={SPREAD_BEATS[i]} data-off={SPREAD_BEATS[i + 1]}>
-              <path class="dist old" d={bell(OLD_MEAN, sigma)} />
-              <path class="dist new" d={bell(NEW_MEAN, sigma)} />
-            </g>
-          ))}
+          <path class="dist old" d={oldShapes[0]} data-shapes={oldShapes.join("|")} data-beats={SPREAD_BEATS.join(" ")} />
+          <path class="dist new" d={newShapes[0]} data-shapes={newShapes.join("|")} data-beats={SPREAD_BEATS.join(" ")} />
           <text class="cant-tell" data-on="2.3" data-off="2.4" x={(OLD_MEAN + NEW_MEAN) / 2} y="120" text-anchor="middle">{cantTell}</text>
-          <g data-on="2.7">
+          <g class="labels" data-on="2.7">
             <text class="label-new" x={NEW_MEAN} y={lastPeak - 16} text-anchor="middle">new</text>
             <text class="label-old" x={OLD_MEAN} y={lastPeak - 16} text-anchor="middle">old</text>
           </g>
@@ -99,24 +102,84 @@ const nextHeading = (i: number) => headings[i + 1]?.beat;
 </section>
 
 <script>
-  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
+  import { gsap } from "gsap";
+  import { registerHook, unit } from "../../scripts/talk/presenter";
 
-  // The commit dot rides the pipeline from 2.2 on; with reduced motion it stays put.
-  registerHook("2", (scene, beat, animate) => {
-    const svg = scene.querySelector<SVGSVGElement>(".pipeline");
-    const motion = scene.querySelector<SVGAnimateMotionElement>(".commit-motion");
-    const dot = scene.querySelector<SVGCircleElement>(".commit");
-    if (!svg || !motion || !dot) return;
-    const ride = beat !== "2.1" && !prefersReducedMotion();
-    if (!ride) {
-      svg.pauseAnimations();
-      dot.classList.remove("riding");
-      return;
+  /** The pipeline's endless ride: the commit travels the wire, and each stage lights as it passes. */
+  let ride: gsap.core.Timeline | undefined;
+  function startRide(svg: SVGSVGElement, delay: number) {
+    if (ride) return;
+    const wire = svg.querySelector<SVGPathElement>(".wire")!;
+    const dot = svg.querySelector<SVGCircleElement>(".commit")!;
+    const rects = [...svg.querySelectorAll<SVGRectElement>(".stage-box rect")];
+    const LAP = 6;
+    ride = gsap.timeline({ repeat: -1, delay, repeatDelay: 0.6 });
+    ride.set(dot, { autoAlpha: 1 }, 0);
+    ride.fromTo(dot, { motionPath: { path: wire, align: wire, alignOrigin: [0.5, 0.5], start: 0, end: 0 } }, { motionPath: { path: wire, align: wire, alignOrigin: [0.5, 0.5], start: 0, end: 1 }, duration: LAP, ease: "none" }, 0);
+    rects.forEach((rect, i) => {
+      ride!.fromTo(rect, { stroke: "#58a6ff" }, { stroke: "#30363d", duration: 0.9, ease: "power1.in", clearProps: "stroke" }, (LAP * i) / (rects.length - 1) - 0.05 * (i ? 1 : 0));
+    });
+    ride.to(dot, { autoAlpha: 0, duration: 0.3 }, LAP);
+  }
+  function stopRide(svg: SVGSVGElement) {
+    ride?.kill();
+    ride = undefined;
+    gsap.set(svg.querySelectorAll(".commit, .stage-box rect"), { clearProps: "all" });
+  }
+
+  /** The curves' shape for a beat: the last isolation step at or before it. */
+  function shapeIndex(path: SVGPathElement, beatId: string): number {
+    const ids = (document.querySelector<HTMLElement>(".stage")?.dataset.ids ?? "").split(" ");
+    const steps = (path.dataset.beats ?? "").split(" ");
+    let index = 0;
+    steps.forEach((step, i) => {
+      if (ids.indexOf(step) <= ids.indexOf(beatId)) index = i;
+    });
+    return index;
+  }
+
+  registerHook("2", (scene, beatId, beat) => {
+    const pipeline = scene.querySelector<SVGSVGElement>(".pipeline")!;
+    const curves = [...scene.querySelectorAll<SVGPathElement>(".noise .dist")];
+    const u = unit(scene.closest(".stage")!);
+
+    // The curves keep one shape per beat; a toggle reshapes them in place.
+    for (const curve of curves) {
+      const target = (curve.dataset.shapes ?? "").split("|")[shapeIndex(curve, beatId)];
+      if (beat && curve.getAttribute("d") !== target) beat.to(curve, { attr: { d: target }, duration: 1.2, ease: "power2.inOut" }, 0.1);
+      else gsap.set(curve, { attr: { d: target } });
     }
-    svg.unpauseAnimations();
-    if (!dot.classList.contains("riding")) {
-      motion.beginElement();
-      dot.classList.add("riding");
+
+    if (beatId === "2.1") stopRide(pipeline);
+    else startRide(pipeline, beat && beatId === "2.2" ? 1.6 : 0);
+    if (!beat) return;
+
+    if (beatId === "2.1") {
+      // The loop nest as written, then the compiler's rewrite, line by line.
+      const before = scene.querySelector(".dt-code .before")!;
+      const after = scene.querySelector(".dt-code .after")!;
+      beat.set(before, { opacity: 1 }, 0);
+      beat.from(before.querySelectorAll(".ln"), { opacity: 0, x: -2 * u, duration: 0.5, stagger: 0.12 }, 0.3);
+      beat.to(before.querySelectorAll(".ln"), { opacity: 0, y: -1.2 * u, duration: 0.4, stagger: 0.06, ease: "power1.in" }, 2.2);
+      beat.set(before, { clearProps: "opacity" }, 2.9);
+      beat.from(after, { opacity: 0, duration: 0.4, clearProps: "opacity" }, 2.6);
+      beat.from(after.querySelectorAll(".ln"), { opacity: 0, x: 2 * u, duration: 0.55, stagger: 0.1, clearProps: "opacity,transform" }, 2.7);
+      beat.set(before.querySelectorAll(".ln"), { clearProps: "opacity,transform" }, 3.4);
+    }
+    if (beatId === "2.2") {
+      // The wire draws itself and the stages light up along it; then the commit sets off.
+      beat.fromTo(pipeline.querySelector(".wire"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut", clearProps: "strokeDasharray,strokeDashoffset" }, 0.1);
+      beat.from(pipeline.querySelectorAll(".stage-box"), { opacity: 0, scale: 0.85, transformOrigin: "50% 50%", duration: 0.5, stagger: 1.4 / 7, ease: "back.out(1.6)", clearProps: "opacity,transform" }, 0.1);
+    }
+    if (beatId === "2.3") {
+      // The axis draws, then the two builds' run times rise from it, one over the other.
+      beat.fromTo(scene.querySelector(".noise .axis"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power1.inOut", clearProps: "strokeDasharray,strokeDashoffset" }, 0.2);
+      beat.from(curves, { scaleY: 0, transformOrigin: "50% 100%", duration: 1.1, stagger: 0.25, ease: "power3.out", clearProps: "transform" }, 0.6);
+      beat.from(scene.querySelector(".cant-tell"), { opacity: 0, duration: 0.6, clearProps: "opacity" }, 1.6);
+    }
+    if (beatId === "2.7") {
+      // The verdict: each curve is named from above, and the analysis stage lights up.
+      beat.from(scene.querySelector(".noise .labels"), { y: -30, duration: 0.7, ease: "back.out(1.4)", clearProps: "transform" }, 0.1);
     }
   });
 </script>

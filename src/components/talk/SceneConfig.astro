@@ -66,14 +66,3 @@ const ring = `M${CX} ${CY - R} A${R} ${R} 0 1 1 ${CX - 0.1} ${CY - R} Z`;
     </div>
   </div>
 </section>
-
-<script>
-  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
-
-  registerHook("4", (scene) => {
-    const svg = scene.querySelector<SVGSVGElement>(".cfg-loop");
-    if (!svg) return;
-    if (prefersReducedMotion()) svg.pauseAnimations();
-    else svg.unpauseAnimations();
-  });
-</script>
