@@ -139,3 +139,41 @@ test("each journey beat flies one leg and lights its threads", async ({ page }) 
   await expect(page.locator(".strip")).toHaveAttribute("data-lit", "bench stream cloud");
   await expect(scene.getByText("10+ years · research, industry, academia")).toBeVisible();
 });
+
+test("the daisytuner toggles are beats: → presses them, a click jumps", async ({ page }) => {
+  await openAt(page, "2.3");
+  const toggle = (beat: string) => page.locator(`button[data-goto="${beat}"]`);
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(beatInUrl("2.4"));
+  await expect(toggle("2.4")).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle("2.5")).toHaveAttribute("aria-pressed", "false");
+  await toggle("2.6").click();
+  await expect(page).toHaveURL(beatInUrl("2.6"));
+  await page.reload();
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "2.6");
+  for (const beat of ["2.4", "2.5", "2.6"]) await expect(toggle(beat)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Space on a focused toggle advances once", async ({ page }) => {
+  await openAt(page, "2.3");
+  await page.locator('button[data-goto="2.4"]').focus();
+  await page.keyboard.press("Space");
+  await expect(page).toHaveURL(beatInUrl("2.4"));
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(beatInUrl("2.4"));
+});
+
+test("reduced motion pauses the pipeline particles", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await openAt(page, "2.2");
+  expect(await page.locator(".pipeline").evaluate((svg) => (svg as SVGSVGElement).animationsPaused())).toBe(true);
+  await context.close();
+});
+
+test("the noise chart says it is an illustration", async ({ page }) => {
+  await openAt(page, "2.4");
+  await expect(page.locator('.scene[data-scene="2"]').getByText("illustration, not measured data")).toBeVisible();
+  await openAt(page, "2.7");
+  await expect(page.locator('.scene[data-scene="2"]').getByText("regression alert you can trust")).toBeVisible();
+});

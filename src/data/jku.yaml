@@ -73,7 +73,33 @@ scenes:
     title: Daisytuner
     threads: [bench, cloud]
     beats: [{ id: "2.1" }, { id: "2.2" }, { id: "2.3" }, { id: "2.4" }, { id: "2.5" }, { id: "2.6" }, { id: "2.7" }]
-    content: {}
+    content:
+      headings:
+        - { beat: "2.1", text: A compiler that makes code faster }
+        - { beat: "2.2", text: Did the transformation help? }
+        - { beat: "2.3", text: "Same code, many runs" }
+        - { beat: "2.7", text: "Old and new, clearly apart" }
+      code:
+        before: |
+          for i in range(N):
+            for j in range(M):
+              for k in range(K):
+                C[i][j] += A[i][k] * B[k][j]
+        after: |
+          for ii in range(0, N, T):      # tiled
+            for kk in range(0, K, T):
+              for i in range(ii, ii + T):
+                for k in range(kk, kk + T):
+                  C[i, :] += A[i, k] * B[k, :]   # vectorised
+      pipeline: [Code, GitHub Actions, message queue, build pool, object store, benchmark pool, statistical analysis]
+      # Live: each toggle is its own beat; → presses the next one.
+      toggles:
+        - { beat: "2.4", label: whole GPU }
+        - { beat: "2.5", label: clocks locked }
+        - { beat: "2.6", label: boost off }
+      cantTell: "old vs new: can't tell"
+      note: "illustration, not measured data"
+      verdict: regression alert you can trust
 
   - id: "3"
     title: PGVal · VLDB '25

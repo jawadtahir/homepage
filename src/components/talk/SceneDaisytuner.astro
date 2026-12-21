@@ -1,0 +1,122 @@
+---
+/**
+ * Scene 2, Daisytuner: the compiler rewrites a loop nest (2.1); a commit travels the CI pipeline
+ * (2.2); the same code run many times gives a wide spread where old and new cannot be told apart
+ * (2.3); three live toggles, each its own beat, narrow it (2.4–2.6); then the two clearly part
+ * and the analysis can raise an alert (2.7). The chart is an illustration: no axis numbers, and
+ * it says so. Subtly the lab's concern (cloud performance variability), without naming it.
+ */
+import { type DaisytunerContent, sceneContent } from "../../lib/talk";
+
+const { headings, code, pipeline, toggles, cantTell, note, verdict } = sceneContent<DaisytunerContent>("2");
+
+// The pipeline: one box per stage in a row, a wire through them, a commit dot riding the wire.
+const BOX = { w: 210, h: 92, gap: 38, y: 30 };
+const boxes = pipeline.map((label, i) => {
+  const x = i * (BOX.w + BOX.gap);
+  // Long labels go on two lines, split at the space nearest the middle.
+  const spaces = [...label.matchAll(/ /g)].map((m) => m.index!);
+  const cut = label.length > 15 && spaces.length ? spaces.reduce((a, b) => (Math.abs(b - label.length / 2) < Math.abs(a - label.length / 2) ? b : a)) : -1;
+  return { label, x, lines: cut < 0 ? [label] : [label.slice(0, cut), label.slice(cut + 1)] };
+});
+const wireY = BOX.y + BOX.h / 2;
+const wire = `M${BOX.w / 2} ${wireY} H${boxes.at(-1)!.x + BOX.w / 2}`;
+const pipelineWidth = boxes.at(-1)!.x + BOX.w;
+
+// The noise chart: run-time distributions of the old and the new build, wide to narrow, one
+// per isolation step. Shapes only (illustrative), drawn the same on every build.
+const SPREADS = [150, 95, 60, 32];
+const SPREAD_BEATS = ["2.3", ...toggles.map((t) => t.beat)];
+const OLD_MEAN = 640;
+const NEW_MEAN = 470;
+const BASE = 340;
+function bell(mean: number, sigma: number): string {
+  const peak = 40 + 8400 / sigma;
+  const points: string[] = [];
+  for (let x = Math.max(20, mean - 4 * sigma); x <= Math.min(1080, mean + 4 * sigma); x += 4) {
+    points.push(`${x} ${(BASE - peak * Math.exp(-(((x - mean) / sigma) ** 2) / 2)).toFixed(1)}`);
+  }
+  return `M${points[0].split(" ")[0]} ${BASE} L${points.join(" L")} L${points.at(-1)!.split(" ")[0]} ${BASE} Z`;
+}
+const lastPeak = BASE - (40 + 8400 / SPREADS.at(-1)!);
+const nextHeading = (i: number) => headings[i + 1]?.beat;
+---
+<section class="scene dt-scene" data-scene="2" aria-label="Daisytuner">
+  <div class="dt-heads">
+    {headings.map((heading, i) => <h2 data-on={heading.beat} data-off={nextHeading(i)}>{heading.text}</h2>)}
+  </div>
+
+  <div class="dt-body">
+    <div class="dt-code" data-on="2.1" data-off="2.2">
+      <pre class="before">{code.before}</pre>
+      <pre class="after">{code.after}</pre>
+    </div>
+
+    <svg class="pipeline" data-on="2.2" viewBox={`-6 0 ${pipelineWidth + 12} 150`} role="img" aria-label={`CI pipeline: ${pipeline.join(" → ")}`}>
+      <path class="wire" d={wire} />
+      {boxes.map((box, i) => (
+        <g class="stage-box" data-step={i === boxes.length - 1 ? "analysis" : undefined}>
+          <rect x={box.x} y={BOX.y} width={BOX.w} height={BOX.h} rx="10" />
+          {box.lines.map((line, j) => (
+            <text x={box.x + BOX.w / 2} y={wireY + 7 + (j - (box.lines.length - 1) / 2) * 26}>{line}</text>
+          ))}
+        </g>
+      ))}
+      <circle class="commit" r="9" cx="0" cy="0">
+        <animateMotion class="commit-motion" begin="indefinite" dur="5s" repeatCount="indefinite" path={wire} />
+      </circle>
+    </svg>
+
+    <div class="dt-lab" data-on="2.3">
+      <div class="dt-chart">
+        <svg class="noise" viewBox="0 0 1100 400" role="img" aria-label="Run-time spread of the old and the new build, narrowing with each isolation step (illustration)">
+          <line class="axis" x1="20" y1={BASE} x2="1080" y2={BASE} />
+          <text class="axis-label" x="1080" y={BASE + 36} text-anchor="end">run time →</text>
+          {SPREADS.map((sigma, i) => (
+            <g class="spread" data-on={SPREAD_BEATS[i]} data-off={SPREAD_BEATS[i + 1]}>
+              <path class="dist old" d={bell(OLD_MEAN, sigma)} />
+              <path class="dist new" d={bell(NEW_MEAN, sigma)} />
+            </g>
+          ))}
+          <text class="cant-tell" data-on="2.3" data-off="2.4" x={(OLD_MEAN + NEW_MEAN) / 2} y="120" text-anchor="middle">{cantTell}</text>
+          <g data-on="2.7">
+            <text class="label-new" x={NEW_MEAN} y={lastPeak - 16} text-anchor="middle">new</text>
+            <text class="label-old" x={OLD_MEAN} y={lastPeak - 16} text-anchor="middle">old</text>
+          </g>
+        </svg>
+        <p class="dt-note">{note}</p>
+      </div>
+      <aside class="dt-toggles" aria-label="Isolation steps">
+        {toggles.map((toggle) => (
+          <button class="toggle" type="button" data-goto={toggle.beat} aria-pressed="false">
+            <span class="switch" aria-hidden="true"></span>{toggle.label}
+          </button>
+        ))}
+        <p class="dt-verdict" data-on="2.7"><span aria-hidden="true">●</span> {verdict}</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
+
+  // The commit dot rides the pipeline from 2.2 on; with reduced motion it stays put.
+  registerHook("2", (scene, beat, animate) => {
+    const svg = scene.querySelector<SVGSVGElement>(".pipeline");
+    const motion = scene.querySelector<SVGAnimateMotionElement>(".commit-motion");
+    const dot = scene.querySelector<SVGCircleElement>(".commit");
+    if (!svg || !motion || !dot) return;
+    const ride = beat !== "2.1" && !prefersReducedMotion();
+    if (!ride) {
+      svg.pauseAnimations();
+      dot.classList.remove("riding");
+      return;
+    }
+    svg.unpauseAnimations();
+    if (!dot.classList.contains("riding")) {
+      motion.beginElement();
+      dot.classList.add("riding");
+    }
+  });
+</script>

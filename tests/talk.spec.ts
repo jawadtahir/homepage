@@ -2,7 +2,7 @@
 // tests pin the values the talk shows to the ones in the design (docs/superpowers/specs/
 // 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
 import { expect, test } from "@playwright/test";
-import { beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type JourneyContent, type TalkScene } from "../src/lib/talk";
+import { beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type TalkScene } from "../src/lib/talk";
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
@@ -55,4 +55,21 @@ test("journey data is latest first and makes no ranking claim", () => {
   expect(content.legs.map((l) => `${l.beat} ${l.from}→${l.to}${l.back ? " and back" : ""}`)).toEqual([
     "1.2 Darmstadt→Munich", "1.3 Munich→New York and back", "1.4 Munich→Toronto and back", "1.6 Munich→Lahore",
   ]);
+});
+
+test("daisytuner data: the pipeline, the toggles as beats, and no invented number", () => {
+  const content = sceneContent<DaisytunerContent>("2");
+  expect(content.pipeline).toEqual(["Code", "GitHub Actions", "message queue", "build pool", "object store", "benchmark pool", "statistical analysis"]);
+  expect(content.toggles).toEqual([
+    { beat: "2.4", label: "whole GPU" },
+    { beat: "2.5", label: "clocks locked" },
+    { beat: "2.6", label: "boost off" },
+  ]);
+  expect(content.note).toBe("illustration, not measured data");
+  expect(content.verdict).toBe("regression alert you can trust");
+  expect(content.headings[0]).toEqual({ beat: "2.1", text: "A compiler that makes code faster" });
+  // Every shown string but the illustrative source code and the beat ids: no digits at all.
+  const { code: _code, ...shown } = content;
+  const strings = JSON.stringify(shown, (key, value) => (key === "beat" ? undefined : value));
+  expect(strings).not.toMatch(/\d/);
 });

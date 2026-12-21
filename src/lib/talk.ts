@@ -32,3 +32,16 @@ export interface JourneyContent {
   legs: { beat: string; from: string; to: string; back?: boolean }[];
   summary: string;
 }
+
+/** Scene 2: Daisytuner. The noise chart is an illustration: no numbers anywhere but the code. */
+export interface DaisytunerContent {
+  /** One heading per phase; each shows from its beat until the next heading's. */
+  headings: { beat: string; text: string }[];
+  /** The loop nest before and after the compiler's transformation (illustrative source). */
+  code: { before: string; after: string };
+  pipeline: string[];
+  toggles: { beat: string; label: string }[];
+  cantTell: string;
+  note: string;
+  verdict: string;
+}
