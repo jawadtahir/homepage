@@ -118,3 +118,62 @@ const teams = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 2) * 70, y: 40
     </ul>
   </div>
 </section>
+
+<script>
+  import { moves } from "../../scripts/talk/moves";
+  import { registerHook, unit } from "../../scripts/talk/presenter";
+
+  registerHook("5", (scene, beatId, beat) => {
+    if (!beat) return;
+    const m = moves(beat, unit(scene.closest(".stage")!));
+    const q = (selector: string) => scene.querySelectorAll(selector);
+    switch (beatId) {
+      case "5.1":
+        // Teams appear and their results stream in to Challenger.
+        m.rise(q(".ch-intro p"), 0.2);
+        m.pop(q(".ch-intro .team circle:not(.packet)"), 0.5, 0.08, 0.3);
+        m.draw(q(".ch-intro .wire"), 0.7, 1.0, 0.08);
+        m.pop(q(".ch-intro .core"), 1.2, 0, 0.7);
+        m.fade(q(".ch-intro .core-label, .ch-intro .packet"), 1.5);
+        break;
+      case "5.2":
+        // The old platform builds slot by slot, then its pains flash up under it.
+        m.pop(q(".ch-arch .core"), 0.2, 0, 0.7);
+        m.fade(q(".ch-arch .core-label"), 0.5);
+        m.draw(q(".ch-arch .wire"), 0.4, 0.5, 0.15);
+        m.enter(q(".ch-arch .slot-old, .ch-arch .part.ch-old"), 0.5, 1.2, 0.08);
+        m.fade(q(".ch-arch .slot-name"), 0.5);
+        m.enter(q(".ch-arch .pain"), 1.4, 1.5, 0.15);
+        // Then the pains flash twice, as warnings do.
+        beat.to(q(".ch-arch .pain"), { opacity: 0.35, duration: 0.3, repeat: 3, yoyo: true, ease: "power1.inOut" }, 2.2);
+        beat.set(q(".ch-arch .pain"), { clearProps: "opacity" }, 3.4);
+        break;
+      case "5.3": {
+        // The morph: slot by slot the old part lifts away and the new one rises into its place;
+        // the pains fall away, and the deployment's YAML slides in.
+        const olds = [...q(".ch-arch .ch-old:not(.pain)")];
+        m.leave(olds, 0.1, -1.2, 0.08);
+        m.leave(q(".ch-arch .pain"), 0, 2, 0.06);
+        m.enter(q(".ch-arch .ch-new"), 0.5, 1.2, 0.08);
+        m.slide(q(".ch-yaml"), 1.2, 4);
+        break;
+      }
+      case "5.4": {
+        // The fault strikes the runtime.
+        const bolt = scene.querySelector(".ch-fault .bolt");
+        if (bolt) beat.from(bolt, { y: -80, opacity: 0, duration: 0.35, ease: "power4.in", clearProps: "opacity,transform" }, 0.1);
+        m.fade(q(".ch-fault text"), 0.5);
+        break;
+      }
+      case "5.5":
+        m.draw(q(".ch-finish .axis"), 0.2, 0.7);
+        m.grow(q(".finish-bar"), 0.4, "y", 0.1, 1.1);
+        m.count(q(".ch-finish .bar-value"), 0.4, 1.1, 0.1);
+        m.fade(q(".ch-finish .cores, .ch-finish .legend"), 0.4);
+        break;
+      case "5.6":
+        m.rise(q(".ch-outcomes li"), 0.3, 0.2);
+        break;
+    }
+  });
+</script>

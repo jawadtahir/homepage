@@ -96,14 +96,77 @@ const settings = c.bench.total_min.map((total, i) => ({ n: i + 1, total, wait: c
 </section>
 
 <script>
-  import { registerHook } from "../../scripts/talk/presenter";
+  import { moves, colour } from "../../scripts/talk/moves";
+  import { registerHook, unit } from "../../scripts/talk/presenter";
 
   // Bar lengths are percentages in data-width, set through the CSSOM (the CSP forbids style="").
   let sized = false;
-  registerHook("6", (scene) => {
+  registerHook("6", (scene, beatId, beat) => {
     if (!sized) {
       for (const bar of scene.querySelectorAll<HTMLElement>(".bar")) bar.style.setProperty("--w", `${bar.dataset.width}%`);
       sized = true;
+    }
+    if (!beat) return;
+    const m = moves(beat, unit(scene.closest(".stage")!));
+    const q = (selector: string) => scene.querySelectorAll(selector);
+    switch (beatId) {
+      case "6.1":
+        m.rise(q(".ai-name"), 0.2);
+        m.slide(q(".ai-posting"), 0.5, 4);
+        m.rise(q(".ai-posting li"), 1.0, 0.12);
+        break;
+      case "6.2":
+        // Ingestion, step by step from the left, like the pipeline it is.
+        m.slide(q(".ai-row:not(.match) li"), 0.3, -2, 0.18);
+        break;
+      case "6.3":
+        m.slide(q(".ai-row.match li"), 0.1, -2, 0.18);
+        m.rise(q(".ai-verdicts li"), 0.8, 0.15);
+        m.pop(q(".ai-verdicts .verdict"), 1.3, 0.15, 0.5);
+        break;
+      case "6.4": {
+        // Each line with its source; the unsupported one is struck through, then dims.
+        m.rise(q(".ai-ground li"), 0.2, 0.15);
+        const struck = scene.querySelector(".ai-ground .struck .line-text");
+        if (struck) {
+          beat.fromTo(struck, { "--strike": 0 }, { "--strike": 1, duration: 0.9, ease: "power2.inOut", clearProps: "--strike" }, 1.1);
+          beat.from(struck, { color: colour("--t-ink"), duration: 0.6, clearProps: "color" }, 2.0);
+        }
+        break;
+      }
+      case "6.5": {
+        // The primary tier fails (a shake), the arrow draws, the fallback takes over.
+        const down = scene.querySelector(".tier.down");
+        m.rise(down, 0.1);
+        if (down) {
+          beat.fromTo(down, { x: -8 }, { x: 8, duration: 0.08, repeat: 5, yoyo: true, ease: "sine.inOut" }, 0.8);
+          beat.set(down, { clearProps: "transform,translate,rotate,scale" }, 1.3);
+        }
+        m.draw(q(".failover-arrow path"), 1.3, 0.7);
+        m.pop(q(".tier.up"), 1.8, 0, 0.7);
+        break;
+      }
+      case "6.6": {
+        // The runs light in their order, then the bars grow and their numbers count up.
+        m.rise(q(".bench-label"), 0.1);
+        const boxes = q(".run-box");
+        if (boxes.length)
+          beat.fromTo(boxes, { backgroundColor: "rgba(0, 0, 0, 0)", color: colour("--t-bench") }, { backgroundColor: colour("--t-bench"), color: colour("--t-bg"), duration: 0.4, stagger: 0.22, ease: "power1.out", clearProps: "backgroundColor,color" }, 0.4);
+        const start = 0.4 + boxes.length * 0.22;
+        // The rows show with their bars, so no number sits at zero while the runs light.
+        m.fade(q(".bench-row > p:not(.saved), .bench-bar"), start - 0.3, 0.4);
+        beat.from(q(".bar"), { width: 0, duration: 1.0, stagger: 0.12, ease: "power3.out", clearProps: "width" }, start);
+        m.count(q(".bench-bar b"), start, 1.0, 0.12);
+        m.rise(q(".bench-row > .saved, .bench-note"), start + 1.0, 0.2);
+        break;
+      }
+      case "6.7":
+        m.pop(q(".ai-cluster rect"), 0.2, 0.3, 0.7);
+        m.fade(q(".ai-cluster text"), 0.5);
+        m.draw(q(".ai-cluster .tunnel"), 0.8, 0.8);
+        m.fade(q(".ai-cluster .packet"), 1.5);
+        m.rise(q(".ai-url"), 1.3);
+        break;
     }
   });
 </script>

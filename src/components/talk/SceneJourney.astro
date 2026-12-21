@@ -41,6 +41,7 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
         {leg.back && <path class="draw leg-back" d={homeward(at(leg.to), at(leg.from))} pathLength="1" />}
       </g>
     ))}
+    <circle class="plane" r="7" cx="0" cy="0" />
     {stops.map((stop, i) => {
       const [x, y] = project(...stop.at);
       return <circle class="ping" cx={x} cy={y} r="14" data-on={stop.beat} data-off={nextBeat(i)} />;
@@ -62,3 +63,35 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
     <p class="journey-summary" data-on="1.7">{summary}</p>
   </div>
 </section>
+
+<script>
+  import { moves } from "../../scripts/talk/moves";
+  import { registerHook, unit } from "../../scripts/talk/presenter";
+
+  const FLY = 1.4;
+  registerHook("1", (scene, beatId, beat) => {
+    if (!beat) return;
+    const m = moves(beat, unit(scene.closest(".stage")!));
+    const plane = scene.querySelector(".plane");
+    const leg = scene.querySelector(`.leg[data-on="${beatId}"]`);
+    let landed = 0.3;
+    if (leg) {
+      const out = leg.querySelector(".leg-out");
+      const back = leg.querySelector(".leg-back");
+      m.draw(out, 0.1, FLY);
+      m.ride(plane, out, 0.1, FLY);
+      landed = 0.1 + FLY;
+      if (back) {
+        m.fade(back, landed, 0.6);
+        m.ride(plane, back, landed, 1.1);
+      }
+    }
+    m.pop(scene.querySelectorAll(`.city[data-on="${beatId}"]`), landed - 0.1, 0.12, 0.2);
+    m.slide(scene.querySelectorAll(`.journey-card[data-on="${beatId}"]`), 0.35, 4);
+    if (!leg && beatId === "1.7") {
+      // The summary: the whole route lights up again, oldest leg last, then the line rises.
+      m.draw(scene.querySelectorAll(".leg-out"), 0.1, 1.0, 0.12);
+      m.rise(scene.querySelector(".journey-summary"), 0.9);
+    }
+  });
+</script>

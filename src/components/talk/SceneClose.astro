@@ -40,3 +40,22 @@ const codes = await Promise.all(
     </ul>
   </div>
 </section>
+
+<script>
+  import { moves } from "../../scripts/talk/moves";
+  import { registerHook, unit } from "../../scripts/talk/presenter";
+
+  registerHook("7", (scene, beatId, beat) => {
+    if (!beat) return;
+    const m = moves(beat, unit(scene.closest(".stage")!));
+    if (beatId === "7.1") {
+      // The three threads run in and join into one.
+      m.draw(scene.querySelectorAll(".join-line"), 0.2, 1.8, 0.2);
+      m.rise(scene.querySelector(".close-joined"), 1.6);
+    }
+    if (beatId === "7.2") {
+      m.rise(scene.querySelector(".close-thanks h2"), 0.2);
+      m.pop(scene.querySelectorAll(".close-codes li"), 0.6, 0.2, 0.8);
+    }
+  });
+</script>

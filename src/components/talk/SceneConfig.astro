@@ -66,3 +66,39 @@ const ring = `M${CX} ${CY - R} A${R} ${R} 0 1 1 ${CX - 0.1} ${CY - R} Z`;
     </div>
   </div>
 </section>
+
+<script>
+  import { moves } from "../../scripts/talk/moves";
+  import { registerHook, unit } from "../../scripts/talk/presenter";
+
+  registerHook("4", (scene, beatId, beat) => {
+    if (!beat) return;
+    const m = moves(beat, unit(scene.closest(".stage")!));
+    const q = (selector: string) => scene.querySelectorAll(selector);
+    switch (beatId) {
+      case "4.1":
+        m.slide(q(`.cfg-line.you[data-on="4.1"]`), 0.3, -3);
+        break;
+      case "4.2":
+        // My answer comes in from the other side, then the knobs I tuned, one by one.
+        m.slide(q(`.cfg-line.me`), 0, 3);
+        m.slide(q(".knobs li"), 0.6, 2, 0.1);
+        break;
+      case "4.3":
+        m.slide(q(`.cfg-line.you[data-on="4.3"]`), 0, -3);
+        break;
+      case "4.4":
+        m.rise(q(".cfg-paper"), 0.3);
+        m.rise(q(".cfg-paper li"), 0.9, 0.15);
+        break;
+      case "4.5": {
+        // The proposal's ideas, then the loop: the ring draws and its stations light in turn.
+        m.slide(q(".cfg-ideas li"), 0.3, -2, 0.15);
+        m.draw(q(".cfg-loop .ring"), 0.6, 1.4);
+        m.pop(q(".cfg-loop .station"), 0.8, 0.3, 0.4);
+        m.fade(q(".cfg-loop .agent, .cfg-loop .token"), 1.6);
+        break;
+      }
+    }
+  });
+</script>

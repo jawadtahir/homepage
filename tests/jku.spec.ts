@@ -338,3 +338,60 @@ test("the close joins the threads and shows three QR codes, and the page names n
   for (const label of ["GitHub", "Google Scholar", "Homepage"]) await expect(scene.getByText(label, { exact: true })).toBeVisible();
   expect(await page.content()).not.toMatch(/mailto:|instagram/i);
 });
+
+// The scenes' own motion (each scene's hook): sampled mid-beat, then checked at rest.
+test("a journey leg draws itself while a plane flies it", async ({ page }) => {
+  await openAt(page, "1.2");
+  await page.keyboard.press("ArrowRight");
+  const offsets = await sample(page, 900, `parseFloat(getComputedStyle(document.querySelector('.leg[data-on="1.3"] .leg-out')).strokeDashoffset)`);
+  expect(offsets.some((o) => o > 0.05 && o < 0.95), `offsets: ${offsets.join(" ")}`).toBe(true);
+  const xs = await sample(page, 500, `document.querySelector(".journey-scene .plane").getBoundingClientRect().x`);
+  expect(new Set(xs.map(Math.round)).size, `plane x: ${xs.join(" ")}`).toBeGreaterThan(3);
+});
+
+test("the failure-cost bars grow and their seconds count up to the exact value", async ({ page }) => {
+  await openAt(page, "3.6");
+  await page.keyboard.press("ArrowRight");
+  const storm = `document.querySelector('.cost-bar[data-system="Storm"]')`;
+  const widths = await sample(page, 1000, `${storm}.getBoundingClientRect().width`);
+  const values = await sample(page, 1, `parseFloat(${storm}.parentElement.querySelector(".cost-value").textContent)`);
+  expect(Math.min(...widths)).toBeLessThan(Math.max(...widths) * 0.9);
+  expect(values[0]).toBeLessThan(440);
+  await expect(page.locator(".cost-row").filter({ hasText: "Storm" }).locator(".cost-value")).toHaveText("440 s", { timeout: 4000 });
+});
+
+test("the strike crosses the unsupported line", async ({ page }) => {
+  await openAt(page, "6.3");
+  await page.keyboard.press("ArrowRight");
+  const read = `(document.querySelector(".ai-ground .struck .line-text").style.getPropertyValue("--strike") || "-1")`;
+  const strikes = await sample(page, 2000, read);
+  expect(strikes.some((s) => s > 0.05 && s < 0.95), `--strike: ${strikes.join(" ")}`).toBe(true);
+  // At rest the property is cleared and the stylesheet draws the whole line.
+  await expect.poll(() => page.evaluate((read) => Number(new Function(`return ${read}`)()), read), { timeout: 4000 }).toBe(-1);
+});
+
+test("the threads draw in at the close", async ({ page }) => {
+  await openAt(page, "6.7");
+  await page.keyboard.press("ArrowRight");
+  const offsets = await sample(page, 1200, `parseFloat(getComputedStyle(document.querySelector(".join-line")).strokeDashoffset)`);
+  expect(offsets.some((o) => o > 0.05 * offsets[0] && o < 0.95 * offsets[0] && offsets[0] > 0), `offsets: ${offsets.join(" ")}`).toBe(true);
+});
+
+test("walking the whole talk quickly leaves every element at rest on the stylesheet", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openAt(page, "0.1");
+  const ids = (await page.locator(".stage").getAttribute("data-ids"))!.split(" ");
+  for (let i = 1; i < ids.length; i++) {
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(250);
+  }
+  await page.waitForTimeout(4000);
+  // Inline styles GSAP may write; the AIRel bars' --w and Daisytuner's endless ride are meant to stay.
+  const left = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement | SVGElement>(".scene *")]
+      .filter((el) => !el.closest(".pipeline"))
+      .filter((el) => ["opacity", "transform", "visibility", "stroke-dashoffset", "stroke-dasharray", "width", "color", "background-color", "--strike"].some((p) => el.style.getPropertyValue(p)) || el.getAttribute("transform"))
+      .map((el) => `${el.tagName}.${el.getAttribute("class")}: ${el.getAttribute("style")} ${el.getAttribute("transform") ?? ""}`),
+  );
+  expect(left).toEqual([]);
+});

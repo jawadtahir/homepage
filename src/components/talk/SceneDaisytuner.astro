@@ -168,18 +168,18 @@ const nextHeading = (i: number) => headings[i + 1]?.beat;
     }
     if (beatId === "2.2") {
       // The wire draws itself and the stages light up along it; then the commit sets off.
-      beat.fromTo(pipeline.querySelector(".wire"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut", clearProps: "strokeDasharray,strokeDashoffset" }, 0.1);
+      beat.fromTo(pipeline.querySelector(".wire"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut", autoRound: false, clearProps: "strokeDasharray,strokeDashoffset" }, 0.1);
       beat.from(pipeline.querySelectorAll(".stage-box"), { opacity: 0, scale: 0.85, transformOrigin: "50% 50%", duration: 0.5, stagger: 1.4 / 7, ease: "back.out(1.6)", clearProps: "opacity,transform" }, 0.1);
     }
     if (beatId === "2.3") {
       // The axis draws, then the two builds' run times rise from it, one over the other.
-      beat.fromTo(scene.querySelector(".noise .axis"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power1.inOut", clearProps: "strokeDasharray,strokeDashoffset" }, 0.2);
+      beat.fromTo(scene.querySelector(".noise .axis"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power1.inOut", autoRound: false, clearProps: "strokeDasharray,strokeDashoffset" }, 0.2);
       beat.from(curves, { scaleY: 0, transformOrigin: "50% 100%", duration: 1.1, stagger: 0.25, ease: "power3.out", clearProps: "transform" }, 0.6);
       beat.from(scene.querySelector(".cant-tell"), { opacity: 0, duration: 0.6, clearProps: "opacity" }, 1.6);
     }
     if (beatId === "2.7") {
       // The verdict: each curve is named from above, and the analysis stage lights up.
-      beat.from(scene.querySelector(".noise .labels"), { y: -30, duration: 0.7, ease: "back.out(1.4)", clearProps: "transform" }, 0.1);
+      beat.from(scene.querySelector(".noise .labels"), { y: -30, opacity: 0, duration: 0.7, ease: "back.out(1.4)", clearProps: "opacity,transform" }, 0.1);
     }
   });
 </script>

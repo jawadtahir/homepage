@@ -105,16 +105,22 @@ export function start(): void {
     if (counter) counter.textContent = sceneId === "0" ? "" : `${sceneId} / ${lastScene}`;
     history.replaceState(null, "", `#${id}`);
     const scene = scenes.find((s) => s.dataset.scene === sceneId);
-    const beat = instant ? null : (running = timeline(stage, arriving, leaving));
+    const beat = instant ? null : (running = gsap.timeline({ defaults: { ease: "power2.out" } }));
     if (scene) hooks.get(sceneId)?.(scene, id, beat);
+    // The scene's own moves come first; the generic fade takes whatever they left alone.
+    if (beat) generic(beat, stage, arriving, leaving);
     if (instant) requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove("instant")));
   };
 
-  /** The beat's timeline: what leaves fades out, then what arrives fades in, lifting if it is HTML. */
-  const timeline = (stage: HTMLElement, arriving: Element[], leaving: Element[]) => {
-    const beat = gsap.timeline({ defaults: { ease: "power2.out" } });
+  /**
+   * The generic part of a beat: what leaves fades out, then what arrives fades in, lifting if it
+   * is HTML. Elements the scene's hook already moves on this beat are left to the hook.
+   */
+  const generic = (beat: gsap.core.Timeline, stage: HTMLElement, arriving: Element[], leaving: Element[]) => {
+    const free = (el: Element) => beat.getTweensOf(el).length === 0;
     // An element that arrives with its parent moves with it, not on its own.
-    const outer = arriving.filter((el) => !arriving.some((other) => other !== el && other.contains(el)));
+    const outer = arriving.filter((el) => free(el) && !arriving.some((other) => other !== el && other.contains(el)));
+    leaving = leaving.filter(free);
     for (const el of leaving) {
       beat.fromTo(el, { autoAlpha: 1 }, { autoAlpha: 0, duration: LEAVE, ease: "power1.in", clearProps: cleared(el) }, 0);
     }
@@ -123,7 +129,6 @@ export function start(): void {
       const from = el instanceof SVGElement ? { autoAlpha: 0 } : { autoAlpha: 0, y: lift };
       beat.from(el, { ...from, duration: ARRIVE, clearProps: cleared(el) }, (leaving.length ? LEAVE * 0.6 : 0) + i * 0.12);
     });
-    return beat;
   };
 
   const go = (index: number) => {

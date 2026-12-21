@@ -182,8 +182,10 @@ the site, carries `noindex`, and is left out of `sitemap.xml`; its route is the
   that beat on, through `data-state`, whose look the stylesheet holds. The motion
   is GSAP, as on the landing page: each forward beat is a timeline that fades out
   what leaves and fades and lifts in what arrives, and a scene's hook
-  (`registerHook`) adds its own tweens, such as Daisytuner's curves reshaping in
-  place. Tweens clear their inline styles when they end. A `<button
+  (`registerHook`) adds its own moves from `src/scripts/talk/moves.ts` (draw,
+  pop, rise, slide, grow, count, ride), such as a plane flying each journey leg
+  or Daisytuner's curves reshaping in place. Tweens clear their inline styles
+  when they end, so the resting look is always the stylesheet's. A `<button
   data-goto="<beat>">` is a live button: it is its own beat, and → presses it.
 
 ## Develop and test

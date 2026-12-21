@@ -147,3 +147,66 @@ const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
     </div>
   </div>
 </section>
+
+<script>
+  import { moves, colour } from "../../scripts/talk/moves";
+  import { registerHook, unit } from "../../scripts/talk/presenter";
+
+  registerHook("3", (scene, beatId, beat) => {
+    if (!beat) return;
+    const m = moves(beat, unit(scene.closest(".stage")!));
+    const q = (selector: string) => scene.querySelectorAll(selector);
+    switch (beatId) {
+      case "3.1":
+        m.rise(q(".pg-promises li"), 0.3, 0.15);
+        m.fade(q(".pg-promises p"), 1.0);
+        break;
+      case "3.2": {
+        // The architecture builds in data order, its wires drawing between the boxes; then events flow.
+        const orders = [...new Set([...q(".pg-arch .build")].map((el) => Number((el as SVGElement).dataset.order)))].sort((a, b) => a - b);
+        orders.forEach((order, i) => {
+          const group = q(`.pg-arch .build[data-order="${order}"]`);
+          if (order === 5) m.draw(q(".pg-arch .build[data-order='5'] .wire"), 0.3 + i * 0.2, 0.8, 0.1);
+          else m.pop(group, 0.3 + i * 0.2, 0.05, 0.85);
+        });
+        m.fade(q(".pg-arch .flow"), 0.3 + orders.length * 0.2);
+        break;
+      }
+      case "3.3":
+        m.slide(q(".pg-rigor li"), 0.2, 3, 0.18);
+        break;
+      case "3.4":
+        m.draw(q(".pg-chart .axis"), 0.3, 0.9);
+        m.pop(q(".pg-chart .mark"), 0.6, 0.12, 0.5);
+        m.fade(q(".pg-chart .phase, .pg-chart .failure-band, .pg-chart .legend .throughput"), 1.1);
+        m.rise(q(".fault-button"), 0.8, 0.12);
+        break;
+      case "3.5a":
+      case "3.5b":
+      case "3.5c": {
+        // A fault: the band flashes, the run's curve draws through it, its card slides in.
+        const band = scene.querySelector(".failure-band");
+        if (band) {
+          beat.to(band, { opacity: 0.35, duration: 0.25, repeat: 3, yoyo: true, ease: "power1.inOut" }, 0.1);
+          // A yoyo ends where it began and skips clearProps there: clear it explicitly.
+          beat.set(band, { clearProps: "opacity" }, 1.1);
+        }
+        m.draw(q(`.curve[data-on="${beatId}"]`), 0.3, 1.6);
+        m.slide(q(`.fault-card[data-on="${beatId}"]`), 0.4, 4);
+        m.fade(q(`.legend [data-on="${beatId}"]`), 1.2);
+        break;
+      }
+      case "3.6":
+        m.rise(q(".pg-rel li"), 0.3, 0.18);
+        break;
+      case "3.7":
+        m.grow(q(".cost-bar"), 0.4, "x", 0.25, 1.2);
+        m.count(q(".cost-value"), 0.4, 1.2, 0.25);
+        m.fade(q(".cost-system"), 0.2);
+        break;
+      case "3.8":
+        m.pop(q(".pg-cards article"), 0.3, 0.18, 0.9);
+        break;
+    }
+  });
+</script>
