@@ -29,7 +29,45 @@ scenes:
       - { id: "1.5", threads: [] }
       - { id: "1.6", threads: [] }
       - { id: "1.7", threads: [bench, stream, cloud] }
-    content: {}
+    content:
+      # Latest first. Coordinates [latitude, longitude]; the map's frame (flight-map.json) holds them all.
+      stops:
+        - beat: "1.1"
+          city: Darmstadt
+          heading: Darmstadt · Daisytuner
+          at: [49.87, 8.65]
+          lines: [Distributed Systems Engineer, on-prem + GCP, benchmarking on every commit]
+        - beat: "1.2"
+          city: Munich
+          heading: Munich · TU Munich
+          at: [48.14, 11.58]
+          lines: ["PhD, stream processing", taught Cloud Databases, ACM DEBS Grand Challenge co-chair 2021–2026]
+        - beat: "1.3"
+          city: New York
+          heading: New York · IBM Research
+          at: [40.71, -74.0]
+          lines: [Kubernetes scheduler benchmarking]
+        - beat: "1.4"
+          city: Toronto
+          heading: Toronto · U of Toronto
+          at: [43.65, -79.38]
+          lines: [exchange, "TA, Distributed Systems", pTA published]
+        - beat: "1.5"
+          city: Munich
+          heading: Munich, earlier
+          at: [48.14, 11.58]
+          lines: ["MS Computer Science, TUM", "Intel: SWE, PMIC of 5G modems", Intel Invention Discovery award]
+        - beat: "1.6"
+          city: Lahore
+          heading: Lahore
+          at: [31.55, 74.34]
+          lines: [4 years in industry, "MS CS, LUMS", "BS Comp. Eng., UET"]
+      legs:
+        - { beat: "1.2", from: Darmstadt, to: Munich }
+        - { beat: "1.3", from: Munich, to: New York, back: true }
+        - { beat: "1.4", from: Munich, to: Toronto, back: true }
+        - { beat: "1.6", from: Munich, to: Lahore }
+      summary: 10+ years · research, industry, academia
 
   - id: "2"
     title: Daisytuner

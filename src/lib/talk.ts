@@ -25,3 +25,10 @@ export function sceneContent<C>(id: string): C {
   if (!scene) throw new Error(`jku.yaml has no scene ${id}`);
   return scene.content as C;
 }
+
+/** Scene 1: the journey, latest first. A side trip (`back`) flies out and returns. */
+export interface JourneyContent {
+  stops: { beat: string; city: string; heading: string; at: [number, number]; lines: string[] }[];
+  legs: { beat: string; from: string; to: string; back?: boolean }[];
+  summary: string;
+}

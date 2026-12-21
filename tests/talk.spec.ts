@@ -2,7 +2,7 @@
 // tests pin the values the talk shows to the ones in the design (docs/superpowers/specs/
 // 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
 import { expect, test } from "@playwright/test";
-import { beatFromHash, beatIds, isShown, litThreads, step, talk, type TalkScene } from "../src/lib/talk";
+import { beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type JourneyContent, type TalkScene } from "../src/lib/talk";
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
@@ -43,4 +43,16 @@ test("the real talk has the agreed scenes and beats", () => {
   expect(talk.scenes.map((s) => s.beats.length)).toEqual([5, 7, 7, 10, 5, 6, 7, 2]);
   expect(beatIds(talk.scenes)).toContain("3.5b");
   expect(talk.threads.map((t) => t.label)).toEqual(["reliable benchmarking", "stream processing", "cloud-native systems"]);
+});
+
+test("journey data is latest first and makes no ranking claim", () => {
+  const content = sceneContent<JourneyContent>("1");
+  expect(content.stops.map((s) => s.city)).toEqual(["Darmstadt", "Munich", "New York", "Toronto", "Munich", "Lahore"]);
+  expect(content.stops.map((s) => s.beat)).toEqual(["1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]);
+  expect(content.summary).toBe("10+ years · research, industry, academia");
+  expect(JSON.stringify(content)).not.toMatch(/120th|cited/);
+  expect(content.stops[1].lines).toContain("ACM DEBS Grand Challenge co-chair 2021–2026");
+  expect(content.legs.map((l) => `${l.beat} ${l.from}→${l.to}${l.back ? " and back" : ""}`)).toEqual([
+    "1.2 Darmstadt→Munich", "1.3 Munich→New York and back", "1.4 Munich→Toronto and back", "1.6 Munich→Lahore",
+  ]);
 });

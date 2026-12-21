@@ -4,6 +4,7 @@
  * sharing and stepped by key presses. Design: docs/superpowers/specs/2026-12-21-jku-talk-design.md.
  * Not linked from the site and kept out of search. Text and numbers: src/data/jku.yaml.
  */
+import SceneJourney from "../components/talk/SceneJourney.astro";
 import SceneStub from "../components/talk/SceneStub.astro";
 import SceneTitle from "../components/talk/SceneTitle.astro";
 import Stage from "../components/talk/Stage.astro";
@@ -11,7 +12,7 @@ import Talk from "../layouts/Talk.astro";
 import { talk } from "../lib/talk";
 
 // The scenes built so far; the rest show their title (SceneStub) until their component lands.
-const built: Record<string, typeof SceneTitle> = { "0": SceneTitle };
+const built: Record<string, typeof SceneTitle> = { "0": SceneTitle, "1": SceneJourney };
 ---
 <Talk title="Dr. Jawad Tahir · Introduction" description="An introduction: reliable benchmarking, stream processing and cloud-native systems.">
   <Stage>

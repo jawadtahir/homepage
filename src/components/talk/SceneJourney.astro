@@ -1,0 +1,64 @@
+---
+/**
+ * Scene 1, the journey, latest first: on the dotted world map (src/data/flight-map.json), each
+ * beat flies one leg (a side trip flies out and back, dashed on the way home), pings its city and
+ * shows its card; 1.7 lights the whole route and sums it up. The map's frame holds every stop,
+ * so there is no camera move (the design's simpler option, chosen for time).
+ */
+import { arc, land, mapSize, project } from "../../lib/flight-map";
+import { type JourneyContent, sceneContent } from "../../lib/talk";
+
+const { stops, legs, summary } = sceneContent<JourneyContent>("1");
+
+const at = (city: string) => project(...stops.find((s) => s.city === city)!.at);
+
+/** The way home from a side trip: a lower curve than the way out, so the two read apart. */
+function homeward([x1, y1]: [number, number], [x2, y2]: [number, number]): string {
+  const dip = Math.hypot(x2 - x1, y2 - y1) * 0.12 + 10;
+  const r = (n: number) => Math.round(n * 10) / 10;
+  return `M${r(x1)} ${r(y1)} Q${r((x1 + x2) / 2)} ${r(Math.max(y1, y2) + dip)} ${r(x2)} ${r(y2)}`;
+}
+
+// Each city once, from the beat it is first reached; labels placed so close cities do not collide.
+const LABEL: Record<string, { dx: number; dy: number; anchor: "start" | "end" | "middle" }> = {
+  Darmstadt: { dx: -9, dy: -8, anchor: "end" },
+  Munich: { dx: 9, dy: 16, anchor: "start" },
+  "New York": { dx: 9, dy: 18, anchor: "start" },
+  Toronto: { dx: -9, dy: -9, anchor: "end" },
+  Lahore: { dx: 0, dy: 22, anchor: "middle" },
+};
+const cities = stops
+  .filter((stop, i) => stops.findIndex((s) => s.city === stop.city) === i)
+  .map((stop) => ({ ...stop, xy: project(...stop.at), label: LABEL[stop.city] ?? { dx: 9, dy: 4, anchor: "start" } }));
+const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
+---
+<section class="scene journey-scene" data-scene="1" aria-label="Journey">
+  <svg class="journey-map" viewBox={`-20 -30 ${mapSize.width + 40} ${mapSize.height + 50}`} role="img" aria-label={`Route, latest first: ${stops.map((s) => s.heading).join(", ")}`}>
+    <path class="land" d={land} />
+    {legs.map((leg) => (
+      <g class="leg" data-on={leg.beat}>
+        <path class="draw leg-out" d={arc(at(leg.from), at(leg.to))} pathLength="1" />
+        {leg.back && <path class="draw leg-back" d={homeward(at(leg.to), at(leg.from))} pathLength="1" />}
+      </g>
+    ))}
+    {stops.map((stop, i) => {
+      const [x, y] = project(...stop.at);
+      return <circle class="ping" cx={x} cy={y} r="14" data-on={stop.beat} data-off={nextBeat(i)} />;
+    })}
+    {cities.map((city) => (
+      <g class="city" data-on={city.beat}>
+        <circle class="pin" cx={city.xy[0]} cy={city.xy[1]} r="5" />
+        <text x={city.xy[0] + city.label.dx} y={city.xy[1] + city.label.dy} text-anchor={city.label.anchor}>{city.city}</text>
+      </g>
+    ))}
+  </svg>
+  <div class="journey-cards">
+    {stops.map((stop, i) => (
+      <article class="journey-card" data-on={stop.beat} data-off={nextBeat(i)}>
+        <h2>{stop.heading}</h2>
+        <ul>{stop.lines.map((line) => <li>{line}</li>)}</ul>
+      </article>
+    ))}
+    <p class="journey-summary" data-on="1.7">{summary}</p>
+  </div>
+</section>

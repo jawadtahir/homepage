@@ -123,3 +123,19 @@ test("no accessibility violations", async ({ browser }) => {
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   await context.close();
 });
+
+test("each journey beat flies one leg and lights its threads", async ({ page }) => {
+  await openAt(page, "1.3");
+  const scene = page.locator('.scene[data-scene="1"]');
+  await expect(scene.locator('.leg[data-on="1.3"]')).toHaveAttribute("data-state", "on");
+  await expect(scene.locator('.leg[data-on="1.4"]')).toHaveAttribute("data-state", "off");
+  await expect(scene.getByText("Kubernetes scheduler benchmarking")).toBeVisible();
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "bench cloud");
+  await openAt(page, "1.5");
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "");
+  await expect(scene.getByText("Intel Invention Discovery award")).toBeVisible();
+  await expect(scene.getByText("Kubernetes scheduler benchmarking")).toBeHidden();
+  await openAt(page, "1.7");
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "bench stream cloud");
+  await expect(scene.getByText("10+ years · research, industry, academia")).toBeVisible();
+});

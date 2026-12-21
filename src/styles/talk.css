@@ -75,12 +75,15 @@ body.talk main {
 }
 
 /* Elements of a beat: hidden until the presenter has placed them, then faded and lifted in. */
+/* Off elements are also hidden once faded (visibility switches at the end of the fade), so
+   neither screen readers nor tests find them. */
 [data-on]:not([data-state]),
 [data-state="off"] {
   opacity: 0;
+  visibility: hidden;
 }
 [data-on] {
-  transition: opacity var(--t-dur) var(--t-ease), transform var(--t-dur) var(--t-ease), filter var(--t-dur);
+  transition: opacity var(--t-dur) var(--t-ease), transform var(--t-dur) var(--t-ease), filter var(--t-dur), visibility var(--t-dur);
 }
 [data-now] {
   filter: drop-shadow(0 0 0.5cqw rgb(88 166 255 / 0.55));
@@ -260,4 +263,103 @@ body.talk main {
   fill: var(--c);
   font-family: var(--t-mono);
   font-size: 30px;
+}
+
+/* ---- scene 1: journey ----------------------------------------------------------------- */
+
+.journey-scene {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1.2cqw;
+  padding-top: 6cqw;
+}
+.journey-map {
+  width: 100%;
+  overflow: visible;
+}
+.journey-map .land {
+  fill: none;
+  stroke: #263041;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+.leg path {
+  fill: none;
+  stroke: var(--t-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.leg .leg-back {
+  stroke: var(--t-muted);
+  stroke-dasharray: 0.02 0.015;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity 0.8s 1.1s;
+}
+.leg[data-state="on"] .leg-back {
+  opacity: 1;
+}
+.stage[data-beat="1.7"] .leg .leg-out,
+.stage[data-beat="1.7"] .leg .leg-back {
+  stroke: var(--t-cloud);
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--t-cloud));
+}
+.journey-map .pin {
+  fill: var(--t-cloud);
+  stroke: var(--t-bg);
+  stroke-width: 2.5;
+}
+.journey-map .city text {
+  fill: var(--t-ink);
+  font-family: var(--t-mono);
+  font-size: 15px;
+}
+.ping {
+  fill: none;
+  stroke: var(--t-cloud);
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ping[data-state="on"] {
+  animation: ping 1.8s ease-out infinite;
+}
+@keyframes ping {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.journey-cards {
+  position: relative;
+}
+.journey-card,
+.journey-summary {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+}
+.journey-card[data-state="off"] {
+  transform: translateY(1cqw);
+}
+.journey-card h2 {
+  margin: 0 0 0.8cqw;
+  font-size: 2.2cqw;
+}
+.journey-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6cqw 2.4cqw;
+  font-size: 1.5cqw;
+  color: var(--t-ink);
+}
+.journey-card li::before {
+  content: "› ";
+  color: var(--t-cloud);
+}
+.journey-summary {
+  font-size: 2.6cqw;
+  font-weight: 600;
 }
