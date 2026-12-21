@@ -1,0 +1,83 @@
+# The talk at /jku (JKU/Dynatrace Co-Innovation Lab call): every word and number it shows.
+# Design: docs/superpowers/specs/2026-12-21-jku-talk-design.md. No invented numbers; nothing
+# put in anyone's mouth. Each scene: id, title, threads lit (bench, stream, cloud), beats
+# (id, optional threads overriding the scene's) and content (read by its component in
+# src/components/talk/). Keep beat ids in sync with the components' data-on attributes.
+
+threads:
+  - { id: bench, label: reliable benchmarking }
+  - { id: stream, label: stream processing }
+  - { id: cloud, label: cloud-native systems }
+
+scenes:
+  - id: "0"
+    title: Dr. Jawad Tahir
+    threads: []
+    beats: [{ id: "0.1" }, { id: "0.2" }, { id: "0.3" }, { id: "0.4" }, { id: "0.5" }]
+    content: {}
+
+  - id: "1"
+    title: Journey
+    threads: []
+    beats:
+      - { id: "1.1", threads: [bench, cloud] }
+      - { id: "1.2", threads: [bench, stream] }
+      - { id: "1.3", threads: [bench, cloud] }
+      - { id: "1.4", threads: [stream, cloud] }
+      - { id: "1.5", threads: [] }
+      - { id: "1.6", threads: [] }
+      - { id: "1.7", threads: [bench, stream, cloud] }
+    content: {}
+
+  - id: "2"
+    title: Daisytuner
+    threads: [bench, cloud]
+    beats: [{ id: "2.1" }, { id: "2.2" }, { id: "2.3" }, { id: "2.4" }, { id: "2.5" }, { id: "2.6" }, { id: "2.7" }]
+    content: {}
+
+  - id: "3"
+    title: PGVal · VLDB '25
+    threads: [bench, stream]
+    beats:
+      - { id: "3.1" }
+      - { id: "3.2" }
+      - { id: "3.3" }
+      - { id: "3.4" }
+      - { id: "3.5a" }
+      - { id: "3.5b" }
+      - { id: "3.5c" }
+      - { id: "3.6" }
+      - { id: "3.7" }
+      - { id: "3.8" }
+    content: {}
+
+  - id: "4"
+    title: Config 2.0
+    threads: [stream]
+    beats: [{ id: "4.1" }, { id: "4.2" }, { id: "4.3" }, { id: "4.4" }, { id: "4.5" }]
+    content: {}
+
+  - id: "5"
+    title: Challenger 2.0
+    threads: [bench, stream, cloud]
+    beats: [{ id: "5.1" }, { id: "5.2" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
+    content: {}
+
+  - id: "6"
+    title: AIRel
+    threads: [cloud]
+    beats:
+      - { id: "6.1" }
+      - { id: "6.2" }
+      - { id: "6.3" }
+      - { id: "6.4" }
+      - { id: "6.5" }
+      - { id: "6.6", threads: [bench, cloud] }
+      - { id: "6.7" }
+    content: {}
+
+  - id: "7"
+    title: Thank you
+    threads: [bench, stream, cloud]
+    beats: [{ id: "7.1" }, { id: "7.2" }]
+    content: {}

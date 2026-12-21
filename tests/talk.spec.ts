@@ -1,0 +1,46 @@
+// The talk page's model (src/lib/talk.ts), tested directly: pure functions, no page. The data
+// tests pin the values the talk shows to the ones in the design (docs/superpowers/specs/
+// 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
+import { expect, test } from "@playwright/test";
+import { beatFromHash, beatIds, isShown, litThreads, step, talk, type TalkScene } from "../src/lib/talk";
+
+const scenes = [
+  { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
+  { id: "3", title: "P", threads: ["bench", "stream"], beats: [{ id: "3.5a" }, { id: "3.5b", threads: ["stream"] }], content: {} },
+] as TalkScene[];
+
+test("beatIds lists every beat in talk order", () => {
+  expect(beatIds(scenes)).toEqual(["0.1", "0.2", "3.5a", "3.5b"]);
+});
+
+test("beatFromHash finds a beat and falls back to the first", () => {
+  const ids = beatIds(scenes);
+  expect(beatFromHash("#3.5b", ids)).toBe(3);
+  for (const bad of ["", "#", "#3.5", "#9.9", "#nope"]) expect(beatFromHash(bad, ids)).toBe(0);
+});
+
+test("step moves one beat and stops at both ends", () => {
+  expect(step(0, -1, 4)).toBe(0);
+  expect(step(3, 1, 4)).toBe(3);
+  expect(step(1, 1, 4)).toBe(2);
+});
+
+test("isShown honours on and off", () => {
+  const ids = beatIds(scenes);
+  expect(isShown("0.2", undefined, 1, ids)).toBe(true);
+  expect(isShown("0.2", undefined, 0, ids)).toBe(false);
+  expect(isShown("0.1", "3.5a", 2, ids)).toBe(false);
+  expect(isShown("0.1", "3.5a", 1, ids)).toBe(true);
+});
+
+test("litThreads uses the beat's threads, else the scene's", () => {
+  expect(litThreads(scenes, "3.5a")).toEqual(["bench", "stream"]);
+  expect(litThreads(scenes, "3.5b")).toEqual(["stream"]);
+});
+
+test("the real talk has the agreed scenes and beats", () => {
+  expect(talk.scenes.map((s) => s.id)).toEqual(["0", "1", "2", "3", "4", "5", "6", "7"]);
+  expect(talk.scenes.map((s) => s.beats.length)).toEqual([5, 7, 7, 10, 5, 6, 7, 2]);
+  expect(beatIds(talk.scenes)).toContain("3.5b");
+  expect(talk.threads.map((t) => t.label)).toEqual(["reliable benchmarking", "stream processing", "cloud-native systems"]);
+});

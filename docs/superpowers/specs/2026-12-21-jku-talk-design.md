@@ -1,0 +1,214 @@
+# JKU talk page: design
+
+Date: 2026-12-21. Status: approved by the owner, 2026-12-21.
+
+## Intent
+
+The owner has a call with Prof. Rick Rabiser's group at the JKU/Dynatrace Co-Innovation Lab (LIT CPS Lab,
+JKU Linz) about the post-doc position, ref. 151020-2026-002228. The call is an introduction, not a research
+proposal. The owner presents over screen sharing and wants a web version of their intro deck (`Intro.pdf`,
+9 slides) that is more immersive than the slides: animations that pull attention to the point being
+discussed, a clear storyline, and an introduction that visibly correlates with the lab's current work.
+
+The lab's Dynatrace work centres on stream-processing benchmarking (ShuffleBench, ICPE '24), fault-recovery
+benchmarking (Vogel et al., DEBS '24), cloud performance variability (Henning et al., FSE Companion '25 and
+the Black Friday preprint) and Kafka Streams configuration tuning (Chen et al., HotCloudPerf @ ICPE '26).
+Except for one explicit callback (scene 4), the connection is made **subtly**: through shared vocabulary and
+shared concerns, without naming their papers.
+
+## Goals
+
+- A presenter-paced page: each press of → (or a clicker) plays the next beat, like slide animations but
+  smoother.
+- Three threads run through the talk and are visible in every scene: **reliable benchmarking** (blue),
+  **stream processing** (red), **cloud-native systems** (green).
+- Every number on screen comes from a source the owner can defend (their papers, blog drafts, deck).
+- Works reliably on a live call: no network dependency after load, no step that can fail.
+
+## Non-goals
+
+- Not a research proposal ("what I would do"). The only forward-looking beat is 4.5.
+- No scroll-driven self-guided version in this round (see "Calls I made").
+- No changes to the homepage itself, beyond what the new page needs to share (tokens, map data, figures).
+
+## Anti-goals (failure even if it technically works)
+
+- Any invented number. The Daisytuner noise chart shows shapes only and is labelled "illustration, not
+  measured data". The owner has no measured Daisytuner variance figures.
+- Quotes put in Prof. Rabiser's mouth. Scene 4 paraphrases; no quote marks.
+- Naming or criticising the lab's papers in any scene but the callback (scene 4) (PGVal's related work cites Vogel et al. [47] as
+  "limited to process crashes"; the talk must not repeat that framing).
+- Animation that distracts from the speaker: motion only where it points at the current topic.
+- A page that leaks the application publicly through search: it must not be indexed.
+
+## Constraints
+
+- Lives in the homepage repo (`jawadtahir/homepage`, Astro 7, GSAP already a dependency, Playwright
+  tests, Node 26, `PW_CHANNEL=chrome npm test`). Push to `main` deploys.
+- Served at **`https://jawadtahir.de/jku`**. The homepage HTTPRoute serves only listed paths and 301s
+  everything else to `blog.jawadtahir.de`, so `self-hosting/k8s/base/homepage/homepage.yaml` needs a
+  `PathPrefix /jku` rule (IaC change, applied with `kubectl diff`/`apply -k k8s/overlays/current-lan`).
+- `noindex` (the layout already supports it), not listed in `sitemap.xml`, not linked from the homepage.
+- Presented on a 16:9 screen share (design for 1920×1080, must still work at 1280×720).
+- Visual style: **dark observability** (chosen from three mockups): near-black radial background, faint dot
+  grid, IBM Plex Mono for UI text, glowing highlight on the active element, dimmed inactive elements,
+  particles flowing along arrows. Thread colours: blue `#58a6ff`, red `#ff7b72`, green `#3fb950`
+  (the homepage's dark-theme palette).
+
+## Approaches considered
+
+1. **Web deck stepped by key presses** (chosen as the base). Full-screen scenes, one beat per key press.
+   Deterministic timing, like slides.
+2. **Scroll story** (the homepage's existing format). Good for readers on their own; on a live call a
+   wheel overshoots and the shared stream stutters.
+3. **Live interactive demos.** Most striking, but most work and a risk live.
+
+The owner chose **a mix of all three**. As built: approach 1 is the base; approach 3 appears as scripted
+"live" moments (buttons the presenter clicks, which also fire on →, so nothing can go wrong); approach 2
+is deferred (see "Calls I made").
+
+## Shell behaviour
+
+- One page, a 16:9 stage centred on a dark background.
+- Keys: → / Space / PageDown = next beat; ← / PageUp = previous beat; Home = start. Clickers send
+  PageDown/PageUp.
+- The URL hash tracks the position (`#4.5`), so a reload or a dropped call resumes at the same beat.
+- Going back shows the previous beat's end state instantly (no reverse animation).
+- Thread strip: three thin lines at the top of every scene after the title. A thread brightens and shows
+  its label when the scene is about it; otherwise dim.
+- Small scene counter (e.g. `4 / 7`) in the corner.
+- `prefers-reduced-motion`: beats still advance, but each shows its end state without motion.
+- All fonts, figures and data bundled; nothing fetched after load.
+
+## Scenes and beats
+
+Order: 0 Title · 1 Journey · 2 Daisytuner · 3 PGVal · 4 Config 2.0 callback · 5 Challenger 2.0 · 6 AIRel ·
+7 Close. (Earlier drafts numbered Config 2.0 as scene 5; the order below is the agreed one.)
+
+Thread lighting per scene: Journey stops as listed; Daisytuner = benchmarking + cloud-native; PGVal =
+benchmarking + stream processing; Config 2.0 = stream processing; Challenger = all three; AIRel =
+cloud-native (benchmark beat also lights benchmarking); Close = all three.
+
+### 0 · Title (5 beats)
+0.1 "Dr. Jawad Tahir" types in with a blinking cursor. 0.2 Subtitle: Software Engineer / Researcher ·
+distributed systems, cloud, ML. 0.3–0.5 The three threads draw in one by one, each like a live metric line
+in its colour. On leaving, they shrink into the thread strip.
+
+### 1 · Journey, latest first (7 beats)
+A dotted world map (reuse `src/data/flight-map.json` and `src/lib/flight-map.ts`; its frame covers
+Darmstadt, Munich, Toronto, New York and Lahore). A flight arc draws between stops; a card shows 2–3 lines.
+1.1 **Darmstadt · Daisytuner**: Distributed Systems Engineer; on-prem + GCP; benchmarking on every commit
+(benchmarking + cloud-native). 1.2 **Munich · TU Munich**: PhD, stream processing; taught Cloud
+Databases; ACM DEBS Grand Challenge co-chair 2021–2026 (benchmarking + stream processing).
+1.3 Side trip **New York · IBM Research**: Kubernetes scheduler benchmarking (benchmarking + cloud-native),
+then back. 1.4 Side trip **Toronto · U of Toronto**: exchange, TA Distributed Systems, pTA published there
+(stream processing + cloud-native), then back. 1.5 **Munich, earlier**: MS Computer Science (TUM); Intel,
+SWE on the PMIC of 5G modems, Intel Invention Discovery award (no thread). 1.6 **Lahore**: 4 years in
+industry; MS CS, LUMS; BS Comp. Eng., UET (no thread). 1.7 Zoom out, whole route glows: "10+ years ·
+research, industry, academia". The "120th most cited" claim is **not** shown.
+
+### 2 · Daisytuner (7 beats)
+2.1 "A compiler that makes code faster": a loop nest rewrites itself (tiled, vectorised). 2.2 "Did the
+transformation help?": a commit dot travels Code → GitHub Actions → message queue → build pool → object
+store → benchmark pool → statistical analysis (the deck's slide 8 pipeline). 2.3 Same code, many runs: a
+wide histogram; old vs new "can't tell". 2.4–2.6 **Live**: three toggles, *whole GPU*, *clocks locked*,
+*boost off*; each click (or →) narrows the spread. Label: "illustration, not measured data". 2.7 Old and new
+clearly apart; statistical analysis → "regression alert you can trust".
+
+### 3 · PGVal, VLDB '25 (8 beats)
+Source: Tahir, Mayer, Doblander, Jacobsen, PVLDB 18(3) 585–598.
+3.1 "Do stream processors keep their promises?" At-least-once, exactly-once; correct output ≠ every event
+processed exactly once. 3.2 Architecture builds box by box (reuse/extend `figures/DataPgval.astro`): data
+generator → Kafka → **Kafka Streams** (Storm, Flink ghosted) → Kafka; oracle, PG validation, latency
+calculator, fault injector; each output carries its input IDs. 3.3 "Measuring it right": benchmark separated
+from the system under test; each instance on a dedicated node; every experiment ≥ 3 runs; latency from one
+broker's clock. 3.4 Control → failure → recovery timeline (T0–T4); throughput line draws itself. Phase
+lengths are **not** shown (the paper says 90 s in §3.2.4 and 30 s in §4.1.2). 3.5 **Live**: three buttons
+inject into one Kafka Streams instance. *Crash* and *delay > timeout*: tasks move to healthy nodes,
+throughput −3–7 %, failure cost 2–4 s. *Delay < timeout*: the slow node keeps its tasks, latency up to 11×,
+failure cost 27–29 s. Curves are shaped after the paper's Figures 8–9, not exact data. 3.6 Kafka Streams
+reliability: single stream 100 %; with a join, late events are dropped and faults can halve it; 2×
+producers −50 %; best when parallelism = partitions. 3.7 Failure cost, worst fault (Table 4): Kafka Streams
+29 s, Flink 81 s, Storm 440 s. 3.8 Cards: STORM-4000 (late tuples → serialization exception); VLDB vol. 18,
+artifacts available; github.com/jawadtahir/DSPF-BM.
+
+### 4 · Config 2.0 callback (5 beats)
+Paraphrased, no quote marks. 4.1 Last year, after my talk, you asked me which problems in stream processing
+frameworks are still open. 4.2 My answer: configuration: many settings, they interact, the best setting
+depends on the workload (settings slide and never settle). 4.3 You told me your students were already
+working on it. 4.4 Their paper, named: Chen, Henning, Matteussi, Rabiser, HotCloudPerf @ ICPE '26,
+experiment-driven configuration tuning for Kafka Streams; 9 parameters; LHS → simulated annealing → hill
+climbing; up to +23 % throughput over default. Presenter line: great to see it published. 4.5 Config 2.0,
+Middleware Doctoral Symposium '21, my proposal at the start of the PhD: tune not only for speed but to cut
+the cost of failures (snapshot interval: short recovery vs fewer writes; RocksDB; disk); RL agent observe →
+configure → reward. Presenter line: maybe an avenue we could explore together.
+
+### 5 · Challenger 2.0 (6 beats)
+Source: Tahir, Baili, Svaral et al., DEBS '24. 5.1 ACM DEBS Grand Challenge: teams worldwide build stream
+solutions; Challenger benchmarks them. 5.2 Old architecture: RPC, PostgreSQL, participants' own VMs;
+pain points flash (uneven hardware, manual setup). 5.3 Morphs into: REST, MongoDB, containers on
+Kubernetes; a job YAML is submitted and deployed automatically (reuse/extend `figures/PlatformChallenger.astro`).
+5.4 Fault-injection service hits the deployed solutions. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
+68→49, 47→31, 32→27, 26→24 s (deck slide 6). 5.6 Better resource utilisation; more participants;
+challenge2025.debs.org.
+
+### 6 · AIRel (7 beats)
+Introduced as where the owner is heading: GenAI (a Dynatrace research area). 6.1 "[A]m [I] [Rel]evant?" A
+job posting drops in. 6.2 Ingestion: CV and papers → chunks → embeddings → Qdrant. 6.3 Posting → hybrid
+search (dense + BM25) → rerank → LLM matcher; each requirement met / partial / not met. 6.4 Grounding: every
+line cites facts; an unsupported line is struck out. 6.5 Failover: Gemini outage → Ollama on own GPU.
+6.6 **GPU benchmark** (from the draft "Every Megabyte Counts"; say "the GPU behind AIRel's local tier",
+the workload was summarising 68 code files): run order 1-2-3-4-4-3-2-1 lights box by box (drift hits every
+setting equally); total time 17.6 → 15.4 → 14.9 → 14.0 min (−21 %), median wait per file 11 → 18 → 25 →
+31 s; two runs per setting, ≤ 43 s apart; the throughput-vs-latency trade-off. 6.7 Self-hosted Kubernetes:
+cloud edge ↔ home GPU workers; airel.jawadtahir.de. Static only; no switch to the live site.
+
+### 7 · Close (2 beats)
+7.1 The thread strip slides into the middle and the three threads join into one line: reliable
+benchmarking · stream processing · cloud-native systems. 7.2 "Thank you." QR codes: GitHub
+(github.com/jawadtahir), Google Scholar (user 7bbJS58AAAAJ), homepage (jawadtahir.de). No Instagram.
+
+## Left to the builder
+
+- Component structure, GSAP timeline design, SVG drawing details, exact easing and durations.
+- Whether to extend the existing homepage figures or draw new stage-sized ones.
+- Data file layout (e.g. `src/data/jku.yaml` for all on-screen text and numbers, so content can be
+  corrected without touching code).
+- Tests following the repo's Playwright conventions: keyboard stepping, hash resume, reduced motion,
+  `noindex` present, page absent from the sitemap, axe checks, every scene reachable.
+
+## Calls I made (owner may override)
+
+- **Path, not subdomain:** `/jku` needs one route line; a subdomain needs a hostname route as well.
+- **No scroll mode in this round:** the call is presenter-driven; a readable self-guided version can come
+  later if the owner wants to send the link afterwards.
+- **No contact e-mails on the title scene:** the page is public; the homepage link covers contact.
+- **Live buttons are ordinary beats.** Each button press is its own beat, and → presses the next button
+  in order, so the presenter never has to aim the mouse. Scene 2's toggles are beats 2.4–2.6; scene 3's
+  faults become 3.5a *crash*, 3.5b *delay > timeout*, 3.5c *delay < timeout* (hash `#3.5b`). Clicking a
+  button jumps to its beat; back and reload restore that beat's end state (all earlier buttons pressed,
+  later ones not).
+- **Presenter lines are speaker-only and not shown on screen.** There is no notes window: the owner is
+  presenting their own work, and a synced second window adds scope. The lines stay in this document for
+  rehearsal.
+- **Phase lengths and exact PGVal curves are omitted or stylised**, labelled as following the paper's
+  figures.
+
+## Schedule and delivery (owner's answers, 2026-12-21)
+
+- **The call is 1–2 days away.** Build in talk order so a partial page is always usable:
+  1. shell (stage, keys, hash, thread strip) + Title;
+  2. Journey; 3. Daisytuner; 4. PGVal;
+  5. Config 2.0 callback; 6. Challenger; 7. AIRel; 8. Close.
+  Items 1–4 are the must-haves. If time runs short, simplify before cutting: Journey's camera side trips
+  become plain arcs; AIRel drops 6.6 or the whole scene; the slide deck covers anything not built.
+- **Review happens live on `main`:** each finished scene is pushed to `main` (which deploys), and the
+  `/jku` route is added to self-hosting early so the owner reviews on the real URL. Applying the route to
+  the cluster is still confirmed with the owner at that step.
+
+## Open before the call (owner)
+
+- Confirm the PGVal phase length (90 s vs 30 s) in case it comes up.
+- Keep the Google Slides deck as a backup if the page fails during the call.
+- Prepare one sentence on how PGVal relates to Vogel et al. (complementary: adds network faults and
+  processing-guarantee validation), in case they raise it.
