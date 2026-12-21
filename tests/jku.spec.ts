@@ -395,3 +395,28 @@ test("walking the whole talk quickly leaves every element at rest on the stylesh
   );
   expect(left).toEqual([]);
 });
+
+// Fixes from the final review.
+test("the ride lights each stage as the commit reaches it, not all at once", async ({ page }) => {
+  await openAt(page, "2.2");
+  await page.waitForTimeout(300);
+  const lit = await page.locator(".stage-box rect").evaluateAll((rects) => rects.filter((r) => getComputedStyle(r).stroke === "rgb(88, 166, 255)").length);
+  expect(lit).toBeLessThanOrEqual(2);
+});
+
+test("holding → (key repeat) moves one beat only", async ({ page }) => {
+  await openAt(page, "0.1");
+  for (let i = 0; i < 4; i++) await page.keyboard.down("ArrowRight");
+  await page.keyboard.up("ArrowRight");
+  await expect(page).toHaveURL(beatInUrl("0.2"));
+});
+
+test("a leaving journey card fades where it is, without a jump", async ({ page }) => {
+  await openAt(page, "1.3");
+  await page.waitForTimeout(300);
+  const card = `document.querySelector('.journey-card[data-on="1.3"]')`;
+  const rest = await page.evaluate(`${card}.getBoundingClientRect().top`);
+  await page.keyboard.press("ArrowRight");
+  const tops = await sample(page, 400, `getComputedStyle(${card}).visibility === "visible" ? ${card}.getBoundingClientRect().top : ${rest}`);
+  expect(Math.max(...tops.map((t) => Math.abs(t - Number(rest)))), `tops: ${tops.join(" ")}`).toBeLessThan(1);
+});

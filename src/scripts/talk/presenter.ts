@@ -145,6 +145,8 @@ export function start(): void {
     else return;
     // Also keeps Space and PageDown from scrolling, or from clicking a focused live button.
     event.preventDefault();
+    // A held key or an auto-repeating clicker still moves one beat per press.
+    if (event.repeat) return;
     go(target);
   });
 

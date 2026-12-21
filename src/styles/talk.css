@@ -223,9 +223,6 @@ h2[data-now],
   font-size: calc(1.7 * var(--u));
   color: var(--t-muted);
 }
-.title-sub[data-state="off"] {
-  transform: translateY(calc(0.8 * var(--u)));
-}
 .title-threads {
   width: 100%;
   overflow: visible;
@@ -323,9 +320,6 @@ h2[data-now],
   inset: 0 auto auto 0;
   margin: 0;
 }
-.journey-card[data-state="off"] {
-  transform: translateY(calc(1 * var(--u)));
-}
 .journey-card h2 {
   margin: 0 0 calc(0.8 * var(--u));
   font-size: calc(2.2 * var(--u));
@@ -410,7 +404,8 @@ h2[data-now],
   fill: var(--t-panel);
   stroke: var(--t-line);
   stroke-width: 2;
-  transition: stroke var(--t-dur), filter var(--t-dur);
+  /* No stroke transition: the ride writes the stroke every frame (the scene's hook). */
+  transition: filter var(--t-dur);
 }
 .stage-box text {
   fill: var(--t-ink);
@@ -858,9 +853,6 @@ h2[data-now],
   font-size: calc(2 * var(--u));
   line-height: 1.4;
 }
-.cfg-line[data-state="off"] {
-  transform: translateY(calc(1 * var(--u)));
-}
 .cfg-line.you {
   padding-left: calc(1.6 * var(--u));
   border-left: calc(0.3 * var(--u)) solid var(--t-muted);
@@ -924,10 +916,6 @@ h2[data-now],
 }
 .cfg-paper {
   border-color: var(--t-stream);
-}
-.cfg-paper[data-state="off"],
-.cfg-proposal[data-state="off"] {
-  transform: translateY(calc(1.2 * var(--u)));
 }
 .cfg-venue {
   margin: 0 0 calc(0.8 * var(--u));
@@ -1122,9 +1110,6 @@ h2[data-now],
   background: var(--t-panel);
   font: calc(1.4 * var(--u))/1.5 var(--t-mono);
   color: var(--t-ink);
-}
-.ch-yaml[data-state="off"] {
-  transform: translateY(calc(3 * var(--u)));
 }
 .ch-finish svg {
   margin-top: calc(2 * var(--u));
