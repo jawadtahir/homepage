@@ -115,7 +115,58 @@ scenes:
       - { id: "3.6" }
       - { id: "3.7" }
       - { id: "3.8" }
-    content: {}
+    # Source: Tahir, Mayer, Doblander, Jacobsen, PVLDB 18(3) 585–598. Phase lengths are left out
+    # on purpose (the paper gives 90 s in §3.2.4 and 30 s in §4.1.2).
+    content:
+      headings:
+        - { beat: "3.1", text: Do stream processors keep their promises? }
+        - { beat: "3.2", text: "PGVal: checking the processing guarantee" }
+        - { beat: "3.3", text: Measuring it right }
+        - { beat: "3.4", text: "Control → failure → recovery" }
+        - { beat: "3.5a", text: Faults in one Kafka Streams instance }
+        - { beat: "3.6", text: Kafka Streams reliability }
+        - { beat: "3.7", text: "Failure cost, worst fault" }
+        - { beat: "3.8", text: VLDB '25 }
+      promises: [at-least-once, exactly-once]
+      promiseNote: correct output ≠ every event processed exactly once
+      architecture:
+        flow: [data generator, Kafka, Kafka Streams, Kafka]
+        ghosts: [Storm, Flink]
+        checks: [oracle, PG validation, latency calculator]
+        injector: fault injector
+        idsNote: each output carries its input IDs
+      rigor:
+        - benchmark separated from the system under test
+        - each instance on a dedicated node
+        - every experiment ≥ 3 runs
+        - "latency from one broker's clock"
+      timeline:
+        marks:
+          - { t: T0, label: deploy }
+          - { t: T1, label: data on }
+          - { t: T2, label: fault in }
+          - { t: T3, label: fault out }
+          - { t: T4, label: data off }
+        phases: [control, failure, recovery]
+      # Live: each fault is its own beat; → presses the next one.
+      faults:
+        - { beat: "3.5a", label: crash, effect: tasks move to healthy nodes, throughput: "−3–7 %", cost: "2–4 s" }
+        - { beat: "3.5b", label: delay > timeout, effect: tasks move to healthy nodes, throughput: "−3–7 %", cost: "2–4 s" }
+        - { beat: "3.5c", label: delay < timeout, effect: the slow node keeps its tasks, latency: "up to 11×", cost: "27–29 s" }
+      reliability:
+        - "single stream: 100 %"
+        - "with a join, late events are dropped: faults can halve it"
+        - "2× producers: −50 %"
+        - best when parallelism = partitions
+      failureCost:
+        - { system: Kafka Streams, seconds: 29 }
+        - { system: Flink, seconds: 81 }
+        - { system: Storm, seconds: 440 }
+      cards:
+        - "STORM-4000: late tuples → serialization exception"
+        - "VLDB vol. 18 · artifacts available"
+        - github.com/jawadtahir/DSPF-BM
+      curveNote: "curves follow the paper's Figures 8–9"
 
   - id: "4"
     title: Config 2.0

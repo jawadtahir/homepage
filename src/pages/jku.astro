@@ -6,6 +6,7 @@
  */
 import SceneDaisytuner from "../components/talk/SceneDaisytuner.astro";
 import SceneJourney from "../components/talk/SceneJourney.astro";
+import ScenePgval from "../components/talk/ScenePgval.astro";
 import SceneStub from "../components/talk/SceneStub.astro";
 import SceneTitle from "../components/talk/SceneTitle.astro";
 import Stage from "../components/talk/Stage.astro";
@@ -13,7 +14,7 @@ import Talk from "../layouts/Talk.astro";
 import { talk } from "../lib/talk";
 
 // The scenes built so far; the rest show their title (SceneStub) until their component lands.
-const built: Record<string, typeof SceneTitle> = { "0": SceneTitle, "1": SceneJourney, "2": SceneDaisytuner };
+const built: Record<string, typeof SceneTitle> = { "0": SceneTitle, "1": SceneJourney, "2": SceneDaisytuner, "3": ScenePgval };
 ---
 <Talk title="Dr. Jawad Tahir · Introduction" description="An introduction: reliable benchmarking, stream processing and cloud-native systems.">
   <Stage>

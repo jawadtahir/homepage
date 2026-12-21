@@ -1,0 +1,161 @@
+---
+/**
+ * Scene 3, PGVal (VLDB '25), the main PhD paper, told through Kafka Streams: the question (3.1),
+ * the benchmark's architecture built box by box (3.2) and how it measures (3.3), an experiment's
+ * timeline (3.4), three live faults, each its own beat (3.5a–c), reliability (3.6), failure cost
+ * (3.7) and where it led (3.8). Curves are stylised after the paper's Figures 8–9; the phase
+ * lengths are not shown.
+ */
+import { type PgvalContent, sceneContent } from "../../lib/talk";
+
+const c = sceneContent<PgvalContent>("3");
+const nextHeading = (i: number) => c.headings[i + 1]?.beat;
+const [dataGen, kafkaIn, kstreams, kafkaOut] = c.architecture.flow;
+const [oracle, validation, latency] = c.architecture.checks;
+
+// The experiment timeline (x in the drawing's units). Phases are drawn equally long, unlabelled.
+const T = [40, 150, 470, 790, 1110];
+const BASE = 360;
+const rise = `M${T[1]} ${BASE} C175 ${BASE} 180 150 210 150`;
+const fall = `H${T[4]} C1140 150 1150 ${BASE} 1180 ${BASE}`;
+const curves: { beat: string; off?: string; kind: "throughput" | "latency"; d: string }[] = [
+  { beat: "3.4", off: "3.5a", kind: "throughput", d: `${rise} ${fall}` },
+  // Crash: a slight dip while tasks move to the healthy nodes, then straight back.
+  { beat: "3.5a", off: "3.5b", kind: "throughput", d: `${rise} H${T[2]} C485 150 488 166 500 166 H${T[3] - 10} C${T[3]} 166 ${T[3] + 6} 150 ${T[3] + 20} 150 ${fall}` },
+  // Delay longer than the timeout: the same, after the timeout passes.
+  { beat: "3.5b", off: "3.5c", kind: "throughput", d: `${rise} H${T[2] + 30} C${T[2] + 45} 150 ${T[2] + 48} 164 ${T[2] + 60} 164 H${T[3] - 10} C${T[3]} 164 ${T[3] + 6} 150 ${T[3] + 20} 150 ${fall}` },
+  // Delay shorter than the timeout: the slow node's share waits, then floods in after the fault.
+  { beat: "3.5c", off: "3.6", kind: "throughput", d: `${rise} H${T[2]} C485 150 490 220 505 220 H${T[3]} C${T[3] + 15} 220 ${T[3] + 20} 112 ${T[3] + 40} 112 H${T[3] + 130} C${T[3] + 150} 112 ${T[3] + 155} 150 ${T[3] + 175} 150 ${fall}` },
+  { beat: "3.5c", off: "3.6", kind: "latency", d: `M${T[1]} 335 H${T[2]} C${T[2] + 120} 335 ${T[3] - 120} 70 ${T[3]} 70 C${T[3] + 60} 70 ${T[3] + 90} 335 ${T[3] + 160} 335 H${T[4]}` },
+];
+
+const maxCost = Math.max(...c.failureCost.map((f) => f.seconds));
+const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
+---
+<section class="scene pg-scene" data-scene="3" aria-label="PGVal, VLDB 2025">
+  <div class="pg-heads">
+    {c.headings.map((heading, i) => <h2 data-on={heading.beat} data-off={nextHeading(i)}>{heading.text}</h2>)}
+  </div>
+
+  <div class="pg-body">
+    <div class="pg-panel pg-promises" data-on="3.1" data-off="3.2">
+      <ul>{c.promises.map((promise) => <li>{promise}</li>)}</ul>
+      <p>{c.promiseNote}</p>
+    </div>
+
+    <div class="pg-panel pg-arch" data-on="3.2" data-off="3.4">
+      <svg viewBox="0 0 1100 540" role="img" aria-label={`PGVal architecture: ${c.architecture.flow.join(" → ")}; ${c.architecture.checks.join(", ")}; ${c.architecture.injector}`}>
+        <g class="build" data-order="5">
+          <path class="wire" d="M190 260 H250 M400 260 H460 M690 260 H750" />
+          <path class="wire" d="M325 300 V400 M825 300 V365 H560 V400 M825 365 H885 V400" />
+          <path class="wire wire-fault" d="M575 130 V220" />
+        </g>
+        <g class="build" data-order="1"><rect x="0" y="220" width="190" height="80" rx="10" /><text x="95" y="268">{dataGen}</text></g>
+        <g class="build" data-order="2"><rect x="250" y="220" width="150" height="80" rx="10" /><text x="325" y="268">{kafkaIn}</text></g>
+        <g class="build ghosts" data-order="3">
+          {c.architecture.ghosts.map((ghost, i) => (
+            <rect class="ghost" x={460 + (2 - i) * 12} y={220 - (2 - i) * 12} width="230" height="80" rx="10" />
+          ))}
+          <text class="ghost-label" x="575" y="328">also: {c.architecture.ghosts.join(", ")}</text>
+        </g>
+        <g class="build sut" data-order="3"><rect x="460" y="220" width="230" height="80" rx="10" /><text x="575" y="268">{kstreams}</text></g>
+        <g class="build" data-order="4"><rect x="750" y="220" width="150" height="80" rx="10" /><text x="825" y="268">{kafkaOut}</text></g>
+        <g class="build check" data-order="6"><rect x="230" y="400" width="190" height="72" rx="10" /><text x="325" y="444">{oracle}</text></g>
+        <g class="build check" data-order="6"><rect x="450" y="400" width="220" height="72" rx="10" /><text x="560" y="444">{validation}</text></g>
+        <g class="build check" data-order="7"><rect x="760" y="400" width="250" height="72" rx="10" /><text x="885" y="444">{latency}</text></g>
+        <g class="build fault" data-order="8"><rect x="470" y="60" width="210" height="70" rx="10" /><text x="575" y="103">{c.architecture.injector}</text></g>
+        <text class="ids-note build" data-order="9" x="0" y="530">→ {c.architecture.idsNote}</text>
+        <g class="flow">
+          <circle r="7"><animateMotion dur="2.6s" repeatCount="indefinite" path="M190 260 H900" /></circle>
+          <circle r="7"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M190 260 H900" /></circle>
+        </g>
+      </svg>
+      <ul class="pg-rigor" data-on="3.3">
+        {c.rigor.map((line) => <li>{line}</li>)}
+      </ul>
+    </div>
+
+    <div class="pg-panel pg-run" data-on="3.4" data-off="3.6">
+      <div class="pg-chart">
+        <div class="pg-faults" role="group" aria-label="Inject a fault">
+          {c.faults.map((fault) => (
+            <button class="fault-button" type="button" data-goto={fault.beat} aria-pressed="false">⚡ {fault.label}</button>
+          ))}
+        </div>
+        <svg viewBox="0 0 1240 440" role="img" aria-label="Throughput over the experiment: control, failure and recovery phases (stylised)">
+          <rect class="failure-band" x={T[2]} y="20" width={T[3] - T[2]} height={BASE - 20} />
+          {c.timeline.phases.map((phase, i) => {
+            const from = [T[1], T[2], T[3]][i];
+            const to = [T[2], T[3], T[4]][i];
+            return <text class="phase" x={(from + to) / 2} y="48">{phase}</text>;
+          })}
+          <line class="axis" x1={T[0]} y1={BASE} x2="1200" y2={BASE} />
+          {c.timeline.marks.map((mark, i) => (
+            <g class="mark">
+              <line x1={T[i]} y1={BASE} x2={T[i]} y2={BASE + 12} />
+              <text x={T[i]} y={BASE + 40}>{mark.t}</text>
+              <text class="mark-label" x={T[i]} y={BASE + 70}>{mark.label}</text>
+            </g>
+          ))}
+          {curves.map((curve) => (
+            <path class={`curve draw ${curve.kind}`} data-on={curve.beat} data-off={curve.off} d={curve.d} pathLength="1" />
+          ))}
+          <g class="legend">
+            <text class="throughput" x="1200" y="110" text-anchor="end">throughput</text>
+            <text class="latency" data-on="3.5c" data-off="3.6" x="1200" y="140" text-anchor="end">latency</text>
+          </g>
+        </svg>
+        <p class="pg-note">{c.curveNote}</p>
+      </div>
+      <div class="pg-fault-cards">
+        {c.faults.map((fault, i) => (
+          <article class="fault-card" data-on={fault.beat} data-off={c.faults[i + 1]?.beat ?? "3.6"}>
+            <h3>{fault.label}</h3>
+            <p>{fault.effect}</p>
+            <dl>
+              {fault.throughput && <><dt>throughput</dt><dd>{fault.throughput}</dd></>}
+              {fault.latency && <><dt>latency</dt><dd class="bad">{fault.latency}</dd></>}
+              <dt>failure cost</dt><dd class={fault.latency ? "bad" : ""}>{fault.cost}</dd>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <ul class="pg-panel pg-rel" data-on="3.6" data-off="3.7">
+      {c.reliability.map((line) => <li>{line}</li>)}
+    </ul>
+
+    <div class="pg-panel pg-cost" data-on="3.7" data-off="3.8">
+      <svg viewBox={`0 0 1500 ${c.failureCost.length * (BAR.h + BAR.gap)}`} role="img" aria-label={`Failure cost, worst fault: ${c.failureCost.map((f) => `${f.system} ${f.seconds} s`).join(", ")}`}>
+        {c.failureCost.map((row, i) => {
+          const y = i * (BAR.h + BAR.gap);
+          const width = (row.seconds / maxCost) * BAR.max;
+          return (
+            <g class:list={["cost-row", { sut: row.system === kstreams }]}>
+              <text class="cost-system" x={BAR.x - 24} y={y + BAR.h / 2 + 9}>{row.system}</text>
+              <rect class="cost-bar" data-system={row.system} x={BAR.x} y={y} width={width} height={BAR.h} rx="6" />
+              <text class="cost-value" x={BAR.x + width + 18} y={y + BAR.h / 2 + 9}>{row.seconds} s</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+
+    <div class="pg-panel pg-cards" data-on="3.8">
+      {c.cards.map((card) => <article>{card}</article>)}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
+
+  // The events flowing through the architecture stop for visitors who ask for reduced motion.
+  registerHook("3", (scene) => {
+    const svg = scene.querySelector<SVGSVGElement>(".pg-arch svg");
+    if (!svg) return;
+    if (prefersReducedMotion()) svg.pauseAnimations();
+    else svg.unpauseAnimations();
+  });
+</script>

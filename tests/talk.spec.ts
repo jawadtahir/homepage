@@ -2,7 +2,7 @@
 // tests pin the values the talk shows to the ones in the design (docs/superpowers/specs/
 // 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
 import { expect, test } from "@playwright/test";
-import { beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type TalkScene } from "../src/lib/talk";
+import { beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
@@ -72,4 +72,26 @@ test("daisytuner data: the pipeline, the toggles as beats, and no invented numbe
   const { code: _code, ...shown } = content;
   const strings = JSON.stringify(shown, (key, value) => (key === "beat" ? undefined : value));
   expect(strings).not.toMatch(/\d/);
+});
+
+test("PGVal numbers are the paper's, and the talk keeps to its own work", () => {
+  const content = sceneContent<PgvalContent>("3");
+  expect(content.failureCost).toEqual([
+    { system: "Kafka Streams", seconds: 29 },
+    { system: "Flink", seconds: 81 },
+    { system: "Storm", seconds: 440 },
+  ]);
+  expect(content.faults.map((f) => [f.beat, f.label])).toEqual([["3.5a", "crash"], ["3.5b", "delay > timeout"], ["3.5c", "delay < timeout"]]);
+  const [crash, longDelay, shortDelay] = content.faults;
+  for (const fault of [crash, longDelay]) {
+    expect(fault.throughput).toBe("−3–7 %");
+    expect(fault.cost).toBe("2–4 s");
+  }
+  expect(shortDelay.latency).toBe("up to 11×");
+  expect(shortDelay.cost).toBe("27–29 s");
+  expect(content.timeline.marks.map((m) => m.t)).toEqual(["T0", "T1", "T2", "T3", "T4"]);
+  expect(content.timeline.phases).toEqual(["control", "failure", "recovery"]);
+  expect(content.cards).toContain("github.com/jawadtahir/DSPF-BM");
+  expect(content.architecture.flow).toContain("Kafka Streams");
+  expect(JSON.stringify(content)).not.toMatch(/90 s|30 s|Vogel|\[47\]/);
 });

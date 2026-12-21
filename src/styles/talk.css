@@ -567,3 +567,319 @@ h2[data-now],
 .dt-verdict span {
   color: var(--t-bench);
 }
+
+/* ---- scene 3: PGVal ------------------------------------------------------------------- */
+
+.pg-scene {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1.6cqw;
+}
+.pg-heads {
+  display: grid;
+}
+.pg-heads h2 {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.pg-body {
+  position: relative;
+}
+.pg-panel {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+.pg-promises ul {
+  display: flex;
+  gap: 2.4cqw;
+  margin: 4cqw 0 3cqw;
+  padding: 0;
+  list-style: none;
+}
+.pg-promises li {
+  padding: 1.6cqw 3cqw;
+  border: 1px solid var(--t-stream);
+  border-radius: 4cqw;
+  font-size: 2.6cqw;
+  color: var(--t-ink);
+  box-shadow: 0 0 1.6cqw rgb(255 123 114 / 0.25);
+}
+.pg-promises p {
+  font-size: 2cqw;
+  color: var(--t-muted);
+}
+.pg-arch {
+  display: grid;
+  grid-template-columns: 1fr 30cqw;
+  gap: 3cqw;
+  align-items: start;
+}
+.pg-arch svg {
+  width: 100%;
+  overflow: visible;
+}
+.pg-arch rect {
+  fill: var(--t-panel);
+  stroke: var(--t-line);
+  stroke-width: 2;
+}
+.pg-arch text {
+  fill: var(--t-ink);
+  font: 22px var(--t-mono);
+  text-anchor: middle;
+}
+.pg-arch .sut rect {
+  stroke: var(--t-bench);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px rgb(88 166 255 / 0.6));
+}
+.pg-arch .ghost {
+  fill: var(--t-bg);
+  stroke-dasharray: 6 6;
+}
+.pg-arch .ghost-label {
+  fill: var(--t-muted);
+  font-size: 18px;
+}
+.pg-arch .check rect {
+  stroke: var(--t-cloud);
+}
+.pg-arch .fault rect {
+  stroke: var(--t-stream);
+}
+.pg-arch .wire {
+  fill: none;
+  stroke: var(--t-line);
+  stroke-width: 3;
+}
+.pg-arch .wire-fault {
+  stroke: var(--t-stream);
+  stroke-dasharray: 8 6;
+}
+.pg-arch .ids-note {
+  fill: var(--t-muted);
+  font-size: 20px;
+  text-anchor: start;
+}
+.pg-arch .flow circle {
+  fill: var(--t-bench);
+  filter: drop-shadow(0 0 5px var(--t-bench));
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-arch .flow {
+    display: none;
+  }
+}
+/* The architecture builds box by box. */
+.pg-arch .build {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s var(--t-ease), transform 0.5s var(--t-ease);
+}
+.pg-arch[data-state="on"] .build {
+  opacity: 1;
+  transform: none;
+}
+.pg-arch .build[data-order="2"] { transition-delay: 0.25s; }
+.pg-arch .build[data-order="3"] { transition-delay: 0.5s; }
+.pg-arch .build[data-order="4"] { transition-delay: 0.75s; }
+.pg-arch .build[data-order="5"] { transition-delay: 1s; }
+.pg-arch .build[data-order="6"] { transition-delay: 1.25s; }
+.pg-arch .build[data-order="7"] { transition-delay: 1.5s; }
+.pg-arch .build[data-order="8"] { transition-delay: 1.75s; }
+.pg-arch .build[data-order="9"] { transition-delay: 2s; }
+.pg-rigor {
+  display: grid;
+  gap: 1.4cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.6cqw;
+}
+.pg-rigor li {
+  padding-left: 2.2cqw;
+  position: relative;
+}
+.pg-rigor li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--t-bench);
+}
+.pg-run {
+  display: grid;
+  grid-template-columns: 1fr 26cqw;
+  gap: 3cqw;
+  align-items: start;
+}
+.pg-chart svg {
+  width: 100%;
+  overflow: visible;
+}
+.pg-faults {
+  display: flex;
+  gap: 1.2cqw;
+  margin-bottom: 1.2cqw;
+}
+.fault-button {
+  padding: 0.8cqw 1.4cqw;
+  border: 1px solid var(--t-line);
+  border-radius: 0.6cqw;
+  background: var(--t-panel);
+  color: var(--t-ink);
+  font: 1.4cqw var(--t-mono);
+  cursor: pointer;
+  transition: border-color var(--t-dur), box-shadow var(--t-dur), color var(--t-dur);
+}
+.fault-button:focus-visible {
+  outline: 2px solid var(--t-stream);
+  outline-offset: 2px;
+}
+.fault-button[aria-pressed="true"] {
+  border-color: var(--t-stream);
+  color: var(--t-stream);
+}
+.stage[data-beat="3.5a"] .fault-button[data-goto="3.5a"],
+.stage[data-beat="3.5b"] .fault-button[data-goto="3.5b"],
+.stage[data-beat="3.5c"] .fault-button[data-goto="3.5c"] {
+  box-shadow: 0 0 1.2cqw rgb(255 123 114 / 0.45);
+}
+.failure-band {
+  fill: rgb(255 123 114 / 0.07);
+}
+.pg-chart .phase,
+.pg-chart .mark text {
+  fill: var(--t-muted);
+  font: 22px var(--t-mono);
+  text-anchor: middle;
+}
+.pg-chart .mark .mark-label {
+  font-size: 17px;
+}
+.pg-chart .axis,
+.pg-chart .mark line {
+  stroke: var(--t-line);
+  stroke-width: 2;
+}
+.curve {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.curve.throughput {
+  stroke: var(--t-bench);
+  filter: drop-shadow(0 0 5px rgb(88 166 255 / 0.6));
+}
+.curve.latency {
+  stroke: var(--t-stream);
+  filter: drop-shadow(0 0 5px rgb(255 123 114 / 0.6));
+}
+.legend text {
+  font: 20px var(--t-mono);
+}
+.legend .throughput { fill: var(--t-bench); }
+.legend .latency { fill: var(--t-stream); }
+.pg-note {
+  margin: 0.4cqw 0 0;
+  font-size: 1cqw;
+  color: var(--t-muted);
+}
+.pg-fault-cards {
+  position: relative;
+  margin-top: 4.6cqw;
+}
+.fault-card {
+  position: absolute;
+  inset: 0 0 auto 0;
+  padding: 1.6cqw;
+  border: 1px solid var(--t-stream);
+  border-radius: 0.6cqw;
+  background: var(--t-panel);
+}
+.fault-card h3 {
+  margin: 0 0 0.6cqw;
+  font-size: 1.8cqw;
+  color: var(--t-stream);
+}
+.fault-card p {
+  margin: 0 0 1.2cqw;
+  font-size: 1.3cqw;
+  color: var(--t-muted);
+}
+.fault-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6cqw 1.4cqw;
+  margin: 0;
+  font-size: 1.4cqw;
+}
+.fault-card dt {
+  color: var(--t-muted);
+}
+.fault-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+.fault-card dd.bad {
+  color: var(--t-stream);
+}
+.pg-rel {
+  display: grid;
+  align-content: start;
+  gap: 2cqw;
+  padding: 2cqw 0 0;
+  list-style: none;
+  font-size: 2.2cqw;
+}
+.pg-rel li::before {
+  content: "› ";
+  color: var(--t-stream);
+}
+.pg-cost svg {
+  width: 100%;
+  margin-top: 3cqw;
+  overflow: visible;
+}
+.cost-bar {
+  fill: var(--t-muted);
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: left;
+  transition: transform 1.2s var(--t-ease);
+}
+.pg-cost[data-state="off"] .cost-bar {
+  transform: scaleX(0);
+}
+.cost-row.sut .cost-bar {
+  fill: var(--t-bench);
+  opacity: 1;
+  filter: drop-shadow(0 0 6px var(--t-bench));
+}
+.cost-system,
+.cost-value {
+  fill: var(--t-ink);
+  font: 28px var(--t-mono);
+}
+.cost-system {
+  text-anchor: end;
+}
+.pg-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2cqw;
+  align-content: start;
+  padding-top: 3cqw;
+}
+.pg-cards article {
+  padding: 2cqw;
+  border: 1px solid var(--t-line);
+  border-radius: 0.6cqw;
+  background: var(--t-panel);
+  font-size: 1.6cqw;
+}
+.pg-cards article:last-child {
+  border-color: var(--t-bench);
+  color: var(--t-bench);
+}

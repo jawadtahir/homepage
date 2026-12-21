@@ -45,3 +45,19 @@ export interface DaisytunerContent {
   note: string;
   verdict: string;
 }
+
+/** Scene 3: PGVal (VLDB '25). Numbers from the paper; curves are stylised after its Figures 8–9. */
+export interface PgvalContent {
+  headings: { beat: string; text: string }[];
+  promises: string[];
+  promiseNote: string;
+  architecture: { flow: string[]; ghosts: string[]; checks: string[]; injector: string; idsNote: string };
+  rigor: string[];
+  /** The experiment's timeline: T0–T4 and the three phases between them (no phase lengths). */
+  timeline: { marks: { t: string; label: string }[]; phases: string[] };
+  faults: { beat: string; label: string; effect: string; throughput?: string; latency?: string; cost: string }[];
+  reliability: string[];
+  failureCost: { system: string; seconds: number }[];
+  cards: string[];
+  curveNote: string;
+}

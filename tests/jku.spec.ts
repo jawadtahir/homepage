@@ -177,3 +177,28 @@ test("the noise chart says it is an illustration", async ({ page }) => {
   await openAt(page, "2.7");
   await expect(page.locator('.scene[data-scene="2"]').getByText("regression alert you can trust")).toBeVisible();
 });
+
+test("each PGVal fault button is its own beat", async ({ page }) => {
+  await openAt(page, "3.5b");
+  const button = (beat: string) => page.locator(`button[data-goto="${beat}"]`);
+  await expect(button("3.5a")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("3.5b")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("3.5c")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator('.curve[data-on="3.5b"]')).toHaveAttribute("data-state", "on");
+  await expect(page.locator('.curve[data-on="3.5a"]')).toHaveAttribute("data-state", "off");
+  const card = page.locator('.fault-card[data-state="on"]');
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText("delay > timeout");
+  await expect(card).toContainText("2–4 s");
+  await page.keyboard.press("ArrowRight");
+  await expect(card).toContainText("up to 11×");
+  await expect(card).toContainText("27–29 s");
+});
+
+test("the PGVal failure-cost bars scale with the seconds", async ({ page }) => {
+  await openAt(page, "3.7");
+  const width = async (system: string) => (await page.locator(`.cost-bar[data-system="${system}"]`).boundingBox())!.width;
+  expect(await width("Storm")).toBeGreaterThan(5 * (await width("Kafka Streams")));
+  expect(await width("Flink")).toBeGreaterThan(await width("Kafka Streams"));
+  await expect(page.locator('.scene[data-scene="3"]').getByText("440 s")).toBeVisible();
+});
