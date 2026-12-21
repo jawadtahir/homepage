@@ -154,6 +154,28 @@ The legal notice (`src/pages/impressum.astro`) and privacy policy
 analytics, nothing loaded from other servers. Update the policy and its date
 if that ever changes.
 
+## The talk page (/jku)
+
+`https://jawadtahir.de/jku/` is an introduction talk for the JKU/Dynatrace
+Co-Innovation Lab, presented over screen sharing (design:
+`docs/superpowers/specs/2026-12-21-jku-talk-design.md`). It is not linked from
+the site, carries `noindex`, and is left out of `sitemap.xml`; its route is the
+`PathPrefix /jku` line in self-hosting-blog's `k8s/base/homepage/homepage.yaml`.
+
+- **Keys:** → / Space / PageDown next beat, ← / PageUp back, Home the first beat.
+  The hash names the beat (`#3.5b`), so a reload resumes there. One beat forward
+  animates; back, a jump, a reload or reduced motion show the beat's end state.
+- **Content:** every word and number is in `src/data/jku.yaml`, one block per
+  scene (`content`), with the beats and the threads each lights. Its types are
+  in `src/lib/talk.ts`; `tests/talk.spec.ts` pins the numbers to their sources,
+  so a changed number fails a test until the test is changed too.
+- **Code:** `src/pages/jku.astro` composes `src/components/talk/` (the stage and
+  one component per scene) on `src/layouts/Talk.astro`, styled by
+  `src/styles/talk.css`. `src/scripts/talk/presenter.ts` holds the current beat.
+  An element with `data-on="<beat>"` (and optionally `data-off`) is shown from
+  that beat on, through `data-state`; CSS does the motion. A `<button
+  data-goto="<beat>">` is a live button: it is its own beat, and → presses it.
+
 ## Develop and test
 
 Node 26 (`nvm use`):
