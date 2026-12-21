@@ -1,0 +1,125 @@
+// The talk page at /jku: a presenter-paced deck (docs/superpowers/specs/2026-12-21-jku-talk-design.md).
+// Each key press moves one beat; the hash names the beat; every element shows from its data-on
+// beat until its data-off beat (data-state on/off).
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import { cspViolations, withSiteCsp } from "./helpers/csp";
+
+const TALK = "/jku/";
+
+/** Open the talk at a beat and wait until the presenter has applied it. */
+async function openAt(page: Page, beat?: string) {
+  await page.goto(beat ? `${TALK}#${beat}` : TALK);
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", beat ?? "0.1");
+}
+
+const beatInUrl = (beat: string) => new RegExp(`#${beat.replace(".", "\\.")}$`);
+
+test("the talk is served, dark and kept out of search", async ({ page, request }) => {
+  const response = await page.goto(TALK);
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  await expect(page.locator("link[rel=canonical]")).toHaveCount(0);
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/jku");
+  await page.goto("/");
+  await expect(page.locator('a[href^="/jku"]')).toHaveCount(0);
+});
+
+test("→, Space and PageDown advance; ←, PageUp go back; Home restarts", async ({ page }) => {
+  await openAt(page);
+  await expect(page).toHaveURL(beatInUrl("0.1"));
+  for (const key of ["ArrowRight", "Space", "PageDown"]) await page.keyboard.press(key);
+  await expect(page).toHaveURL(beatInUrl("0.4"));
+  for (const key of ["ArrowLeft", "PageUp"]) await page.keyboard.press(key);
+  await expect(page).toHaveURL(beatInUrl("0.2"));
+  await page.keyboard.press("Home");
+  await expect(page).toHaveURL(beatInUrl("0.1"));
+});
+
+test("holding → never passes the last beat, ← never passes the first", async ({ page }) => {
+  await openAt(page);
+  for (let i = 0; i < 60; i++) await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(beatInUrl("7.2"));
+  await openAt(page, "0.1");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page).toHaveURL(beatInUrl("0.1"));
+});
+
+test("a hash resumes at its beat, a bad hash starts at the beginning", async ({ page }) => {
+  await openAt(page, "0.4");
+  await expect(page.locator('[data-on="0.4"]').first()).toHaveAttribute("data-state", "on");
+  await expect(page.locator('[data-on="0.5"]').first()).toHaveAttribute("data-state", "off");
+  await page.goto(`${TALK}#nope`);
+  await expect(page).toHaveURL(beatInUrl("0.1"));
+});
+
+test("reduced motion shows each beat's end state at once", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await openAt(page, "0.5");
+  const shown = page.locator('[data-on="0.5"]').first();
+  expect(await shown.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
+  expect(await shown.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  await context.close();
+});
+
+for (const [width, height] of [[1280, 720], [1920, 1080]]) {
+  test(`the stage fits a ${width}×${height} screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openAt(page);
+    const box = (await page.locator(".stage").boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5);
+    expect(box.y + box.height).toBeLessThanOrEqual(height + 0.5);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  });
+}
+
+test("the scene counter shows n / 7 after the title", async ({ page }) => {
+  await openAt(page, "0.1");
+  await expect(page.locator(".counter")).toBeHidden();
+  await openAt(page, "1.1");
+  await expect(page.locator(".counter")).toHaveText("1 / 7");
+});
+
+test("scenes not built yet show their title card", async ({ page }) => {
+  await openAt(page, "5.1");
+  await expect(page.locator(".scene[data-active]")).toContainText("Challenger 2.0");
+});
+
+test("the title types the name, then three threads", async ({ page }) => {
+  await openAt(page, "0.1");
+  await expect(page.locator(".scene[data-active] h1")).toHaveText("Dr. Jawad Tahir");
+  await expect(page.locator(".strip")).toBeHidden();
+  await openAt(page, "0.5");
+  for (const label of ["reliable benchmarking", "stream processing", "cloud-native systems"]) {
+    await expect(page.locator(".scene[data-active]").getByText(label)).toBeVisible();
+  }
+});
+
+test("no CSP violations and nothing from other sites", async ({ page, baseURL }) => {
+  const external: string[] = [];
+  page.on("request", (request) => {
+    if (!request.url().startsWith(baseURL!)) external.push(request.url());
+  });
+  await withSiteCsp(page, baseURL!);
+  // Chrome fetches the favicon again on every hash change and drops the previous fetch, which
+  // the CSP helper cannot fulfil; an icon is no document, so it skips the helper.
+  await page.route("**/favicon.*", (route) => route.continue());
+  await openAt(page);
+  await page.waitForLoadState("networkidle"); // fonts too, so no request is cut off at the end
+  for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(beatInUrl("1.6"));
+  expect(await cspViolations(page)).toEqual([]);
+  expect(external).toEqual([]);
+});
+
+test("no accessibility violations", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await openAt(page, "0.5");
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  await context.close();
+});

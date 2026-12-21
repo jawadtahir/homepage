@@ -1,0 +1,70 @@
+---
+/**
+ * Scene 0, the title: the name types itself (0.1), the subtitle (0.2), then the three threads
+ * draw in one by one like live metric lines (0.3–0.5). The thread strip takes over from scene 1.
+ */
+import { sceneContent, talk } from "../../lib/talk";
+
+interface TitleContent {
+  name: string;
+  subtitle: string;
+}
+
+const { name, subtitle } = sceneContent<TitleContent>("0");
+
+// A metric line: gentle noise around a level, the same on every build (no randomness).
+function metricLine(y: number, seed: number): string {
+  const points: string[] = [];
+  for (let x = 0; x <= 1100; x += 20) {
+    const wobble = Math.sin(x / 47 + seed) * 9 + Math.sin(x / 13 + seed * 2.3) * 4;
+    points.push(`${x} ${(y + wobble).toFixed(1)}`);
+  }
+  return `M${points.join(" L")}`;
+}
+---
+<section class="scene title-scene" data-scene="0" aria-label="Title">
+  <h1 class="title-name" data-on="0.1">{name}</h1>
+  <p class="title-sub" data-on="0.2">{subtitle}</p>
+  <svg class="title-threads" viewBox="0 0 1600 300" role="img" aria-label={talk.threads.map((t) => t.label).join(", ")}>
+    {talk.threads.map((thread, i) => (
+      <g class="metric" data-thread={thread.id} data-on={`0.${i + 3}`}>
+        <path d={metricLine(60 + i * 90, i * 1.7)} pathLength="1" />
+        <text x="1130" y={66 + i * 90}>{thread.label}</text>
+      </g>
+    ))}
+  </svg>
+</section>
+
+<script>
+  import { prefersReducedMotion, registerHook } from "../../scripts/talk/presenter";
+
+  const CHAR_MS = 70;
+
+  /** Wrap each character of the name in a span, once; typing reveals them in turn. */
+  function letters(h1: HTMLElement): HTMLSpanElement[] {
+    if (!h1.dataset.split) {
+      const text = h1.textContent ?? "";
+      h1.setAttribute("aria-label", text);
+      h1.replaceChildren(...[...text].map((ch) => Object.assign(document.createElement("span"), { textContent: ch, className: "tw" })));
+      h1.dataset.split = "true";
+    }
+    return [...h1.querySelectorAll<HTMLSpanElement>(".tw")];
+  }
+
+  let timer = 0;
+  registerHook("0", (scene, beat, animate) => {
+    const h1 = scene.querySelector<HTMLElement>(".title-name");
+    if (!h1) return;
+    const chars = letters(h1);
+    window.clearTimeout(timer);
+    const typing = beat === "0.1" && animate && !prefersReducedMotion();
+    for (const ch of chars) ch.classList.toggle("is-hidden", typing);
+    if (!typing) return;
+    let i = 0;
+    const next = () => {
+      chars[i++]?.classList.remove("is-hidden");
+      if (i < chars.length) timer = window.setTimeout(next, CHAR_MS);
+    };
+    timer = window.setTimeout(next, 400);
+  });
+</script>

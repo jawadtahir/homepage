@@ -1,0 +1,27 @@
+---
+/**
+ * The talk's 16:9 stage: the thread strip, the scene counter and the scenes (the slot). The
+ * presenter script (src/scripts/talk/presenter.ts) reads the beat ids and each beat's lit
+ * threads from data attributes here, so the browser needs no YAML.
+ */
+import { beatIds, litThreads, talk } from "../../lib/talk";
+
+const ids = beatIds(talk.scenes);
+// One entry per beat, in the same order as the ids: the lit thread ids, space-separated.
+const lit = ids.map((id) => litThreads(talk.scenes, id).join(" ")).join("|");
+const lastScene = talk.scenes.at(-1)!.id;
+---
+<div class="stage" data-ids={ids.join(" ")} data-lit={lit} data-last-scene={lastScene} data-beat="" data-scene="">
+  <div class="strip" data-lit="" aria-hidden="true">
+    {talk.threads.map((thread) => (
+      <span class="thread" data-thread={thread.id}><i></i><b>{thread.label}</b></span>
+    ))}
+  </div>
+  <slot />
+  <div class="counter" aria-hidden="true"></div>
+</div>
+
+<script>
+  import { start } from "../../scripts/talk/presenter";
+  start();
+</script>
