@@ -1569,9 +1569,11 @@ h2[data-now],
 .join-line.ds { stroke: var(--t-ds); filter: drop-shadow(0 0 6px var(--t-ds)); }
 .join-line.cloud { stroke: var(--t-cloud); filter: drop-shadow(0 0 6px var(--t-cloud)); }
 .join-line.ai { stroke: var(--t-ai); filter: drop-shadow(0 0 6px var(--t-ai)); }
+/* One line, never wrapped: at 1.6 units it fits every screen the tests cover. */
 .close-joined {
   margin: calc(1 * var(--u)) 0 0;
-  font-size: calc(1.8 * var(--u));
+  font-size: calc(1.6 * var(--u));
+  white-space: nowrap;
   text-align: right;
 }
 .close-thanks h2 {

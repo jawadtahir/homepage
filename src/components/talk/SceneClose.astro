@@ -90,8 +90,11 @@ const codes = await Promise.all(
       end = Math.max(end, draw(line, landed));
       beat.to(bar, { opacity: 0, duration: 0.4, ease: "power1.in" }, landed + 0.5);
     });
-    // Back to the stylesheet, which hides the strip here; by now nothing of it shows.
-    beat.set([strip, ...labels, ...strip.querySelectorAll(".thread i")], { clearProps: "opacity,transform,transformOrigin,transition" }, end);
+    // Back to the stylesheet, which hides the strip here. Hide it first (still without its
+    // transition), then let go: let go at once, the strip would fade out over the stylesheet's
+    // transition with the bars already back in it, and they would flash at the top.
+    beat.set(strip, { opacity: 0 }, end);
+    beat.set([strip, ...labels, ...strip.querySelectorAll(".thread i")], { clearProps: "opacity,transform,transformOrigin,transition" }, end + 0.05);
     return end;
   }
 
