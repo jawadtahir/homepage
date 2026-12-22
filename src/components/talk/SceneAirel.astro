@@ -3,7 +3,7 @@
  * Scene 6, AIRel, where the owner is heading (GenAI): a job posting drops in (6.1); ingestion
  * (6.2); matching, each requirement met / partial / not met (6.3); grounding strikes an
  * unsupported line (6.4); failover to the own GPU (6.5); the benchmark of that GPU, run in the
- * order 1-2-3-4-4-3-2-1 (6.6); the self-hosted cluster (6.7). Static: nothing links to the live site.
+ * order 1-2-3-4-4-3-2-1 (6.6); the self-hosted cluster and the public sites it serves (6.7). Static: nothing links to the live site.
  */
 import { type AirelContent, sceneContent } from "../../lib/talk";
 
@@ -90,7 +90,11 @@ const settings = c.bench.total_min.map((total, i) => ({ n: i + 1, total, wait: c
         <circle class="packet" r="8"><animateMotion dur="2.2s" repeatCount="indefinite" path="M400 145 H800" /></circle>
         <circle class="packet back" r="8"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M800 145 H400" /></circle>
       </svg>
-      <p class="ai-url">{c.url}</p>
+      <ul class="ai-sites">
+        {c.sites.map((site) => (
+          <li><span class="site-label">{site.label}</span><span class="site-host">{site.host}</span></li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
@@ -165,7 +169,7 @@ const settings = c.bench.total_min.map((total, i) => ({ n: i + 1, total, wait: c
         m.fade(q(".ai-cluster text"), 0.5);
         m.draw(q(".ai-cluster .tunnel"), 0.8, 0.8);
         m.fade(q(".ai-cluster .packet"), 1.5);
-        m.rise(q(".ai-url"), 1.3);
+        m.rise(q(".ai-sites li"), 1.3, 0.15);
         break;
     }
   });

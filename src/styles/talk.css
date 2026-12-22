@@ -1546,8 +1546,25 @@ h2[data-now],
 .ai-cluster .packet.back {
   fill: var(--t-bench);
 }
-.ai-url {
+/* 6.7: the cluster's public sites in a row, each a small label over its hostname. */
+.ai-sites {
+  display: flex;
+  gap: calc(5 * var(--u));
   margin: calc(1 * var(--u)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-sites li {
+  display: grid;
+  gap: calc(0.3 * var(--u));
+}
+.site-label {
+  font-size: calc(1.1 * var(--u));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t-muted);
+}
+.site-host {
   font-size: calc(2 * var(--u));
   color: var(--t-cloud);
 }

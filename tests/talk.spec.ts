@@ -40,7 +40,7 @@ test("litThreads uses the beat's threads, else the scene's", () => {
 
 test("the real talk has the agreed scenes and beats", () => {
   expect(talk.scenes.map((s) => s.id)).toEqual(["0", "1", "2", "3", "4", "5", "6", "7"]);
-  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 7, 10, 5, 6, 7, 2]);
+  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 7, 10, 5, 6, 7, 1]);
   expect(beatIds(talk.scenes)).toContain("3.5b");
   expect(talk.threads.map((t) => t.label)).toEqual(["distributed systems", "performance benchmarking", "cloud-native systems", "GenAI / ML"]);
 });
@@ -173,6 +173,12 @@ test("AIRel's benchmark numbers are the draft's", () => {
   expect(content.bench.label).toBe("the GPU behind AIRel's local tier");
   expect(content.verdicts).toEqual(["met", "partial", "not met"]);
   expect(content.grounding.filter((line) => !line.supported)).toHaveLength(1);
+  // 6.7: the cluster's public sites (public only; staging is behind the VPN).
+  expect(content.sites).toEqual([
+    { label: "homepage", host: "jawadtahir.de" },
+    { label: "blog", host: "blog.jawadtahir.de" },
+    { label: "AIRel", host: "airel.jawadtahir.de" },
+  ]);
 });
 
 test("the close links to GitHub, Scholar and the homepage, and the talk names no e-mail", () => {

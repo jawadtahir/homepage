@@ -39,7 +39,7 @@ test("→, Space and PageDown advance; ←, PageUp go back; Home restarts", asyn
 test("holding → never passes the last beat, ← never passes the first", async ({ page }) => {
   await openAt(page);
   for (let i = 0; i < 60; i++) await page.keyboard.press("ArrowRight");
-  await expect(page).toHaveURL(beatInUrl("7.2"));
+  await expect(page).toHaveURL(beatInUrl("7.1"));
   await openAt(page, "0.1");
   await page.keyboard.press("ArrowLeft");
   await expect(page).toHaveURL(beatInUrl("0.1"));
@@ -149,7 +149,7 @@ test("every slide from 1 to 6 names its context in a header that stays for the w
       await expect(page.locator(".slide-header:visible"), id).toHaveText([text]);
     }
   }
-  await openAt(page, "7.2");
+  await openAt(page, "7.1");
   await expect(page.locator(".slide-header:visible")).toHaveCount(0);
 });
 
@@ -686,15 +686,20 @@ test("AIRel strikes the unsupported line, benchmarks its GPU, and links nowhere"
   await expect(scene.getByText("17.6 min")).toBeVisible();
   await expect(scene.locator(".run-box")).toHaveCount(8);
   await openAt(page, "6.7");
-  await expect(scene.getByText("airel.jawadtahir.de")).toBeVisible();
-  await expect(scene.locator('a[href*="airel"]')).toHaveCount(0);
+  // The cluster's public sites, each with a small label; plain text, no links.
+  const sites = scene.locator(".ai-sites li");
+  await expect(sites).toHaveCount(3);
+  for (const [i, [label, host]] of [["homepage", "jawadtahir.de"], ["blog", "blog.jawadtahir.de"], ["AIRel", "airel.jawadtahir.de"]].entries()) {
+    await expect(sites.nth(i).locator(".site-label")).toHaveText(label);
+    await expect(sites.nth(i).locator(".site-host")).toHaveText(host);
+  }
+  await expect(scene.locator(".ai-sites a")).toHaveCount(0);
 });
 
 test("the close joins the threads and shows three QR codes, and the page names no e-mail", async ({ page }) => {
   const scene = page.locator('.scene[data-scene="7"]');
   await openAt(page, "7.1");
   await expect(scene.getByText("distributed systems · performance benchmarking · cloud-native systems · GenAI / ML")).toBeVisible();
-  await openAt(page, "7.2");
   await expect(scene.getByText("Thank you.")).toBeVisible();
   await expect(scene.locator("svg.qr")).toHaveCount(3);
   expect(await scene.locator("svg.qr").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))).toEqual([
@@ -839,6 +844,34 @@ for (const [width, height] of SCREENS) {
   });
 }
 
+test("7.1 is the last beat: the thank-you and its QR codes fade in after the joined line", async ({ page }) => {
+  await openAt(page, "6.7");
+  expect((await page.locator(".stage").getAttribute("data-ids"))!.split(" ").at(-1)).toBe("7.1");
+  await page.waitForTimeout(3000);
+  await page.keyboard.press("ArrowRight");
+  // Per frame: how visible the joined line's text and the thank-you block are.
+  const frames = await page.evaluate(
+    () =>
+      new Promise<[number, number][]>((resolve) => {
+        const out: [number, number][] = [];
+        const until = performance.now() + 5500;
+        const tick = () => {
+          const shown = (el: Element) => (getComputedStyle(el).visibility === "hidden" ? 0 : Number(getComputedStyle(el).opacity));
+          out.push([shown(document.querySelector(".close-joined")!), shown(document.querySelector(".close-thanks")!)]);
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  const joined = frames.findIndex(([text]) => text > 0.95);
+  const thanks = frames.findIndex(([, block]) => block > 0.05);
+  expect(joined, "the joined line shows").toBeGreaterThan(-1);
+  expect(thanks, "then the thank-you starts to show").toBeGreaterThan(joined);
+  expect(frames.some(([, block]) => block > 0.1 && block < 0.9), "and it fades in").toBe(true);
+  expect(frames.at(-1)![1]).toBeGreaterThan(0.99);
+});
+
 test("walking the whole talk quickly leaves every element at rest on the stylesheet", async ({ page }) => {
   test.setTimeout(60_000);
   await openAt(page, "0.1");
@@ -847,7 +880,8 @@ test("walking the whole talk quickly leaves every element at rest on the stylesh
     await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(250);
   }
-  await page.waitForTimeout(4000);
+  // The longest beat is the last: 7.1 ends with the thank-you's fade, about 4.5 s in.
+  await page.waitForTimeout(6000);
   // Inline styles GSAP may write; the AIRel bars' --w and Daisytuner's endless ride are meant to stay.
   const left = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement | SVGElement>(".scene *")]

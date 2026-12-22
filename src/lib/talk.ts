@@ -104,7 +104,8 @@ export interface AirelContent {
   failover: [string, string];
   bench: { label: string; setting: string; order: number[]; total_min: number[]; saved: string; wait_s: number[]; note: string; tradeoff: string };
   cluster: string[];
-  url: string;
+  /** 6.7: the cluster's public sites, each a small label and its hostname (shown, not linked). */
+  sites: { label: string; host: string }[];
 }
 
 /** Scene 7: the close. The four threads join; QR codes to the owner's public pages. No e-mail. */

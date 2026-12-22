@@ -309,12 +309,17 @@ scenes:
         note: "run order 1-2-3-4-4-3-2-1, so drift hits every setting alike; two runs per setting, ≤ 43 s apart"
         tradeoff: throughput vs latency
       cluster: [cloud edge, home GPU workers]
-      url: airel.jawadtahir.de
+      # 6.7: the public sites this cluster serves (staging is VPN-only, so it is left out).
+      sites:
+        - { label: homepage, host: jawadtahir.de }
+        - { label: blog, host: blog.jawadtahir.de }
+        - { label: AIRel, host: airel.jawadtahir.de }
 
   - id: "7"
     title: Thank you
     threads: [ds, bench, cloud, ai]
-    beats: [{ id: "7.1" }, { id: "7.2" }]
+    # One beat: the threads join, then the thank-you fades in.
+    beats: [{ id: "7.1" }]
     content:
       joined: distributed systems · performance benchmarking · cloud-native systems · GenAI / ML
       thanks: Thank you.

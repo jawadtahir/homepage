@@ -195,15 +195,18 @@ line cites facts; an unsupported line is struck out. 6.5 Failover: Gemini outage
 the workload was summarising 68 code files): run order 1-2-3-4-4-3-2-1 lights box by box (drift hits every
 setting equally); total time 17.6 → 15.4 → 14.9 → 14.0 min (−21 %), median wait per file 11 → 18 → 25 →
 31 s; two runs per setting, ≤ 43 s apart; the throughput-vs-latency trade-off. 6.7 Self-hosted Kubernetes:
-cloud edge ↔ home GPU workers; airel.jawadtahir.de. Static only; no switch to the live site.
+cloud edge ↔ home GPU workers; under it, the public sites it serves in a row, each a small label over
+its hostname: homepage jawadtahir.de, blog blog.jawadtahir.de, AIRel airel.jawadtahir.de (staging is
+VPN-only, left out). Static only: plain text, no links, no switch to the live site.
 
-### 7 · Close (2 beats)
+### 7 · Close (1 beat)
 7.1 The four threads join into one line: distributed systems · performance benchmarking ·
 cloud-native systems · GenAI / ML. On the forward step from 6.7 this mirrors the 0→1 fly-up: the
 strip's labels fade, each bar flies down (0.1 s apart, 1.2 s) onto the straight start of its join
 line, the line draws on from there (hidden until then, so no cap dots show) and the bar fades
 into it; the strip is then hidden and only after that goes back to the stylesheet (which hides
-it on this scene), so no bar flashes back at the top. The joined line never wraps (1.6 units). 7.2 "Thank you." QR codes: GitHub
+it on this scene), so no bar flashes back at the top. The joined line never wraps (1.6 units). In the same beat, once the joined line has risen,
+"Thank you." fades in with its QR codes: GitHub
 (github.com/jawadtahir), Google Scholar (user 7bbJS58AAAAJ), homepage (jawadtahir.de). No Instagram.
 
 ## Left to the builder

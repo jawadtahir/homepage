@@ -1,7 +1,7 @@
 ---
 /**
- * Scene 7, the close: the strip's four threads fly down and join into one line (7.1); thank you, with QR codes to
- * the owner's public pages (7.2). The codes are rendered at build time as inline SVG markup
+ * Scene 7, the close, one beat (7.1): the strip's four threads fly down and join into one line,
+ * then "Thank you." fades in with QR codes to the owner's public pages. The codes are rendered at build time as inline SVG markup
  * (no style attributes, so the CSP allows them); nothing is fetched. Dark modules on a light
  * tile: phone cameras often fail on inverted codes.
  */
@@ -27,7 +27,7 @@ const codes = await Promise.all(
     </svg>
     <p class="close-joined">{c.joined}</p>
   </div>
-  <div class="close-thanks" data-on="7.2">
+  <div class="close-thanks" data-on="7.1">
     <h2>{c.thanks}</h2>
     <ul class="close-codes">
       {codes.map((code) => (
@@ -113,10 +113,8 @@ const codes = await Promise.all(
         return at + DRAW;
       });
       m.rise(scene.querySelector(".close-joined"), drawn - 0.4);
-    }
-    if (beatId === "7.2") {
-      m.rise(scene.querySelector(".close-thanks h2"), 0.2);
-      m.pop(scene.querySelectorAll(".close-codes li"), 0.6, 0.2, 0.8);
+      // Then the thank-you and its codes fade in, once the joined line has risen.
+      m.fade(scene.querySelector(".close-thanks"), drawn + 0.7, 0.9);
     }
   });
 </script>
