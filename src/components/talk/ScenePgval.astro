@@ -10,8 +10,39 @@ import { type PgvalContent, sceneContent } from "../../lib/talk";
 
 const c = sceneContent<PgvalContent>("3");
 const nextHeading = (i: number) => c.headings[i + 1]?.beat;
-const [dataGen, kafkaIn, kstreams, kafkaOut] = c.architecture.flow;
-const [oracle, validation, latency] = c.architecture.checks;
+const [dataGen, source, kstreams, sink] = c.architecture.flow;
+
+// The architecture. The row (generator → source → system under test → sink): each box has its
+// label on top and a lane along its bottom, which the events ride, so they never cross a label.
+// Source and sink are three nodes each. Every check reads both the source and the sink: two buses
+// run under the row, and each check taps both (a dot where it joins).
+const ROW = { y: 200, h: 120, label: 236 };
+const LANE = 302;
+const NODE = { w: 38, h: 30, gap: 9, y: 250 };
+const row = [
+  { role: "generator", label: dataGen, x: 0, w: 190 },
+  { role: "source", label: source, x: 250, w: 150 },
+  { role: "sut", label: kstreams, x: 460, w: 230 },
+  { role: "sink", label: sink, x: 750, w: 150 },
+];
+const nodesOf = (box: (typeof row)[number]) => {
+  const span = 3 * NODE.w + 2 * NODE.gap;
+  return [0, 1, 2].map((k) => box.x + (box.w - span) / 2 + k * (NODE.w + NODE.gap));
+};
+/** The x of a box's middle. */
+const mid = (box: { x: number; w: number }) => box.x + box.w / 2;
+const [, sourceBox, sutBox, sinkBox] = row;
+const links = row.slice(1).map((box, i) => `M${row[i].x + row[i].w} ${LANE} H${box.x}`).join(" ");
+const BUS = { source: 350, sink: 375 };
+const checks = c.architecture.checks.map((label, i) => ({ label, ...[{ x: 180, w: 200 }, { x: 420, w: 240 }, { x: 700, w: 360 }][i] }));
+const CHECK = { y: 400, h: 72 };
+const left = mid(checks[0]);
+const right = mid(checks.at(-1)!);
+const buses = [
+  `M${mid(sourceBox)} ${ROW.y + ROW.h} V${BUS.source} M${left} ${BUS.source} H${right}`,
+  `M${mid(sinkBox)} ${ROW.y + ROW.h} V${BUS.sink} M${left} ${BUS.sink} H${right}`,
+  ...checks.map((check) => `M${mid(check)} ${BUS.source} V${CHECK.y}`),
+].join(" ");
 
 // The experiment timeline (x in the drawing's units). Phases are drawn equally long, unlabelled.
 const T = [40, 150, 470, 790, 1110];
@@ -44,30 +75,41 @@ const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
     </div>
 
     <div class="pg-panel pg-arch" data-on="3.2" data-off="3.4">
-      <svg viewBox="0 0 1100 540" role="img" aria-label={`PGVal architecture: ${c.architecture.flow.join(" → ")}; ${c.architecture.checks.join(", ")}; ${c.architecture.injector}`}>
+      <svg viewBox="0 0 1100 540" role="img" aria-label={`PGVal architecture: ${c.architecture.flow.join(" → ")}; ${c.architecture.checks.join(", ")}, each reading the source and the sink; ${c.architecture.injector}`}>
         <g class="build" data-order="5">
-          <path class="wire" d="M190 260 H250 M400 260 H460 M690 260 H750" />
-          <path class="wire" d="M325 300 V400 M825 300 V365 H560 V400 M825 365 H885 V400" />
-          <path class="wire wire-fault" d="M575 130 V220" />
+          <path class="wire" d={links} />
+          <path class="wire bus" d={buses} />
+          {checks.map((check) => (["source", "sink"] as const).map((bus) => <circle class="tap" data-bus={bus} cx={mid(check)} cy={BUS[bus]} r="6" />))}
         </g>
-        <g class="build" data-order="1"><rect x="0" y="220" width="190" height="80" rx="10" /><text x="95" y="268">{dataGen}</text></g>
-        <g class="build" data-order="2"><rect x="250" y="220" width="150" height="80" rx="10" /><text x="325" y="268">{kafkaIn}</text></g>
+        <g class="build" data-order="1" data-role="generator"><rect x={row[0].x} y={ROW.y} width={row[0].w} height={ROW.h} rx="10" /><text x={mid(row[0])} y={ROW.label}>{dataGen}</text></g>
+        {[sourceBox, sinkBox].map((box) => (
+          <g class="build" data-order={box === sourceBox ? 2 : 4} data-role={box.role}>
+            <rect x={box.x} y={ROW.y} width={box.w} height={ROW.h} rx="10" />
+            <text x={mid(box)} y={ROW.label}>{box.label}</text>
+            {nodesOf(box).map((x) => <rect class="node" x={x} y={NODE.y} width={NODE.w} height={NODE.h} rx="4" />)}
+          </g>
+        ))}
         <g class="build ghosts" data-order="3">
           {c.architecture.ghosts.map((ghost, i) => (
-            <rect class="ghost" x={460 + (2 - i) * 12} y={220 - (2 - i) * 12} width="230" height="80" rx="10" />
+            <rect class="ghost" x={sutBox.x + (2 - i) * 12} y={ROW.y - (2 - i) * 12} width={sutBox.w} height={ROW.h} rx="10" />
           ))}
-          <text class="ghost-label" x="575" y="328">also: {c.architecture.ghosts.join(", ")}</text>
         </g>
-        <g class="build sut" data-order="3"><rect x="460" y="220" width="230" height="80" rx="10" /><text x="575" y="268">{kstreams}</text></g>
-        <g class="build" data-order="4"><rect x="750" y="220" width="150" height="80" rx="10" /><text x="825" y="268">{kafkaOut}</text></g>
-        <g class="build check" data-order="6"><rect x="230" y="400" width="190" height="72" rx="10" /><text x="325" y="444">{oracle}</text></g>
-        <g class="build check" data-order="6"><rect x="450" y="400" width="220" height="72" rx="10" /><text x="560" y="444">{validation}</text></g>
-        <g class="build check" data-order="7"><rect x="760" y="400" width="250" height="72" rx="10" /><text x="885" y="444">{latency}</text></g>
-        <g class="build fault" data-order="8"><rect x="470" y="60" width="210" height="70" rx="10" /><text x="575" y="103">{c.architecture.injector}</text></g>
-        <text class="ids-note build" data-order="9" x="0" y="530">→ {c.architecture.idsNote}</text>
+        <g class="build sut" data-order="3" data-role="sut">
+          <rect x={sutBox.x} y={ROW.y} width={sutBox.w} height={ROW.h} rx="10" />
+          <text x={mid(sutBox)} y={ROW.label}>{kstreams}</text>
+          <text class="ghost-label" x={mid(sutBox)} y={ROW.label + 36}>also: {c.architecture.ghosts.join(", ")}</text>
+        </g>
+        {checks.map((check) => (
+          <g class="build check" data-order="6"><rect x={check.x} y={CHECK.y} width={check.w} height={CHECK.h} rx="10" /><text x={mid(check)} y={CHECK.y + 44}>{check.label}</text></g>
+        ))}
+        <text class="ids-note build" data-order="7" x="0" y="530">→ {c.architecture.idsNote}</text>
         <g class="flow">
-          <circle r="7"><animateMotion dur="2.6s" repeatCount="indefinite" path="M190 260 H900" /></circle>
-          <circle r="7"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M190 260 H900" /></circle>
+          <circle r="7"><animateMotion dur="2.6s" repeatCount="indefinite" path={`M${mid(row[0])} ${LANE} H${mid(sinkBox)}`} /></circle>
+          <circle r="7"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path={`M${mid(row[0])} ${LANE} H${mid(sinkBox)}`} /></circle>
+        </g>
+        <g class="build fault" data-order="8">
+          <path class="wire wire-fault" d={`M${mid(sutBox)} 130 V${ROW.y}`} />
+          <rect x={mid(sutBox) - 105} y="60" width="210" height="70" rx="10" /><text x={mid(sutBox)} y="103">{c.architecture.injector}</text>
         </g>
       </svg>
       <ul class="pg-rigor" data-on="3.3">
@@ -162,14 +204,17 @@ const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
         m.fade(q(".pg-promises p"), 1.0);
         break;
       case "3.2": {
-        // The architecture builds in data order, its wires drawing between the boxes; then events flow.
-        const orders = [...new Set([...q(".pg-arch .build")].map((el) => Number((el as SVGElement).dataset.order)))].sort((a, b) => a - b);
+        // The architecture builds in data order, its wires drawing between the boxes; then the
+        // events flow and the note follows. The fault injector fades in last, with its wire.
+        const orders = [...new Set([...q(".pg-arch .build:not(.fault)")].map((el) => Number((el as SVGElement).dataset.order)))].sort((a, b) => a - b);
+        const at = (i: number) => 0.3 + i * 0.2;
         orders.forEach((order, i) => {
-          const group = q(`.pg-arch .build[data-order="${order}"]`);
-          if (order === 5) m.draw(q(".pg-arch .build[data-order='5'] .wire"), 0.3 + i * 0.2, 0.8, 0.1);
-          else m.pop(group, 0.3 + i * 0.2, 0.05, 0.85);
+          if (order === 5) m.draw(q(".pg-arch .build[data-order='5'] .wire"), at(i), 0.8, 0.1);
+          else if (order !== 7) m.pop(q(`.pg-arch .build[data-order="${order}"]`), at(i), 0.05, 0.85);
         });
-        m.fade(q(".pg-arch .flow"), 0.3 + orders.length * 0.2);
+        m.fade(q(".pg-arch .flow"), at(orders.length));
+        m.pop(q(".pg-arch .ids-note"), at(orders.length) + 0.3, 0.05, 0.85);
+        m.fade(q(".pg-arch .fault"), at(orders.length) + 1.3, 0.8);
         break;
       }
       case "3.3":

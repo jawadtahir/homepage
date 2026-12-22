@@ -467,6 +467,69 @@ test("the noise chart says it is an illustration", async ({ page }) => {
   await expect(page.locator('.scene[data-scene="2"]').getByText("regression alert you can trust")).toBeVisible();
 });
 
+test("3.2: source and sink are three nodes each, and every check reads both", async ({ page }) => {
+  await openAt(page, "3.2");
+  for (const role of ["source", "sink"]) await expect(page.locator(`.pg-arch [data-role="${role}"] .node`)).toHaveCount(3);
+  // Each check taps the source's bus and the sink's bus, right above itself.
+  for (const check of await page.locator(".pg-arch .check").all()) {
+    const box = (await check.locator("rect").boundingBox())!;
+    for (const bus of ["source", "sink"]) {
+      const taps = await page.locator(`.pg-arch .tap[data-bus="${bus}"]`).evaluateAll((all) => all.map((t) => t.getBoundingClientRect().x + t.getBoundingClientRect().width / 2));
+      expect(taps.some((x) => x > box.x && x < box.x + box.width), `${await check.textContent()} on the ${bus} bus`).toBe(true);
+    }
+  }
+});
+
+test("3.2: the events ride under the labels, never over them", async ({ page }) => {
+  await openAt(page, "3.2");
+  const frames = await page.evaluate(
+    () =>
+      new Promise<[number, number][]>((resolve) => {
+        const out: [number, number][] = [];
+        const until = performance.now() + 3000;
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const tick = () => {
+          const dots = [...document.querySelectorAll(".pg-arch .flow circle")].map((d) => d.getBoundingClientRect());
+          const labels = [...document.querySelectorAll(".pg-arch text")].map((t) => t.getBoundingClientRect());
+          out.push([labels.filter((l) => dots.some((d) => meets(d, l))).length, dots[0]?.x ?? 0]);
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  expect(new Set(frames.map(([, x]) => Math.round(x))).size, "the events move").toBeGreaterThan(5);
+  expect(Math.max(...frames.map(([covered]) => covered)), "no label covered").toBe(0);
+});
+
+test("3.2: the fault injector fades in last, with its wire", async ({ page }) => {
+  await openAt(page, "3.1");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".pg-arch .fault .wire-fault")).toHaveCount(1);
+  const frames = await page.evaluate(
+    () =>
+      new Promise<[number, number, string][]>((resolve) => {
+        const out: [number, number, string][] = [];
+        const until = performance.now() + 5000;
+        const fault = document.querySelector(".pg-arch .fault")!;
+        const others = [...document.querySelectorAll(".pg-arch .build:not(.fault), .pg-arch .flow")];
+        const tick = () => {
+          out.push([Math.min(...others.map((o) => Number(getComputedStyle(o).opacity))), Number(getComputedStyle(fault).opacity), getComputedStyle(fault).transform]);
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  const allIn = frames.findIndex(([others]) => others > 0.95);
+  const faultShows = frames.findIndex(([, fault]) => fault > 0.05);
+  expect(allIn, "everything else arrives").toBeGreaterThan(-1);
+  expect(faultShows, "the fault injector comes after everything else").toBeGreaterThan(allIn);
+  expect(frames.at(-1)![1]).toBeGreaterThan(0.95);
+  // A fade, not a pop: it never scales.
+  expect(frames.filter(([, , transform]) => transform !== "none")).toEqual([]);
+});
+
 test("each PGVal fault button is its own beat", async ({ page }) => {
   await openAt(page, "3.5b");
   const button = (beat: string) => page.locator(`button[data-goto="${beat}"]`);

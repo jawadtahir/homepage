@@ -719,6 +719,17 @@ h2[data-now],
   stroke: var(--t-line);
   stroke-width: 3;
 }
+.pg-arch .node {
+  fill: #0d1117;
+  stroke: var(--t-muted);
+  stroke-width: 1.5;
+}
+.pg-arch .bus {
+  stroke-width: 2;
+}
+.pg-arch .tap {
+  fill: var(--t-cloud);
+}
 .pg-arch .wire-fault {
   stroke: var(--t-stream);
   stroke-dasharray: 8 6;

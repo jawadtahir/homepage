@@ -146,10 +146,13 @@ clearly apart; statistical analysis → "regression alert you can trust".
 Source: Tahir, Mayer, Doblander, Jacobsen, PVLDB 18(3) 585–598.
 3.1 "Do stream processors keep their promises?" At-least-once, exactly-once; correct output ≠ every event
 processed exactly once. 3.2 Architecture builds box by box (reuse/extend `figures/DataPgval.astro`): data
-generator → Kafka → **Kafka Streams** (Storm, Flink ghosted) → Kafka; oracle, PG validation, latency
-calculator, fault injector; each output carries its input IDs. 3.3 "Measuring it right": benchmark separated
+generator → source → **Kafka Streams** (Storm, Flink ghosted) → sink, each box with its label on top and a
+lane along its bottom that the events ride (they never cross a label); source and sink are three nodes
+each. Oracle, PG validation and performance calculator each read both source and sink: two buses under
+the row, a dot where each check taps them. Each output carries its input IDs. The fault injector fades
+in last, with its wire, after the events start flowing. 3.3 "Measuring it right": benchmark separated
 from the system under test; each instance on a dedicated node; every experiment ≥ 3 runs; latency from one
-broker's clock. 3.4 Control → failure → recovery timeline (T0–T4); throughput line draws itself. Phase
+broker's clock; reproducible on AWS or OpenNebula (Terraform + Ansible, in the repo's `Infra/`). 3.4 Control → failure → recovery timeline (T0–T4); throughput line draws itself. Phase
 lengths are **not** shown (the paper says 90 s in §3.2.4 and 30 s in §4.1.2). 3.5 **Live**: three buttons
 inject into one Kafka Streams instance. *Crash* and *delay > timeout*: tasks move to healthy nodes,
 throughput −3–7 %, failure cost 2–4 s. *Delay < timeout*: the slow node keeps its tasks, latency up to 11×,

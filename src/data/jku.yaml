@@ -157,9 +157,9 @@ scenes:
       promises: [at-least-once, exactly-once]
       promiseNote: correct output ≠ every event processed exactly once
       architecture:
-        flow: [data generator, Kafka, Kafka Streams, Kafka]
+        flow: [data generator, source, Kafka Streams, sink]
         ghosts: [Storm, Flink]
-        checks: [oracle, PG validation, latency calculator]
+        checks: [oracle, PG validation, performance calculator]
         injector: fault injector
         idsNote: each output carries its input IDs
       rigor:
@@ -167,6 +167,8 @@ scenes:
         - each instance on a dedicated node
         - every experiment ≥ 3 runs
         - "latency from one broker's clock"
+        # The repo's Infra/: Terraform for AWS and OpenNebula, Ansible to set the machines up.
+        - Reproducible on AWS or OpenNebula (Terraform + Ansible)
       timeline:
         marks:
           - { t: T0, label: deploy }
