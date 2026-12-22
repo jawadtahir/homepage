@@ -130,6 +130,29 @@ for (const [width, height] of SCREENS) {
   });
 }
 
+const HEADERS: Record<string, string> = {
+  "1": "Professional journey: research, industry, academia",
+  "2": "At Daisytuner: performance numbers you can trust",
+  "3": "PhD at TU Munich: how reliable are stream processors?",
+  "4": "An open problem: configuring stream processors",
+  "5": "DEBS Grand Challenge: benchmarking teams worldwide, fairly",
+  "6": "Now: building with GenAI, measured like a system",
+};
+
+test("every slide from 1 to 6 names its context in a header that stays for the whole slide", async ({ page }) => {
+  await openAt(page, "0.2");
+  await expect(page.locator(".slide-header:visible")).toHaveCount(0);
+  for (const [scene, text] of Object.entries(HEADERS)) {
+    const ids = (await page.locator(".stage").getAttribute("data-ids"))!.split(" ").filter((id) => id.split(".")[0] === scene);
+    for (const id of [ids[0], ids.at(-1)!]) {
+      await openAt(page, id);
+      await expect(page.locator(".slide-header:visible"), id).toHaveText([text]);
+    }
+  }
+  await openAt(page, "7.2");
+  await expect(page.locator(".slide-header:visible")).toHaveCount(0);
+});
+
 test("the scene counter shows n / 7 after the title", async ({ page }) => {
   await openAt(page, "0.1");
   await expect(page.locator(".counter")).toBeHidden();

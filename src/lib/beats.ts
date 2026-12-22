@@ -19,6 +19,8 @@ export interface TalkScene<C = unknown> {
   id: string;
   title: string;
   threads: ThreadId[];
+  /** The slide's context, shown under the thread strip for the whole scene. */
+  header?: string;
   beats: TalkBeat[];
   /** The scene's own text and numbers; its shape belongs to the scene's component. */
   content: C;

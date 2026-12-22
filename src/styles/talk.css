@@ -173,6 +173,32 @@ h2[data-now],
   opacity: 1;
 }
 
+/* The slide's context, under the strip; only the current scene's shows, crossfading between slides. */
+.slide-header {
+  position: absolute;
+  top: calc(var(--band) + 5.4 * var(--u));
+  left: calc(6 * var(--u));
+  right: calc(6 * var(--u));
+  margin: 0;
+  font-size: calc(1.2 * var(--u));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--t-muted);
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--t-dur) var(--t-ease), visibility var(--t-dur);
+}
+.stage[data-scene="1"] .slide-header[data-for="1"],
+.stage[data-scene="2"] .slide-header[data-for="2"],
+.stage[data-scene="3"] .slide-header[data-for="3"],
+.stage[data-scene="4"] .slide-header[data-for="4"],
+.stage[data-scene="5"] .slide-header[data-for="5"],
+.stage[data-scene="6"] .slide-header[data-for="6"] {
+  opacity: 1;
+  visibility: visible;
+}
+
 .counter {
   position: absolute;
   right: calc(2 * var(--u));
