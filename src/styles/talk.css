@@ -454,7 +454,6 @@ h2[data-now],
   stroke-width: 3;
 }
 .stage-box > rect {
-  /* Opaque, so what travels the wire passes behind the box and shows only between stages. */
   fill: var(--t-panel);
   stroke: var(--t-line);
   stroke-width: 2;
@@ -470,14 +469,15 @@ h2[data-now],
   stroke: var(--t-bench);
   filter: drop-shadow(0 0 8px var(--t-bench));
 }
-/* The queue's cards: two wait (other commits), the third slot is free for 2.2's commit. */
+/* The queue's cards: two wait at its front (other commits); the slot at its back is free for
+   2.2's commit. */
 .stage-box .slot {
   fill: none;
   stroke: var(--t-line);
   stroke-width: 2;
   stroke-dasharray: 5 4;
 }
-.stage-box .slot:not([data-k="2"]) {
+.stage-box .slot:not([data-k="0"]) {
   fill: rgb(139 148 158 / 0.35);
   stroke: var(--t-muted);
   stroke-dasharray: none;
@@ -492,13 +492,16 @@ h2[data-now],
   opacity: 0;
   fill: var(--t-muted);
 }
-/* What travels the wire is hidden until the hook moves it; the grey flow of other commits, the
-   blue story of one. */
+/* What rides the lane is hidden until the hook moves it; the grey flow of other commits, the
+   blue story of one. 2.2's story leaves its runs stacked in the analysis box. */
 .pipeline .commit,
 .pipeline .card,
 .pipeline .package,
 .pipeline .run {
   opacity: 0;
+}
+.stage[data-beat="2.2"] .pipeline .run {
+  opacity: 1;
 }
 .flow .commit {
   fill: var(--t-muted);

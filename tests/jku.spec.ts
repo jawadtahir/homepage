@@ -338,17 +338,39 @@ test("the queue holds cards and each pool is three machines", async ({ page }) =
   await expect(page.locator('.stage-box[data-step="bench"] .machine')).toHaveCount(3);
 });
 
-test("what moves along the wire passes behind the boxes, not over their labels", async ({ page }) => {
-  await openAt(page, "2.2");
-  const behind = await page.evaluate(() => {
-    const firstBox = document.querySelector(".pipeline .stage-box")!;
-    return [...document.querySelectorAll(".pipeline .commit, .pipeline .card, .pipeline .package, .pipeline .run")].every(
-      (piece) => piece.compareDocumentPosition(firstBox) & Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-  });
-  expect(behind).toBe(true);
-  const fill = await page.locator(".pipeline .stage-box > rect").first().evaluate((r) => getComputedStyle(r).fillOpacity);
-  expect(fill).toBe("1");
+test("the story's pieces travel visibly through the boxes, on a lane under the labels", async ({ page }) => {
+  test.setTimeout(30_000);
+  await openAt(page, "2.1");
+  await page.keyboard.press("ArrowRight");
+  // Per frame: how many labels a visible piece covers, and which boxes hold a visible piece.
+  const frames = await page.evaluate(
+    () =>
+      new Promise<[number, string[]][]>((resolve) => {
+        const out: [number, string[]][] = [];
+        const until = performance.now() + 12500;
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const tick = () => {
+          const pieces = [...document.querySelectorAll(".pipeline .traffic :is(circle, rect)")]
+            .filter((p) => Number(getComputedStyle(p).opacity) > 0.5 && p.getBoundingClientRect().width > 2)
+            .map((p) => p.getBoundingClientRect());
+          const labels = [...document.querySelectorAll(".pipeline .stage-box text")].map((t) => t.getBoundingClientRect());
+          const covered = labels.filter((l) => pieces.some((p) => meets(p, l))).length;
+          const holding = [...document.querySelectorAll<SVGGElement>(".pipeline .stage-box")]
+            .filter((box) => {
+              const r = box.querySelector("rect")!.getBoundingClientRect();
+              return pieces.some((p) => p.left > r.left && p.right < r.right && p.top > r.top && p.bottom < r.bottom);
+            })
+            .map((box) => box.dataset.step!);
+          out.push([covered, holding]);
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  expect(Math.max(...frames.map(([covered]) => covered)), "no piece covers a label").toBe(0);
+  const seen = new Set(frames.flatMap(([, holding]) => holding));
+  expect([...seen].sort()).toEqual(["actions", "analysis", "bench", "build", "code", "queue", "store"]);
 });
 
 test("on 2.2 one commit becomes a job card, then a package, then many runs", async ({ page }) => {
@@ -360,7 +382,7 @@ test("on 2.2 one commit becomes a job card, then a package, then many runs", asy
     ([card, pkg, runs, busy]) =>
       new Promise<number[][]>((resolve) => {
         const out: number[][] = [];
-        const until = performance.now() + 11000;
+        const until = performance.now() + 13000;
         const tick = () => {
           out.push([card, pkg, runs, busy].map((read) => Number(new Function(`return (${read})`)())));
           if (performance.now() < until) requestAnimationFrame(tick);
@@ -376,8 +398,8 @@ test("on 2.2 one commit becomes a job card, then a package, then many runs", asy
   expect(first(2, 8), "many runs after the package").toBeGreaterThan(first(1));
   // Other commits keep the build pool's other machines busy at the same time.
   expect(Math.max(...frames.map((f) => f[3])), "build machines busy at once").toBeGreaterThanOrEqual(2);
-  // The story ends with nothing of it left on screen.
-  expect(frames.at(-1)!.slice(0, 3)).toEqual([0, 0, 0]);
+  // The story ends with the card and package gone and the runs stacked in the analysis box.
+  expect(frames.at(-1)!.slice(0, 3)).toEqual([0, 0, 12]);
 });
 
 test("on 2.3 the runs fall from the pipeline into the chart", async ({ page }) => {
@@ -408,6 +430,16 @@ test("back on 2.2 the story does not replay: the flow runs at once", async ({ pa
   await page.keyboard.press("ArrowLeft");
   await page.waitForTimeout(400);
   for (const sel of [".hero.card", ".hero.package", ".hero.commit"]) await expect(page.locator(`.pipeline ${sel}`)).toHaveCSS("opacity", "0");
+  // The runs wait in the analysis box as a small histogram, where 2.2's story left them.
+  const box = await page.locator('.stage-box[data-step="analysis"] > rect').boundingBox();
+  const runs = await page.locator(".pipeline .run").evaluateAll((all) => all.map((r) => [Number(getComputedStyle(r).opacity), r.getBoundingClientRect().x, r.getBoundingClientRect().y]));
+  for (const [opacity, x, y] of runs) {
+    expect(opacity).toBe(1);
+    expect(x).toBeGreaterThan(box!.x);
+    expect(x).toBeLessThan(box!.x + box!.width);
+    expect(y).toBeGreaterThan(box!.y);
+    expect(y).toBeLessThan(box!.y + box!.height);
+  }
   const xs = await sample(page, 2500, `[...document.querySelectorAll(".flow .commit")].reduce((sum, c) => sum + c.getBoundingClientRect().x, 0)`);
   expect(new Set(xs.map(Math.round)).size).toBeGreaterThan(5);
 });

@@ -127,14 +127,17 @@ all four threads. The "120th most cited" claim is **not** shown.
 ### 2 · Daisytuner (7 beats)
 2.1 "A compiler that makes code faster": a loop nest rewrites itself (tiled, vectorised). 2.2 "Did the
 transformation help?": the pipeline Code → GitHub Actions → message queue → build pool → object store →
-benchmark pool → statistical analysis (the deck's slide 8 pipeline) draws in. The queue holds cards (two
-waiting) and each pool is three machines. Then one blue commit tells the story (about 8 s): it reaches
-GitHub Actions and leaves as a job card, waits as the third card in the queue, is built on one machine
-while the other two build other commits, goes to the object store as a package and on to the benchmark
-pool, whose three machines run it, and leaves as about 12 runs for the analysis. Whatever travels the wire
-passes behind the boxes and shows only between stages. After the story, a flow of three grey commits keeps
-the pipeline busy; from 2.3 on it is faint (35 %) and slower. Back, jumps and reloads show only the flow.
-2.3 Same code, many runs: the runs fall from the analysis box into the chart (bending around the
+benchmark pool → statistical analysis (the deck's slide 8 pipeline) draws in. Each box has its label on
+top and a lane along its bottom, joined by the wire; what travels rides the lane, so it shows inside every
+box and never covers a label. The queue holds cards (two waiting at its front) and each pool is three
+machines. Then one blue commit tells the story (about 9 s): it rides to GitHub Actions and turns into a
+job card; the card steps up into the queue's free slot while the two cards ahead leave; it steps into a
+build machine while the other two build other commits; a package drops out, rests in the object store
+and steps into the benchmark pool, whose three machines run it; twelve runs drop out and stack up as a
+small histogram in the analysis box, where they stay for the rest of 2.2. After the story, a flow of
+three grey commits keeps the pipeline busy (stepping into a machine in each pool); from 2.3 on it is
+faint (35 %) and slower. Back, jumps and reloads show only the flow and the histogram.
+2.3 Same code, many runs: the histogram's runs fall from the analysis box into the chart (bending around the
 toggles) and land along its axis, where the curves rise: a wide spread; old vs new "can't tell". 2.4–2.6 **Live**: three toggles, *whole GPU*, *clocks locked*,
 *boost off*; each click (or →) narrows the spread. Label: "illustration, not measured data". 2.7 Old and new
 clearly apart; statistical analysis → "regression alert you can trust".
