@@ -80,7 +80,7 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
   /**
    * Each bar of the thread strip starts where the title drew its thread and flies up into its
    * slot, shrinking to fit; its label fades in as it lands. The title scene is fading out but
-   * still laid out (visibility only), so its lines can be measured.
+   * still laid out (visibility only), so its lines can be measured. Returns when the last bar lands.
    */
   function threadsFlyUp(beat: Beat, stage: Element) {
     stage.querySelectorAll<HTMLElement>(".strip .thread").forEach((thread, i) => {
@@ -105,30 +105,38 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
       );
       beat.from(thread.querySelector("b"), { opacity: 0, duration: 0.5, clearProps: "opacity" }, at + 1.0);
     });
+    return 0.1 * 3 + 1.2;
   }
 
   registerHook("1", (scene, beatId, beat) => {
     if (!beat) return;
     const stage = scene.closest(".stage")!;
     const m = moves(beat, unit(stage));
-    // Only a forward step animates, so a played 1.1 always comes from the title.
-    if (beatId === "1.1") threadsFlyUp(beat, stage);
+    // Only a forward step animates, so a played 1.1 always comes from the title. The threads fly
+    // over an empty stage: the journey and its header wait until they have landed, so no bar
+    // crosses the map, and the rest of the beat starts from there.
+    let t0 = 0;
+    if (beatId === "1.1") {
+      t0 = threadsFlyUp(beat, stage);
+      const journey = [scene, stage.querySelector('.slide-header[data-for="1"]')].filter((el) => el !== null);
+      beat.fromTo(journey, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power1.out", clearProps: "opacity,visibility" }, t0);
+    }
     const plane = scene.querySelector(".plane");
     const leg = scene.querySelector(`.leg[data-on="${beatId}"]`);
-    let landed = 0.3;
+    let landed = t0 + 0.3;
     if (leg) {
       const out = leg.querySelector(".leg-out");
       const back = leg.querySelector(".leg-back");
-      m.draw(out, 0.1, FLY);
-      m.ride(plane, out, 0.1, FLY);
-      landed = 0.1 + FLY;
+      m.draw(out, t0 + 0.1, FLY);
+      m.ride(plane, out, t0 + 0.1, FLY);
+      landed = t0 + 0.1 + FLY;
       if (back) {
         m.fade(back, landed, 0.6);
         m.ride(plane, back, landed, 1.1);
       }
     }
     m.pop(scene.querySelectorAll(`.city[data-on="${beatId}"]`), landed - 0.1, 0.12, 0.2);
-    m.slide(scene.querySelectorAll(`.journey-card[data-on="${beatId}"]`), 0.35, 4);
+    m.slide(scene.querySelectorAll(`.journey-card[data-on="${beatId}"]`), t0 + 0.35, 4);
     if (!leg && beatId === "1.7") {
       // The summary: the route is already drawn, so the stylesheet only recolours it (a CSS
       // transition), then the lines rise.

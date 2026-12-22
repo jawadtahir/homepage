@@ -101,6 +101,8 @@ Challenger = distributed systems + benchmarking + cloud-native; AIRel = all four
 typed, the subtitle "Researcher / Engineer" rises. 0.2 The four threads draw in one after another on
 the same beat, each like a live metric line in its colour. On → to 1.1, each line flies up and shrinks
 into its bar of the thread strip, and the labels fade in, so the audience learns what the colours mean.
+The lines fly over an empty stage: the journey (map, card, slide header) fades in only once they land,
+so no line crosses the map.
 
 ### 1 · Journey, latest first (7 beats)
 A dotted world map (reuse `src/data/flight-map.json` and `src/lib/flight-map.ts`; its frame covers
@@ -117,16 +119,23 @@ U of T's IVGS programme; TA, Distributed Systems; deployed pTA, a Kubernetes-bas
 workload cut by at least 75 % (pTA paper, DataEd @ SIGMOD '23, evaluated at TUM and U of T)
 (distributed systems + benchmarking), then back. 1.5 **Munich, Pre-PhD**, Software Engineer, Intel:
 MS Computer Science (TUM); PMIC of 5G modems; Intel Invention Discovery Award (distributed systems +
-GenAI / ML). 1.6 **Lahore, early career**, Software Engineer, NETSOL: 4 years in industry; MS CS, LUMS;
-BS Comp. Eng., UET (no thread). 1.7 Whole route glows: "10+ years · research, industry, academia" and
+GenAI / ML). 1.6 **Lahore, early career**, Software Engineer, NETSOL: 4 years in industry; MS in Computer Science, LUMS;
+BS in Computer Engineering, UET (no thread). 1.7 Whole route glows: "13 years · research, industry, academia" and
 "9 papers at venues like VLDB, Middleware, DataEd and DEBS" (publications.yaml without the thesis);
 all four threads. The "120th most cited" claim is **not** shown.
 
 ### 2 · Daisytuner (7 beats)
 2.1 "A compiler that makes code faster": a loop nest rewrites itself (tiled, vectorised). 2.2 "Did the
-transformation help?": a commit dot travels Code → GitHub Actions → message queue → build pool → object
-store → benchmark pool → statistical analysis (the deck's slide 8 pipeline). 2.3 Same code, many runs: a
-wide histogram; old vs new "can't tell". 2.4–2.6 **Live**: three toggles, *whole GPU*, *clocks locked*,
+transformation help?": the pipeline Code → GitHub Actions → message queue → build pool → object store →
+benchmark pool → statistical analysis (the deck's slide 8 pipeline) draws in. The queue holds cards (two
+waiting) and each pool is three machines. Then one blue commit tells the story (about 8 s): it reaches
+GitHub Actions and leaves as a job card, waits as the third card in the queue, is built on one machine
+while the other two build other commits, goes to the object store as a package and on to the benchmark
+pool, whose three machines run it, and leaves as about 12 runs for the analysis. Whatever travels the wire
+passes behind the boxes and shows only between stages. After the story, a flow of three grey commits keeps
+the pipeline busy; from 2.3 on it is faint (35 %) and slower. Back, jumps and reloads show only the flow.
+2.3 Same code, many runs: the runs fall from the analysis box into the chart (bending around the
+toggles) and land along its axis, where the curves rise: a wide spread; old vs new "can't tell". 2.4–2.6 **Live**: three toggles, *whole GPU*, *clocks locked*,
 *boost off*; each click (or →) narrows the spread. Label: "illustration, not measured data". 2.7 Old and new
 clearly apart; statistical analysis → "regression alert you can trust".
 

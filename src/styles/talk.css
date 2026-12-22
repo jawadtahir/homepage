@@ -453,11 +453,12 @@ h2[data-now],
   stroke: var(--t-line);
   stroke-width: 3;
 }
-.stage-box rect {
+.stage-box > rect {
+  /* Opaque, so what travels the wire passes behind the box and shows only between stages. */
   fill: var(--t-panel);
   stroke: var(--t-line);
   stroke-width: 2;
-  /* No stroke transition: the ride writes the stroke every frame (the scene's hook). */
+  /* No stroke transition: the flow writes the stroke every frame (the scene's hook). */
   transition: filter var(--t-dur);
 }
 .stage-box text {
@@ -465,15 +466,60 @@ h2[data-now],
   font: 21px var(--t-mono);
   text-anchor: middle;
 }
-.stage[data-beat="2.7"] .stage-box[data-step="analysis"] rect {
+.stage[data-beat="2.7"] .stage-box[data-step="analysis"] > rect {
   stroke: var(--t-bench);
   filter: drop-shadow(0 0 8px var(--t-bench));
 }
-.commit {
-  /* Hidden until the hook's ride places it on the wire (it would sit at the drawing's corner). */
+/* The queue's cards: two wait (other commits), the third slot is free for 2.2's commit. */
+.stage-box .slot {
+  fill: none;
+  stroke: var(--t-line);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.stage-box .slot:not([data-k="2"]) {
+  fill: rgb(139 148 158 / 0.35);
+  stroke: var(--t-muted);
+  stroke-dasharray: none;
+}
+.stage-box .machine {
+  fill: #0d1117;
+  stroke: var(--t-muted);
+  stroke-width: 1.5;
+}
+/* Load bars: out until a machine works (the scene's hook fills them). */
+.pipeline .load {
   opacity: 0;
+  fill: var(--t-muted);
+}
+/* What travels the wire is hidden until the hook moves it; the grey flow of other commits, the
+   blue story of one. */
+.pipeline .commit,
+.pipeline .card,
+.pipeline .package,
+.pipeline .run {
+  opacity: 0;
+}
+.flow .commit {
+  fill: var(--t-muted);
+}
+.hero.commit,
+.pipeline .run,
+.hero.package {
   fill: var(--t-bench);
   filter: drop-shadow(0 0 6px var(--t-bench));
+}
+.hero.card {
+  fill: var(--t-panel);
+  stroke: var(--t-bench);
+  stroke-width: 3;
+}
+/* After 2.2 the flow carries on faintly behind the chart. */
+.pipeline :is(.flow, .flow-loads) {
+  transition: opacity 0.8s var(--t-ease);
+}
+.stage[data-scene="2"]:not([data-beat="2.2"]) .pipeline :is(.flow, .flow-loads) {
+  opacity: 0.35;
 }
 .dt-lab {
   display: grid;

@@ -1,8 +1,9 @@
 ---
 /**
- * Scene 2, Daisytuner: the compiler rewrites a loop nest (2.1); a commit travels the CI pipeline
- * (2.2); the same code run many times gives a wide spread where old and new cannot be told apart
- * (2.3); three live toggles, each its own beat, narrow it (2.4–2.6); then the two clearly part
+ * Scene 2, Daisytuner: the compiler rewrites a loop nest (2.1); one commit travels the CI pipeline,
+ * changing form at each stage, through pools of machines busy with other commits, and leaves as
+ * many runs (2.2); the runs fall into a chart where the same code run many times gives a wide
+ * spread and old and new cannot be told apart (2.3); three live toggles, each its own beat, narrow it (2.4–2.6); then the two clearly part
  * and the analysis can raise an alert (2.7). The chart is an illustration: no axis numbers, and
  * it says so. Subtly the lab's concern (cloud performance variability), without naming it.
  */
@@ -10,18 +11,37 @@ import { type DaisytunerContent, sceneContent } from "../../lib/talk";
 
 const { headings, code, pipeline, toggles, cantTell, note, verdict } = sceneContent<DaisytunerContent>("2");
 
-// The pipeline: one box per stage in a row, a wire through them, a commit dot riding the wire.
-const BOX = { w: 210, h: 92, gap: 38, y: 30 };
+// The pipeline: one box per stage in a row and a wire through them. What travels the wire (commits,
+// job cards, packages, runs) is drawn before the boxes, so it passes behind them and shows only
+// between two stages. The queue holds cards and each pool is three machines; their load bars are
+// a layer of their own over the boxes, which the faint flow of later beats dims with the dots.
+const STEPS = ["code", "actions", "queue", "build", "store", "bench", "analysis"] as const;
+if (pipeline.length !== STEPS.length) throw new Error(`jku.yaml: the pipeline has ${STEPS.length} stages`);
+const BOX = { w: 210, h: 116, gap: 38, y: 24 };
+// Inside the queue and the pools: a label on top, three slots or machines in a row under it.
+const SLOT = { w: 54, h: 34, gap: 10, y: BOX.y + 60 };
+const LOAD = { inset: 5, h: 11 };
 const boxes = pipeline.map((label, i) => {
   const x = i * (BOX.w + BOX.gap);
+  const step = STEPS[i];
+  const inside = step === "queue" ? "slot" : step === "build" || step === "bench" ? "machine" : undefined;
   // Long labels go on two lines, split at the space nearest the middle.
   const spaces = [...label.matchAll(/ /g)].map((m) => m.index!);
-  const cut = label.length > 15 && spaces.length ? spaces.reduce((a, b) => (Math.abs(b - label.length / 2) < Math.abs(a - label.length / 2) ? b : a)) : -1;
-  return { label, x, lines: cut < 0 ? [label] : [label.slice(0, cut), label.slice(cut + 1)] };
+  const cut = !inside && label.length > 15 && spaces.length ? spaces.reduce((a, b) => (Math.abs(b - label.length / 2) < Math.abs(a - label.length / 2) ? b : a)) : -1;
+  const lines = cut < 0 ? [label] : [label.slice(0, cut), label.slice(cut + 1)];
+  const row = (SLOT.w * 3 + SLOT.gap * 2);
+  const slots = inside ? [0, 1, 2].map((k) => x + (BOX.w - row) / 2 + k * (SLOT.w + SLOT.gap)) : [];
+  return { label, x, step, inside, lines, slots, labelY: inside ? BOX.y + 40 : undefined };
 });
 const wireY = BOX.y + BOX.h / 2;
-const wire = `M${BOX.w / 2} ${wireY} H${boxes.at(-1)!.x + BOX.w / 2}`;
+const centre = (i: number) => boxes[i].x + BOX.w / 2;
+const wire = `M${centre(0)} ${wireY} H${centre(boxes.length - 1)}`;
 const pipelineWidth = boxes.at(-1)!.x + BOX.w;
+const pipelineHeight = BOX.y + BOX.h + 24;
+const CARD = { w: 34, h: 22 };
+const PACKAGE = 20;
+const RUNS = 12;
+const loads = boxes.flatMap((box) => (box.inside === "machine" ? box.slots.map((x, k) => ({ step: box.step, k, x })) : []));
 
 // The noise chart: run-time distributions of the old and the new build, wide to narrow, one
 // per isolation step. Shapes only (illustrative), drawn the same on every build.
@@ -49,6 +69,8 @@ const newShapes = SPREADS.map((sigma) => bell(NEW_MEAN, sigma));
 const lines = (text: string) => text.trimEnd().split("\n");
 const lastPeak = BASE - (40 + 8400 / SPREADS.at(-1)!);
 const nextHeading = (i: number) => headings[i + 1]?.beat;
+// Where the 2.2 runs land on 2.3: spread along the axis under the new build's widest curve.
+const landing = Array.from({ length: RUNS }, (_, i) => (NEW_MEAN + SPREADS[0] * 1.6 * ((2 * i) / (RUNS - 1) - 1)).toFixed(0));
 ---
 <section class="scene dt-scene" data-scene="2" aria-label="Daisytuner">
   <div class="dt-heads">
@@ -61,17 +83,29 @@ const nextHeading = (i: number) => headings[i + 1]?.beat;
       <pre class="after">{lines(code.after).map((line) => <span class="ln">{line || " "}</span>)}</pre>
     </div>
 
-    <svg class="pipeline" data-on="2.2" viewBox={`-6 0 ${pipelineWidth + 12} 150`} role="img" aria-label={`CI pipeline: ${pipeline.join(" → ")}`}>
+    <svg class="pipeline" data-on="2.2" viewBox={`-6 0 ${pipelineWidth + 12} ${pipelineHeight}`} data-landing={landing.join(" ")} data-base={BASE} role="img" aria-label={`CI pipeline: ${pipeline.join(" → ")}`}>
       <path class="wire" d={wire} pathLength="1" />
-      {boxes.map((box, i) => (
-        <g class="stage-box" data-step={i === boxes.length - 1 ? "analysis" : undefined}>
+      <g class="traffic" aria-hidden="true">
+        <g class="flow">{[0, 1, 2].map(() => <circle class="commit" r="8" cx={centre(0)} cy={wireY} />)}</g>
+        <circle class="hero commit" r="9" cx={centre(0)} cy={wireY} />
+        <rect class="hero card" x={centre(1) - CARD.w / 2} y={wireY - CARD.h / 2} width={CARD.w} height={CARD.h} rx="4" />
+        <rect class="hero package" x={centre(3) - PACKAGE / 2} y={wireY - PACKAGE / 2} width={PACKAGE} height={PACKAGE} rx="3" />
+        {Array.from({ length: RUNS }, () => <circle class="run" r="5" cx={centre(5)} cy={wireY} />)}
+      </g>
+      {boxes.map((box) => (
+        <g class="stage-box" data-step={box.step}>
           <rect x={box.x} y={BOX.y} width={BOX.w} height={BOX.h} rx="10" />
           {box.lines.map((line, j) => (
-            <text x={box.x + BOX.w / 2} y={wireY + 7 + (j - (box.lines.length - 1) / 2) * 26}>{line}</text>
+            <text x={box.x + BOX.w / 2} y={box.labelY ?? wireY + 7 + (j - (box.lines.length - 1) / 2) * 26}>{line}</text>
           ))}
+          {box.slots.map((x, k) => <rect class={box.inside} data-k={k} x={x} y={SLOT.y} width={SLOT.w} height={SLOT.h} rx="4" />)}
         </g>
       ))}
-      <circle class="commit" r="9" cx="0" cy="0" />
+      <g class="flow-loads" aria-hidden="true">
+        {loads.map((load) => (
+          <rect class="load" data-step={load.step} data-k={load.k} x={load.x + LOAD.inset} y={SLOT.y + SLOT.h - LOAD.inset - LOAD.h} width={SLOT.w - 2 * LOAD.inset} height={LOAD.h} rx="2" />
+        ))}
+      </g>
     </svg>
 
     <div class="dt-lab" data-on="2.3">
@@ -105,26 +139,173 @@ const nextHeading = (i: number) => headings[i + 1]?.beat;
   import { gsap } from "gsap";
   import { registerHook, unit } from "../../scripts/talk/presenter";
 
-  /** The pipeline's endless ride: the commit travels the wire, and each stage lights as it passes. */
-  let ride: gsap.core.Timeline | undefined;
-  function startRide(svg: SVGSVGElement, delay: number) {
-    if (ride) return;
-    const wire = svg.querySelector<SVGPathElement>(".wire")!;
-    const dot = svg.querySelector<SVGCircleElement>(".commit")!;
-    const rects = [...svg.querySelectorAll<SVGRectElement>(".stage-box rect")];
-    const LAP = 6;
-    ride = gsap.timeline({ repeat: -1, delay, repeatDelay: 0.6 });
-    ride.set(dot, { autoAlpha: 1 }, 0);
-    ride.fromTo(dot, { motionPath: { path: wire, align: wire, alignOrigin: [0.5, 0.5], start: 0, end: 0 } }, { motionPath: { path: wire, align: wire, alignOrigin: [0.5, 0.5], start: 0, end: 1 }, duration: LAP, ease: "none" }, 0);
-    rects.forEach((rect, i) => {
-      ride!.fromTo(rect, { stroke: "#58a6ff" }, { stroke: "#30363d", duration: 0.9, ease: "power1.in", immediateRender: false, clearProps: "stroke" }, (LAP * i) / (rects.length - 1) - 0.05 * (i ? 1 : 0));
+  type Beat = gsap.core.Timeline;
+  const BLUE = "#58a6ff";
+  const GREY = "#8b949e";
+  /** Time a piece takes to cross from one stage to the next. */
+  const HOP = 0.55;
+
+  /** The pipeline's geometry, read from its boxes: each stage's left and right edge. */
+  function stages(svg: SVGSVGElement) {
+    const rects = [...svg.querySelectorAll<SVGRectElement>(".stage-box > rect")];
+    return rects.map((rect) => {
+      const x = Number(rect.getAttribute("x"));
+      return { rect, left: x, right: x + Number(rect.getAttribute("width")) };
     });
-    ride.to(dot, { autoAlpha: 0, duration: 0.3 }, LAP);
   }
-  function stopRide(svg: SVGSVGElement) {
-    ride?.kill();
-    ride = undefined;
-    gsap.set(svg.querySelectorAll(".commit, .stage-box rect"), { clearProps: "all" });
+  /** The attribute that puts a piece's centre at x on the wire: cx for a dot, x for a card. */
+  function at(piece: SVGGraphicsElement, x: number): Record<string, number> {
+    return piece instanceof SVGCircleElement ? { cx: x } : { x: x - Number(piece.getAttribute("width")) / 2 };
+  }
+  /**
+   * A piece crosses from stage i to stage i + 1. It starts and ends a little inside the boxes,
+   * hidden behind them, so only the stretch of wire between the two shows it.
+   */
+  function hop(tl: Beat, piece: SVGGraphicsElement, svg: SVGSVGElement, i: number, time: number, duration = HOP) {
+    const s = stages(svg);
+    const pad = 28;
+    tl.fromTo(piece, { attr: at(piece, s[i].right - pad) }, { attr: at(piece, s[i + 1].left + pad), duration, ease: "power1.inOut", immediateRender: false }, time);
+  }
+  /** A stage's outline lights as something enters it, then fades back. */
+  function flash(tl: Beat, rect: Element, colour: string, time: number) {
+    tl.fromTo(rect, { stroke: colour }, { stroke: "#30363d", duration: 0.9, ease: "power1.in", immediateRender: false, clearProps: "stroke" }, time);
+  }
+  /** A machine works: its load bar fills from empty over the time given, then goes out. */
+  function work(tl: Beat, load: Element | null, colour: string, time: number, duration: number) {
+    if (!load) return;
+    const full = Number(load.getAttribute("width"));
+    tl.fromTo(load, { attr: { width: 0 }, opacity: 1, fill: colour }, { attr: { width: full }, duration, ease: "none", immediateRender: false }, time);
+    tl.to(load, { opacity: 0, duration: 0.3, clearProps: "opacity,fill" }, time + duration);
+  }
+  const loadOf = (svg: SVGSVGElement, step: string, k: number) => svg.querySelector(`.load[data-step="${step}"][data-k="${k}"]`);
+
+  /**
+   * The endless flow: three grey commits hop from stage to stage, a little apart, and wait in
+   * each. In a pool, commit k works on machine k, long enough that two machines are busy at once.
+   */
+  const DWELL = [0, 0.4, 0.6, 3, 0.4, 3, 0.5];
+  const SPACING = 1.8;
+  function buildFlow(svg: SVGSVGElement) {
+    const s = stages(svg);
+    const steps = [...svg.querySelectorAll<SVGGElement>(".stage-box")].map((g) => g.dataset.step ?? "");
+    const flow = gsap.timeline({ paused: true });
+    svg.querySelectorAll<SVGCircleElement>(".flow .commit").forEach((dot, k) => {
+      const lap = gsap.timeline({ repeat: -1 });
+      lap.set(dot, { opacity: 1 }, 0);
+      let time = 0;
+      s.forEach((stage, i) => {
+        if (i) flash(lap, stage.rect, GREY, time - 0.1);
+        work(lap, loadOf(svg, steps[i], k), GREY, time, DWELL[i]);
+        time += DWELL[i];
+        if (i < s.length - 1) {
+          hop(lap, dot, svg, i, time);
+          time += HOP;
+        }
+      });
+      flow.add(lap, k * SPACING);
+    });
+    return flow;
+  }
+  let flow: gsap.core.Timeline | undefined;
+  let starter: gsap.core.Tween | undefined;
+  /** Starts the flow after a delay (or at once), unless it already runs. */
+  function startFlow(svg: SVGSVGElement, delay: number) {
+    flow ??= buildFlow(svg);
+    if (!flow.paused()) return;
+    starter?.kill();
+    starter = delay ? gsap.delayedCall(delay, () => flow?.play()) : undefined;
+    if (!delay) flow.play();
+  }
+  function stopFlow(svg: SVGSVGElement) {
+    starter?.kill();
+    flow?.kill();
+    flow = starter = undefined;
+    gsap.set(svg.querySelectorAll(".flow .commit, .load, .stage-box > rect"), { clearProps: "all" });
+  }
+
+  /**
+   * 2.2's story, after the boxes are in: one blue commit reaches GitHub Actions and leaves as a
+   * job card; the card waits in the queue behind two others; a build machine takes it while the
+   * other two machines build other commits; a package goes to the object store and on to the
+   * benchmark pool, whose three machines run it; it leaves as many runs for the analysis.
+   * Returns when it ends: every piece is back behind its box, hidden by the stylesheet.
+   */
+  function story(beat: Beat, svg: SVGSVGElement, start: number): number {
+    const s = stages(svg);
+    const piece = (sel: string) => svg.querySelector<SVGGraphicsElement>(`.hero${sel}`)!;
+    const show = (el: Element | Element[], from: number, to: number) => {
+      beat.set(el, { opacity: 1 }, from);
+      beat.set(el, { clearProps: "opacity" }, to);
+    };
+    let t = start;
+    // Code → GitHub Actions.
+    const dot = piece(".commit");
+    show(dot, t, t + HOP);
+    hop(beat, dot, svg, 0, t);
+    flash(beat, s[1].rect, BLUE, t + HOP - 0.1);
+    t += HOP + 0.35;
+    // Actions → the queue, where it waits as the third card, then on to the build pool.
+    const card = piece(".card");
+    show(card, t, t + 2 * HOP + 0.8);
+    hop(beat, card, svg, 1, t);
+    const slot = svg.querySelector('.stage-box[data-step="queue"] .slot[data-k="2"]');
+    beat.fromTo(slot, { fill: BLUE, stroke: BLUE }, { fill: BLUE, duration: 0.8, immediateRender: false, clearProps: "fill,stroke" }, t + HOP - 0.1);
+    t += HOP + 0.8;
+    hop(beat, card, svg, 2, t);
+    t += HOP;
+    // The build pool: it gets machine 0; the other two are busy with other commits.
+    work(beat, loadOf(svg, "build", 1), GREY, t - 0.8, 1.9);
+    work(beat, loadOf(svg, "build", 2), GREY, t - 0.4, 1.7);
+    work(beat, loadOf(svg, "build", 0), BLUE, t, 1.2);
+    t += 1.3;
+    // A package to the object store, and from there to the benchmark pool.
+    const pkg = piece(".package");
+    show(pkg, t, t + 2 * HOP + 0.4);
+    hop(beat, pkg, svg, 3, t);
+    flash(beat, s[4].rect, BLUE, t + HOP - 0.1);
+    t += HOP + 0.4;
+    hop(beat, pkg, svg, 4, t);
+    t += HOP;
+    // The benchmark pool runs it on all three machines, then the runs stream to the analysis.
+    [0, 1, 2].forEach((k) => work(beat, loadOf(svg, "bench", k), BLUE, t + k * 0.1, 1.1));
+    t += 1.3;
+    const runs = [...svg.querySelectorAll<SVGCircleElement>(".run")];
+    const wireY = Number(svg.querySelector(".hero.commit")!.getAttribute("cy"));
+    beat.set(runs, { attr: { cy: wireY } }, t);
+    runs.forEach((run, i) => {
+      show(run, t + i * 0.07, t + i * 0.07 + HOP);
+      hop(beat, run, svg, 5, t + i * 0.07);
+    });
+    flash(beat, s[6].rect, BLUE, t + HOP - 0.1);
+    return t + (runs.length - 1) * 0.07 + HOP + 0.1;
+  }
+
+  /**
+   * 2.3's hand-off: the runs drop out of the analysis box into the chart and land along its axis
+   * under the new build's curve, which then rises where they fell. The chart is another drawing,
+   * so each landing spot is mapped from its coordinates into the pipeline's.
+   * They bend around the toggles on the way.
+   */
+  function runsFall(beat: Beat, scene: Element, svg: SVGSVGElement) {
+    const noise = scene.querySelector<SVGSVGElement>(".noise");
+    const into = noise?.getScreenCTM();
+    const from = svg.getScreenCTM();
+    if (!noise || !into || !from) return;
+    const toPipeline = from.inverse().multiply(into);
+    const xs = (svg.dataset.landing ?? "").split(" ").map(Number);
+    const base = Number(svg.dataset.base) - 6;
+    const analysis = svg.querySelector<SVGRectElement>('.stage-box[data-step="analysis"] > rect')!;
+    const centre = Number(analysis.getAttribute("x")) + Number(analysis.getAttribute("width")) / 2;
+    const bottom = Number(analysis.getAttribute("y")) + Number(analysis.getAttribute("height")) + 8;
+    svg.querySelectorAll<SVGCircleElement>(".run").forEach((run, i) => {
+      const spot = new DOMPoint(xs[i], base).matrixTransform(toPipeline);
+      const time = 0.15 + i * 0.04;
+      // Across first, then down (two eases), so the path bends around the toggles instead of
+      // cutting over them.
+      beat.fromTo(run, { opacity: 1, attr: { cx: centre + (i - 5.5) * 7, cy: bottom } }, { attr: { cx: spot.x }, duration: 0.9, ease: "power1.out", immediateRender: false }, time);
+      beat.fromTo(run, { attr: { cy: bottom } }, { attr: { cy: spot.y }, duration: 0.9, ease: "power3.in", immediateRender: false }, time);
+      beat.to(run, { opacity: 0, duration: 0.35, clearProps: "opacity" }, time + 1);
+    });
   }
 
   /** The curves' shape for a beat: the last isolation step at or before it. */
@@ -150,8 +331,14 @@ const nextHeading = (i: number) => headings[i + 1]?.beat;
       else gsap.set(curve, { attr: { d: target } });
     }
 
-    if (beatId === "2.1") stopRide(pipeline);
-    else startRide(pipeline, beat && beatId === "2.2" ? 1.6 : 0);
+    // The story plays on a forward 2.2, and the flow starts when it ends; anywhere else in the
+    // scene the flow runs at once, faint and slower after 2.2 (the stylesheet dims it).
+    const told = beat && beatId === "2.2" ? story(beat, pipeline, 1.6) : 0;
+    if (beatId === "2.1") stopFlow(pipeline);
+    else {
+      startFlow(pipeline, told);
+      flow?.timeScale(beatId === "2.2" ? 1 : 0.6);
+    }
     if (!beat) return;
 
     if (beatId === "2.1") {
@@ -167,15 +354,17 @@ const nextHeading = (i: number) => headings[i + 1]?.beat;
       beat.set(before.querySelectorAll(".ln"), { clearProps: "opacity,transform" }, 3.4);
     }
     if (beatId === "2.2") {
-      // The wire draws itself and the stages light up along it; then the commit sets off.
+      // The wire draws itself and the stages light up along it; then the story (above) sets off.
       beat.fromTo(pipeline.querySelector(".wire"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut", autoRound: false, clearProps: "strokeDasharray,strokeDashoffset" }, 0.1);
       beat.from(pipeline.querySelectorAll(".stage-box"), { opacity: 0, scale: 0.85, transformOrigin: "50% 50%", duration: 0.5, stagger: 1.4 / 7, ease: "back.out(1.6)", clearProps: "opacity,transform" }, 0.1);
     }
     if (beatId === "2.3") {
       // The axis draws, then the two builds' run times rise from it, one over the other.
       beat.fromTo(scene.querySelector(".noise .axis"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power1.inOut", autoRound: false, clearProps: "strokeDasharray,strokeDashoffset" }, 0.2);
-      beat.from(curves, { scaleY: 0, transformOrigin: "50% 100%", duration: 1.1, stagger: 0.25, ease: "power3.out", clearProps: "transform" }, 0.6);
-      beat.from(scene.querySelector(".cant-tell"), { opacity: 0, duration: 0.6, clearProps: "opacity" }, 1.6);
+      // The runs from 2.2 fall into the chart first, and the curves rise where they landed.
+      runsFall(beat, scene, pipeline);
+      beat.from(curves, { scaleY: 0, transformOrigin: "50% 100%", duration: 1.1, stagger: 0.25, ease: "power3.out", clearProps: "transform" }, 1.05);
+      beat.from(scene.querySelector(".cant-tell"), { opacity: 0, duration: 0.6, clearProps: "opacity" }, 2.1);
     }
     if (beatId === "2.7") {
       // The verdict: each curve is named from above, and the analysis stage lights up.

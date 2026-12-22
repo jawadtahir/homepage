@@ -64,7 +64,7 @@ test("journey data is latest first and makes no ranking claim", () => {
   expect(content.stops.map((s) => s.city)).toEqual(["Darmstadt", "Munich", "New York", "Toronto", "Munich", "Lahore"]);
   expect(content.stops.map((s) => s.beat)).toEqual(["1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]);
   // 9 papers: publications.yaml lists 10 entries, one of them the PhD thesis.
-  expect(content.summary).toEqual(["10+ years · research, industry, academia", "9 papers at venues like VLDB, Middleware, DataEd and DEBS"]);
+  expect(content.summary).toEqual(["13 years · research, industry, academia", "9 papers at venues like VLDB, Middleware, DataEd and DEBS"]);
   expect(JSON.stringify(content)).not.toMatch(/120th|cited/);
   expect(content.stops.map((s) => [s.heading, s.role])).toEqual([
     ["Daisytuner", "Distributed Systems Engineer"],
@@ -79,6 +79,8 @@ test("journey data is latest first and makes no ranking claim", () => {
   expect(content.stops[1].lines).toContain("Co-chair, ACM DEBS Grand Challenge, 2021–2026");
   // pTA's numbers are from its paper (DataEd '23): staff workload −75 % across TUM and Toronto.
   expect(content.stops[3].lines.join(" ")).toMatch(/at least 75 %/);
+  // Lahore's degrees are spelled out, each with its university.
+  expect(content.stops[5].lines).toEqual(["4 years in industry", "MS in Computer Science, LUMS", "BS in Computer Engineering, UET"]);
   expect(content.legs.map((l) => `${l.beat} ${l.from}→${l.to}${l.back ? " and back" : ""}`)).toEqual([
     "1.2 Darmstadt→Munich", "1.3 Munich→New York and back", "1.4 Munich→Toronto and back", "1.6 Munich→Lahore",
   ]);

@@ -207,6 +207,33 @@ test("leaving the title, the four threads fly up into the strip", async ({ page 
   expect(new Set(tops.map(Math.round)).size).toBeGreaterThan(5);
 });
 
+test("the threads land in the strip before the journey map appears, so they never cross it", async ({ page }) => {
+  await openAt(page, "0.2");
+  await page.waitForTimeout(3500);
+  await page.keyboard.press("ArrowRight");
+  // Per frame: is any bar still in flight, and how visible are the journey scene and its header?
+  const frames = await page.evaluate(
+    () =>
+      new Promise<[boolean, number, number][]>((resolve) => {
+        const out: [boolean, number, number][] = [];
+        const until = performance.now() + 2600;
+        const tick = () => {
+          const flying = [...document.querySelectorAll(".strip .thread i")].some((b) => getComputedStyle(b).transform !== "none");
+          const map = Number(getComputedStyle(document.querySelector(".journey-scene")!).opacity);
+          const header = Number(getComputedStyle(document.querySelector('.slide-header[data-for="1"]')!).opacity);
+          out.push([flying, map, header]);
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  const inFlight = frames.filter(([flying]) => flying);
+  expect(inFlight.length, "the bars fly").toBeGreaterThan(5);
+  expect(Math.max(...inFlight.map(([, map, header]) => Math.max(map, header))), "nothing of the journey shows while they fly").toBeLessThan(0.05);
+  expect(frames.at(-1)![1], "then the journey fades in").toBeGreaterThan(0.95);
+});
+
 test("the four threads draw one after another on one beat", async ({ page }) => {
   await openAt(page, "0.1");
   await page.keyboard.press("ArrowRight");
@@ -268,7 +295,7 @@ test("each journey beat flies one leg and lights its threads", async ({ page }) 
   await expect(card).toBeHidden();
   await openAt(page, "1.7");
   await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds bench cloud ai");
-  await expect(scene.getByText("10+ years · research, industry, academia")).toBeVisible();
+  await expect(scene.getByText("13 years · research, industry, academia")).toBeVisible();
   await expect(scene.getByText("9 papers at venues like VLDB, Middleware, DataEd and DEBS")).toBeVisible();
 });
 
@@ -295,13 +322,94 @@ test("Space on a focused toggle advances once", async ({ page }) => {
   await expect(page).toHaveURL(beatInUrl("2.4"));
 });
 
-test("the commit rides the pipeline, also with reduced motion", async ({ browser }) => {
+test("commits flow through the pipeline, also with reduced motion", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await openAt(page, "2.2");
-  const xs = await sample(page, 1200, `document.querySelector(".commit").getBoundingClientRect().x`);
+  const xs = await sample(page, 2500, `[...document.querySelectorAll(".flow .commit")].reduce((sum, c) => sum + c.getBoundingClientRect().x, 0)`);
   expect(new Set(xs.map(Math.round)).size, `x: ${xs.join(" ")}`).toBeGreaterThan(5);
   await context.close();
+});
+
+test("the queue holds cards and each pool is three machines", async ({ page }) => {
+  await openAt(page, "2.2");
+  await expect(page.locator('.stage-box[data-step="queue"] .slot')).toHaveCount(3);
+  await expect(page.locator('.stage-box[data-step="build"] .machine')).toHaveCount(3);
+  await expect(page.locator('.stage-box[data-step="bench"] .machine')).toHaveCount(3);
+});
+
+test("what moves along the wire passes behind the boxes, not over their labels", async ({ page }) => {
+  await openAt(page, "2.2");
+  const behind = await page.evaluate(() => {
+    const firstBox = document.querySelector(".pipeline .stage-box")!;
+    return [...document.querySelectorAll(".pipeline .commit, .pipeline .card, .pipeline .package, .pipeline .run")].every(
+      (piece) => piece.compareDocumentPosition(firstBox) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+  expect(behind).toBe(true);
+  const fill = await page.locator(".pipeline .stage-box > rect").first().evaluate((r) => getComputedStyle(r).fillOpacity);
+  expect(fill).toBe("1");
+});
+
+test("on 2.2 one commit becomes a job card, then a package, then many runs", async ({ page }) => {
+  test.setTimeout(30_000);
+  await openAt(page, "2.1");
+  await page.keyboard.press("ArrowRight");
+  const visible = (sel: string) => `[...document.querySelectorAll(".pipeline ${sel}")].filter((e) => Number(getComputedStyle(e).opacity) > 0.5).length`;
+  const frames = await page.evaluate(
+    ([card, pkg, runs, busy]) =>
+      new Promise<number[][]>((resolve) => {
+        const out: number[][] = [];
+        const until = performance.now() + 11000;
+        const tick = () => {
+          out.push([card, pkg, runs, busy].map((read) => Number(new Function(`return (${read})`)())));
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+    [visible(".hero.card"), visible(".hero.package"), visible(".run"), `[...document.querySelectorAll('.pipeline .load[data-step="build"]')].filter((l) => l.getBBox().width * Number(getComputedStyle(l).opacity) > 1).length`] as const,
+  );
+  const first = (k: number, min = 1) => frames.findIndex((f) => f[k] >= min);
+  expect(first(0), "a job card").toBeGreaterThan(-1);
+  expect(first(1), "a package after the card").toBeGreaterThan(first(0));
+  expect(first(2, 8), "many runs after the package").toBeGreaterThan(first(1));
+  // Other commits keep the build pool's other machines busy at the same time.
+  expect(Math.max(...frames.map((f) => f[3])), "build machines busy at once").toBeGreaterThanOrEqual(2);
+  // The story ends with nothing of it left on screen.
+  expect(frames.at(-1)!.slice(0, 3)).toEqual([0, 0, 0]);
+});
+
+test("on 2.3 the runs fall from the pipeline into the chart", async ({ page }) => {
+  await openAt(page, "2.2");
+  await page.waitForTimeout(500);
+  await page.keyboard.press("ArrowRight");
+  const chartTop = Number(await page.evaluate(`document.querySelector(".noise").getBoundingClientRect().top`));
+  const tops = await sample(page, 1800, `(() => { const r = [...document.querySelectorAll(".run")].filter((e) => Number(getComputedStyle(e).opacity) > 0.5); return r.length ? Math.max(...r.map((e) => e.getBoundingClientRect().top)) : -1; })()`);
+  const seen = tops.filter((t) => t >= 0);
+  expect(seen.length, `tops: ${tops.join(" ")}`).toBeGreaterThan(5);
+  expect(Math.max(...seen)).toBeGreaterThan(chartTop);
+  await page.waitForTimeout(1500);
+  await expect(page.locator(".run").first()).toHaveCSS("opacity", "0");
+});
+
+test("the flow is full on 2.2 and faint from 2.3 on", async ({ page }) => {
+  await openAt(page, "2.2");
+  await expect(page.locator(".pipeline .flow")).toHaveCSS("opacity", "1");
+  await openAt(page, "2.4");
+  await page.waitForTimeout(800);
+  expect(Number(await page.locator(".pipeline .flow").evaluate((g) => getComputedStyle(g).opacity))).toBeLessThan(0.5);
+  const xs = await sample(page, 2500, `[...document.querySelectorAll(".flow .commit")].reduce((sum, c) => sum + c.getBoundingClientRect().x, 0)`);
+  expect(new Set(xs.map(Math.round)).size).toBeGreaterThan(5);
+});
+
+test("back on 2.2 the story does not replay: the flow runs at once", async ({ page }) => {
+  await openAt(page, "2.3");
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForTimeout(400);
+  for (const sel of [".hero.card", ".hero.package", ".hero.commit"]) await expect(page.locator(`.pipeline ${sel}`)).toHaveCSS("opacity", "0");
+  const xs = await sample(page, 2500, `[...document.querySelectorAll(".flow .commit")].reduce((sum, c) => sum + c.getBoundingClientRect().x, 0)`);
+  expect(new Set(xs.map(Math.round)).size).toBeGreaterThan(5);
 });
 
 test("the spread narrows in place: one curve per build, reshaped on each toggle", async ({ page }) => {

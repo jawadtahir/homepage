@@ -83,7 +83,7 @@ scenes:
           heading: Lahore, early career
           role: Software Engineer, NETSOL
           at: [31.55, 74.34]
-          lines: [4 years in industry, "MS CS, LUMS", "BS Comp. Eng., UET"]
+          lines: [4 years in industry, "MS in Computer Science, LUMS", "BS in Computer Engineering, UET"]
       legs:
         - { beat: "1.2", from: Darmstadt, to: Munich }
         - { beat: "1.3", from: Munich, to: New York, back: true }
@@ -91,7 +91,7 @@ scenes:
         - { beat: "1.6", from: Munich, to: Lahore }
       # 9 papers: src/data/publications.yaml lists 10 entries, one of them the PhD thesis.
       summary:
-        - 10+ years · research, industry, academia
+        - 13 years · research, industry, academia
         - 9 papers at venues like VLDB, Middleware, DataEd and DEBS
 
   - id: "2"
