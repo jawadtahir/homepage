@@ -727,8 +727,55 @@ test("the strike crosses the unsupported line", async ({ page }) => {
 test("the threads draw in at the close", async ({ page }) => {
   await openAt(page, "6.7");
   await page.keyboard.press("ArrowRight");
-  const offsets = await sample(page, 1200, `parseFloat(getComputedStyle(document.querySelector(".join-line")).strokeDashoffset)`);
+  // The first line starts drawing once its bar has flown down onto it (about 1.2 s in).
+  const offsets = await sample(page, 2600, `parseFloat(getComputedStyle(document.querySelector(".join-line")).strokeDashoffset)`);
   expect(offsets.some((o) => o > 0.05 * offsets[0] && o < 0.95 * offsets[0] && offsets[0] > 0), `offsets: ${offsets.join(" ")}`).toBe(true);
+});
+
+test("on 6→7 the strip's threads fly down into the join lines, which draw on from where they land", async ({ page }) => {
+  await openAt(page, "6.7");
+  await page.waitForTimeout(3000);
+  await page.keyboard.press("ArrowRight");
+  // Per frame and per thread: the bar's centre y, whether it is in flight, the strip's opacity,
+  // the join line's drawn share (0..1), and the screen y of the line's start.
+  type Frame = { strip: number; stripBottom: number; bars: { y: number; flying: boolean }[]; lines: { drawn: number; y: number }[] };
+  const frames = await page.evaluate(
+    () =>
+      new Promise<Frame[]>((resolve) => {
+        const out: Frame[] = [];
+        const until = performance.now() + 3200;
+        const tick = () => {
+          const strip = document.querySelector(".strip")!;
+          const bars = [...strip.querySelectorAll<HTMLElement>(".thread i")].map((b) => {
+            const r = b.getBoundingClientRect();
+            return { y: r.top + r.height / 2, flying: getComputedStyle(b).transform !== "none" };
+          });
+          const lines = [...document.querySelectorAll<SVGPathElement>(".join-line")].map((p) => {
+            const length = p.getTotalLength();
+            const offset = parseFloat(getComputedStyle(p).strokeDashoffset) || 0;
+            const start = new DOMPoint(0, p.getPointAtLength(0).y).matrixTransform(p.getScreenCTM()!);
+            return { drawn: 1 - offset / length, y: start.y };
+          });
+          out.push({ strip: Number(getComputedStyle(strip).opacity), stripBottom: strip.getBoundingClientRect().top + 12, bars, lines });
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  // The bars fly down, visibly: the strip is still shown while a bar is well below it.
+  const down = frames.filter((f) => f.strip > 0.9 && f.bars.some((b) => b.flying && b.y > f.stripBottom + 40));
+  expect(down.length, "the bars fly down while the strip shows").toBeGreaterThan(5);
+  // Each line starts drawing only once its bar has landed on the line's start.
+  for (let i = 0; i < 4; i++) {
+    const first = frames.find((f) => f.lines[i].drawn > 0.01 && f.lines[i].drawn < 0.99);
+    expect(first, `line ${i} draws`).toBeDefined();
+    expect(Math.abs(first!.bars[i].y - first!.lines[i].y), `bar ${i} sits on its line when it starts drawing`).toBeLessThan(8);
+  }
+  // At rest: the strip is hidden, nothing is left inline, and the lines are drawn.
+  await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.querySelector(".strip")!).opacity))).toBe(0);
+  expect(await page.evaluate(() => [...document.querySelectorAll(".strip, .strip *")].map((el) => el.getAttribute("style") ?? "").join(""))).toBe("");
+  expect(frames.at(-1)!.lines.every((l) => l.drawn > 0.99)).toBe(true);
 });
 
 test("walking the whole talk quickly leaves every element at rest on the stylesheet", async ({ page }) => {

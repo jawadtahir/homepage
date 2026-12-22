@@ -1,6 +1,6 @@
 ---
 /**
- * Scene 7, the close: the four threads join into one line (7.1); thank you, with QR codes to
+ * Scene 7, the close: the strip's four threads fly down and join into one line (7.1); thank you, with QR codes to
  * the owner's public pages (7.2). The codes are rendered at build time as inline SVG markup
  * (no style attributes, so the CSP allows them); nothing is fetched. Dark modules on a light
  * tile: phone cameras often fail on inverted codes.
@@ -43,15 +43,73 @@ const codes = await Promise.all(
 
 <script>
   import { moves } from "../../scripts/talk/moves";
-  import { registerHook, unit } from "../../scripts/talk/presenter";
+  import { type Hook, registerHook, unit } from "../../scripts/talk/presenter";
+
+  type Beat = NonNullable<Parameters<Hook>[2]>;
+
+  /** Where on its join line each strip bar lands: the line's nearly straight start, in SVG units. */
+  const LANDING = 360;
+
+  /**
+   * The reverse of the title's fly-up: each strip bar flies down onto the start of its join line
+   * (0.1 s apart), then the line draws on from there and the bar hands off to it and fades. The
+   * strip stays shown while they fly (the stylesheet hides it on this scene). Returns when the
+   * last line has finished drawing.
+   */
+  function threadsFlyDown(beat: Beat, stage: Element, scene: Element, draw: (path: Element, at: number) => number) {
+    const strip = stage.querySelector<HTMLElement>(".strip");
+    if (!strip) return 0;
+    const labels = strip.querySelectorAll(".thread b");
+    beat.set(strip, { opacity: 1, transition: "none" }, 0);
+    beat.to(labels, { opacity: 0, duration: 0.3, ease: "power1.out" }, 0);
+    let end = 0;
+    strip.querySelectorAll<HTMLElement>(".thread").forEach((thread, i) => {
+      const bar = thread.querySelector("i");
+      const line = scene.querySelector<SVGPathElement>(`.join-line.${thread.dataset.thread}`);
+      const ctm = line?.getScreenCTM();
+      if (!bar || !line || !ctm) return;
+      const y = line.getPointAtLength(0).y;
+      const from = new DOMPoint(0, y).matrixTransform(ctm);
+      const to = new DOMPoint(LANDING, y).matrixTransform(ctm);
+      const box = bar.getBoundingClientRect();
+      const at = i * 0.1;
+      const landed = at + 1.2;
+      beat.to(
+        bar,
+        {
+          x: from.x - box.left,
+          y: from.y - (box.top + box.height / 2),
+          scaleX: (to.x - from.x) / box.width,
+          scaleY: (5 * ctm.a) / box.height, // the join line's stroke width, on screen
+          transformOrigin: "0% 50%",
+          duration: 1.2,
+          ease: "power3.inOut",
+        },
+        at,
+      );
+      end = Math.max(end, draw(line, landed));
+      beat.to(bar, { opacity: 0, duration: 0.4, ease: "power1.in" }, landed + 0.5);
+    });
+    // Back to the stylesheet, which hides the strip here; by now nothing of it shows.
+    beat.set([strip, ...labels, ...strip.querySelectorAll(".thread i")], { clearProps: "opacity,transform,transformOrigin,transition" }, end);
+    return end;
+  }
 
   registerHook("7", (scene, beatId, beat) => {
     if (!beat) return;
-    const m = moves(beat, unit(scene.closest(".stage")!));
+    const stage = scene.closest(".stage")!;
+    const m = moves(beat, unit(stage));
     if (beatId === "7.1") {
-      // The four threads run in and join into one.
-      m.draw(scene.querySelectorAll(".join-line"), 0.2, 1.8, 0.2);
-      m.rise(scene.querySelector(".close-joined"), 1.6);
+      // Only a forward step animates, so a played 7.1 always comes from the last slide, with the
+      // strip in place: its threads fly down and join into one line.
+      const DRAW = 1.4;
+      const drawn = threadsFlyDown(beat, stage, scene, (path, at) => {
+        // Hidden until its bar lands: an undrawn line still shows its round caps as dots.
+        beat.fromTo(path, { opacity: 0 }, { opacity: 1, duration: 0.01, clearProps: "opacity" }, at);
+        m.draw(path, at, DRAW);
+        return at + DRAW;
+      });
+      m.rise(scene.querySelector(".close-joined"), drawn - 0.4);
     }
     if (beatId === "7.2") {
       m.rise(scene.querySelector(".close-thanks h2"), 0.2);
