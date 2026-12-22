@@ -419,6 +419,14 @@ test("a journey leg draws itself while a plane flies it", async ({ page }) => {
   expect(new Set(xs.map(Math.round)).size, `plane x: ${xs.join(" ")}`).toBeGreaterThan(3);
 });
 
+test("the summary's lines are equal bullets", async ({ page }) => {
+  await openAt(page, "1.7");
+  const items = page.locator(".journey-summary li");
+  await expect(items).toHaveCount(2);
+  const looks = await items.evaluateAll((els) => els.map((el) => { const c = getComputedStyle(el); return `${c.fontSize} ${c.fontWeight} ${c.color}`; }));
+  expect(looks[1]).toBe(looks[0]);
+});
+
 test("the summary recolours the route in place, without redrawing it", async ({ page }) => {
   await openAt(page, "1.6");
   await page.waitForTimeout(2500);

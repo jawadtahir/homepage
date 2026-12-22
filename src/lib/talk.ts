@@ -33,7 +33,7 @@ export function sceneContent<C>(id: string): C {
 export interface JourneyContent {
   stops: { beat: string; city: string; heading: string; role: string; at: [number, number]; lines: string[] }[];
   legs: { beat: string; from: string; to: string; back?: boolean }[];
-  /** 1.7's lines: the headline, then the publications. */
+  /** 1.7's bullets, all alike: the years, then the publications. */
   summary: string[];
 }
 

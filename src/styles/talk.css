@@ -381,16 +381,19 @@ h2[data-now],
   content: "› ";
   color: var(--t-cloud);
 }
-.journey-summary p {
-  margin: 0;
-  font-size: calc(2.6 * var(--u));
+.journey-summary {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: calc(1 * var(--u));
+}
+.journey-summary li {
+  font-size: calc(2.4 * var(--u));
   font-weight: 600;
 }
-.journey-summary p + p {
-  margin-top: calc(0.8 * var(--u));
-  font-size: calc(1.7 * var(--u));
-  font-weight: 400;
-  color: var(--t-muted);
+.journey-summary li::before {
+  content: "› ";
+  color: var(--t-cloud);
 }
 
 /* ---- scene 2: daisytuner -------------------------------------------------------------- */

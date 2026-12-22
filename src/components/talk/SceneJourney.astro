@@ -64,9 +64,9 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
         <ul>{stop.lines.map((line) => <li>{line}</li>)}</ul>
       </article>
     ))}
-    <div class="journey-summary" data-on="1.7">
-      {summary.map((line) => <p>{line}</p>)}
-    </div>
+    <ul class="journey-summary" data-on="1.7">
+      {summary.map((line) => <li>{line}</li>)}
+    </ul>
   </div>
 </section>
 
@@ -132,7 +132,7 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
     if (!leg && beatId === "1.7") {
       // The summary: the route is already drawn, so the stylesheet only recolours it (a CSS
       // transition), then the lines rise.
-      m.rise(scene.querySelectorAll(".journey-summary p"), 0.6, 0.35);
+      m.rise(scene.querySelectorAll(".journey-summary li"), 0.6, 0.35);
     }
   });
 </script>
