@@ -1,6 +1,6 @@
 ---
 /**
- * Scene 7, the close: the three threads join into one line (7.1); thank you, with QR codes to
+ * Scene 7, the close: the four threads join into one line (7.1); thank you, with QR codes to
  * the owner's public pages (7.2). The codes are rendered at build time as inline SVG markup
  * (no style attributes, so the CSP allows them); nothing is fetched. Dark modules on a light
  * tile: phone cameras often fail on inverted codes.
@@ -22,7 +22,7 @@ const codes = await Promise.all(
   <div class="close-join" data-on="7.1">
     <svg class="joined" viewBox="0 0 1600 200" aria-hidden="true">
       {talk.threads.map((thread, i) => (
-        <path class={`join-line ${thread.id}`} d={`M0 ${40 + i * 60} C 500 ${40 + i * 60} 700 100 1000 100 H1600`} />
+        <path class={`join-line ${thread.id}`} d={`M0 ${25 + i * 50} C 500 ${25 + i * 50} 700 100 1000 100 H1600`} />
       ))}
     </svg>
     <p class="close-joined">{c.joined}</p>
@@ -49,7 +49,7 @@ const codes = await Promise.all(
     if (!beat) return;
     const m = moves(beat, unit(scene.closest(".stage")!));
     if (beatId === "7.1") {
-      // The three threads run in and join into one.
+      // The four threads run in and join into one.
       m.draw(scene.querySelectorAll(".join-line"), 0.2, 1.8, 0.2);
       m.rise(scene.querySelector(".close-joined"), 1.6);
     }

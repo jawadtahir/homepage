@@ -20,8 +20,9 @@ shared concerns, without naming their papers.
 
 - A presenter-paced page: each press of → (or a clicker) plays the next beat, like slide animations but
   smoother.
-- Three threads run through the talk and are visible in every scene: **reliable benchmarking** (blue),
-  **stream processing** (red), **cloud-native systems** (green).
+- Four threads run through the talk and are visible in every scene: **distributed systems** (red),
+  **performance benchmarking** (blue), **cloud-native systems** (green), **GenAI / ML** (purple
+  `#d2a8ff`). (Three threads until the owner's feedback of 2026-12-22.)
 - Every number on screen comes from a source the owner can defend (their papers, blog drafts, deck).
 - Works reliably on a live call: no network dependency after load, no step that can fail.
 
@@ -74,7 +75,7 @@ is deferred (see "Calls I made").
   PageDown/PageUp.
 - The URL hash tracks the position (`#4.5`), so a reload or a dropped call resumes at the same beat.
 - Going back shows the previous beat's end state instantly (no reverse animation).
-- Thread strip: three thin lines at the top of every scene after the title. A thread brightens and shows
+- Thread strip: four thin lines at the top of every scene after the title. A thread brightens and shows
   its label when the scene is about it; otherwise dim.
 - Small scene counter (e.g. `4 / 7`) in the corner.
 - `prefers-reduced-motion`: beats still advance, but each shows its end state without motion.
@@ -85,27 +86,35 @@ is deferred (see "Calls I made").
 Order: 0 Title · 1 Journey · 2 Daisytuner · 3 PGVal · 4 Config 2.0 callback · 5 Challenger 2.0 · 6 AIRel ·
 7 Close. (Earlier drafts numbered Config 2.0 as scene 5; the order below is the agreed one.)
 
-Thread lighting per scene: Journey stops as listed; Daisytuner = benchmarking + cloud-native; PGVal =
-benchmarking + stream processing; Config 2.0 = stream processing; Challenger = all three; AIRel =
-cloud-native (benchmark beat also lights benchmarking); Close = all three.
+Thread lighting per scene (owner, 2026-12-22): Journey stops as listed; Daisytuner = all four; PGVal =
+distributed systems + benchmarking + cloud-native; Config 2.0 = distributed systems + GenAI / ML;
+Challenger = distributed systems + benchmarking + cloud-native; AIRel = all four; Close = all four.
 
-### 0 · Title (5 beats)
-0.1 "Dr. Jawad Tahir" types in with a blinking cursor. 0.2 Subtitle: Software Engineer / Researcher ·
-distributed systems, cloud, ML. 0.3–0.5 The three threads draw in one by one, each like a live metric line
-in its colour. On leaving, they shrink into the thread strip.
+### 0 · Title (2 beats)
+0.1 "Dr. Jawad Tahir" types in behind a blinking cursor that moves with the letters; once the name is
+typed, the subtitle "Researcher / Engineer" rises. 0.2 The four threads draw in one after another on
+the same beat, each like a live metric line in its colour. On → to 1.1, each line flies up and shrinks
+into its bar of the thread strip, and the labels fade in, so the audience learns what the colours mean.
 
 ### 1 · Journey, latest first (7 beats)
 A dotted world map (reuse `src/data/flight-map.json` and `src/lib/flight-map.ts`; its frame covers
-Darmstadt, Munich, Toronto, New York and Lahore). A flight arc draws between stops; a card shows 2–3 lines.
-1.1 **Darmstadt · Daisytuner**: Distributed Systems Engineer; on-prem + GCP; benchmarking on every commit
-(benchmarking + cloud-native). 1.2 **Munich · TU Munich**: PhD, stream processing; taught Cloud
-Databases; ACM DEBS Grand Challenge co-chair 2021–2026 (benchmarking + stream processing).
-1.3 Side trip **New York · IBM Research**: Kubernetes scheduler benchmarking (benchmarking + cloud-native),
-then back. 1.4 Side trip **Toronto · U of Toronto**: exchange, TA Distributed Systems, pTA published there
-(stream processing + cloud-native), then back. 1.5 **Munich, earlier**: MS Computer Science (TUM); Intel,
-SWE on the PMIC of 5G modems, Intel Invention Discovery award (no thread). 1.6 **Lahore**: 4 years in
-industry; MS CS, LUMS; BS Comp. Eng., UET (no thread). 1.7 Zoom out, whole route glows: "10+ years ·
-research, industry, academia". The "120th most cited" claim is **not** shown.
+Darmstadt, Munich, Toronto, New York and Lahore). A flight arc draws between stops. The map names the
+city, so a card shows the organisation, the designation and 1–4 lines (owner, 2026-12-22).
+1.1 **Daisytuner**, Distributed Systems Engineer: cloud and on-prem infrastructure for reliable
+performance benchmarking; open-source LLMs deployed and tuned on local GPUs (all four threads).
+1.2 **TU Munich**, Scientific Researcher: PhD in fault-tolerant stream processing and cloud-native
+systems; taught Cloud Databases for five semesters; co-chair, ACM DEBS Grand Challenge, 2021–2026
+(distributed systems + benchmarking + cloud-native). 1.3 Side trip **IBM T.J. Watson Research Center**,
+Visiting Researcher: benchmarked Kubernetes schedulers to optimise gang scheduling of ML jobs (same
+three), then back. 1.4 Side trip **University of Toronto**, Visiting Graduate Student: selected for
+U of T's IVGS programme; TA, Distributed Systems; deployed pTA, a Kubernetes-based autograder, staff
+workload cut by at least 75 % (pTA paper, DataEd @ SIGMOD '23, evaluated at TUM and U of T)
+(distributed systems + benchmarking), then back. 1.5 **Munich, Pre-PhD**, Software Engineer, Intel:
+MS Computer Science (TUM); PMIC of 5G modems; Intel Invention Discovery Award (distributed systems +
+GenAI / ML). 1.6 **Lahore, early career**, Software Engineer, NETSOL: 4 years in industry; MS CS, LUMS;
+BS Comp. Eng., UET (no thread). 1.7 Whole route glows: "10+ years · research, industry, academia" and
+"9 papers at venues like VLDB, Middleware, DataEd and DEBS" (publications.yaml without the thesis);
+all four threads. The "120th most cited" claim is **not** shown.
 
 ### 2 · Daisytuner (7 beats)
 2.1 "A compiler that makes code faster": a loop nest rewrites itself (tiled, vectorised). 2.2 "Did the
@@ -164,8 +173,8 @@ setting equally); total time 17.6 → 15.4 → 14.9 → 14.0 min (−21 %), medi
 cloud edge ↔ home GPU workers; airel.jawadtahir.de. Static only; no switch to the live site.
 
 ### 7 · Close (2 beats)
-7.1 The thread strip slides into the middle and the three threads join into one line: reliable
-benchmarking · stream processing · cloud-native systems. 7.2 "Thank you." QR codes: GitHub
+7.1 The four threads join into one line: distributed systems · performance benchmarking ·
+cloud-native systems · GenAI / ML. 7.2 "Thank you." QR codes: GitHub
 (github.com/jawadtahir), Google Scholar (user 7bbJS58AAAAJ), homepage (jawadtahir.de). No Instagram.
 
 ## Left to the builder

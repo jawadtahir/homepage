@@ -29,7 +29,7 @@ test("→, Space and PageDown advance; ←, PageUp go back; Home restarts", asyn
   await openAt(page);
   await expect(page).toHaveURL(beatInUrl("0.1"));
   for (const key of ["ArrowRight", "Space", "PageDown"]) await page.keyboard.press(key);
-  await expect(page).toHaveURL(beatInUrl("0.4"));
+  await expect(page).toHaveURL(beatInUrl("1.2"));
   for (const key of ["ArrowLeft", "PageUp"]) await page.keyboard.press(key);
   await expect(page).toHaveURL(beatInUrl("0.2"));
   await page.keyboard.press("Home");
@@ -46,9 +46,9 @@ test("holding → never passes the last beat, ← never passes the first", async
 });
 
 test("a hash resumes at its beat, a bad hash starts at the beginning", async ({ page }) => {
-  await openAt(page, "0.4");
-  await expect(page.locator('[data-on="0.4"]').first()).toHaveAttribute("data-state", "on");
-  await expect(page.locator('[data-on="0.5"]').first()).toHaveAttribute("data-state", "off");
+  await openAt(page, "1.3");
+  await expect(page.locator('[data-on="1.3"]').first()).toHaveAttribute("data-state", "on");
+  await expect(page.locator('[data-on="1.4"]').first()).toHaveAttribute("data-state", "off");
   await page.goto(`${TALK}#nope`);
   await expect(page).toHaveURL(beatInUrl("0.1"));
 });
@@ -149,14 +149,57 @@ test("every beat lands in a built scene of its own", async ({ page }) => {
   for (const id of new Set(named)) expect(ids, `data attribute names beat ${id}`).toContain(id);
 });
 
-test("the title types the name, then three threads", async ({ page }) => {
+test("the title types the name and subtitle, then four threads", async ({ page }) => {
   await openAt(page, "0.1");
   await expect(page.locator(".scene[data-active] h1")).toHaveText("Dr. Jawad Tahir");
+  await expect(page.locator(".scene[data-active]").getByText("Researcher / Engineer")).toBeVisible();
   await expect(page.locator(".strip")).toBeHidden();
-  await openAt(page, "0.5");
-  for (const label of ["reliable benchmarking", "stream processing", "cloud-native systems"]) {
+  await openAt(page, "0.2");
+  for (const label of ["distributed systems", "performance benchmarking", "cloud-native systems", "GenAI / ML"]) {
     await expect(page.locator(".scene[data-active]").getByText(label)).toBeVisible();
   }
+});
+
+test("the cursor moves with the name as it types, and the subtitle follows the name", async ({ page }) => {
+  await page.goto(TALK);
+  const cursor = await sample(page, 900, `document.querySelector(".title-name .cursor").getBoundingClientRect().x`);
+  expect(new Set(cursor.map(Math.round)).size, `cursor x: ${cursor.join(" ")}`).toBeGreaterThan(5);
+  expect(cursor.at(-1)!).toBeGreaterThan(cursor[0] + 100);
+  // While the name is still typing, the subtitle is not there yet.
+  expect(Number(await page.evaluate(`getComputedStyle(document.querySelector(".title-sub")).opacity`))).toBeLessThan(0.1);
+  await expect.poll(() => page.evaluate(`Number(getComputedStyle(document.querySelector(".title-sub")).opacity)`), { timeout: 4000 }).toBe(1);
+});
+
+test("leaving the title, the four threads fly up into the strip", async ({ page }) => {
+  await openAt(page, "0.2");
+  await page.waitForTimeout(3500);
+  const bar = `document.querySelector('.strip .thread[data-thread="ai"] i')`;
+  const line = await page.evaluate(`document.querySelector('.metric[data-thread="ai"] path').getBoundingClientRect().top`);
+  await page.keyboard.press("ArrowRight");
+  const tops = await sample(page, 1600, `${bar}.getBoundingClientRect().top`);
+  const rest = Number(await page.evaluate(`${bar}.getBoundingClientRect().top`));
+  // It starts down where the title's line was and lands in the strip.
+  expect(tops[0], `tops: ${tops.join(" ")}`).toBeGreaterThan(rest + 0.5 * (Number(line) - rest));
+  expect(Math.abs(tops.at(-1)! - rest)).toBeLessThan(1);
+  expect(new Set(tops.map(Math.round)).size).toBeGreaterThan(5);
+});
+
+test("the four threads draw one after another on one beat", async ({ page }) => {
+  await openAt(page, "0.1");
+  await page.keyboard.press("ArrowRight");
+  const read = `[...document.querySelectorAll(".metric path")].map((p) => parseFloat(getComputedStyle(p).strokeDashoffset) || 0).join(",")`;
+  const frames = (await page.evaluate(
+    (read) => new Promise<string[]>((resolve) => {
+      const out: string[] = [];
+      const t0 = performance.now();
+      const tick = () => { out.push(new Function(`return ${read}`)()); performance.now() - t0 < 900 ? requestAnimationFrame(tick) : resolve(out); };
+      requestAnimationFrame(tick);
+    }),
+    read,
+  )).map((f) => f.split(",").map(Number));
+  expect(frames[0]).toHaveLength(4);
+  // Some frame shows the first thread already drawing while the last has not started.
+  expect(frames.some(([first, , , last]) => first < 0.9 && last > 0.99), frames.map((f) => f.join("/")).join(" ")).toBe(true);
 });
 
 test("no CSP violations and nothing from other sites", async ({ page, baseURL }) => {
@@ -170,7 +213,7 @@ test("no CSP violations and nothing from other sites", async ({ page, baseURL })
   await page.route("**/favicon.*", (route) => route.continue());
   await openAt(page);
   await page.waitForLoadState("networkidle"); // fonts too, so no request is cut off at the end
-  for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < 7; i++) await page.keyboard.press("ArrowRight");
   await expect(page).toHaveURL(beatInUrl("1.6"));
   expect(await cspViolations(page)).toEqual([]);
   expect(external).toEqual([]);
@@ -179,7 +222,7 @@ test("no CSP violations and nothing from other sites", async ({ page, baseURL })
 test("no accessibility violations", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
-  await openAt(page, "0.5");
+  await openAt(page, "0.2");
   await page.waitForTimeout(1500);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
@@ -191,15 +234,19 @@ test("each journey beat flies one leg and lights its threads", async ({ page }) 
   const scene = page.locator('.scene[data-scene="1"]');
   await expect(scene.locator('.leg[data-on="1.3"]')).toHaveAttribute("data-state", "on");
   await expect(scene.locator('.leg[data-on="1.4"]')).toHaveAttribute("data-state", "off");
-  await expect(scene.getByText("Kubernetes scheduler benchmarking")).toBeVisible();
-  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "bench cloud");
+  const card = scene.locator('.journey-card[data-on="1.3"]');
+  await expect(card.getByText("Visiting Researcher")).toBeVisible();
+  await expect(card.getByText(/gang scheduling/)).toBeVisible();
+  await expect(card).not.toContainText("New York");
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds bench cloud");
   await openAt(page, "1.5");
-  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "");
-  await expect(scene.getByText("Intel Invention Discovery award")).toBeVisible();
-  await expect(scene.getByText("Kubernetes scheduler benchmarking")).toBeHidden();
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds ai");
+  await expect(scene.getByText("Munich, Pre-PhD")).toBeVisible();
+  await expect(card).toBeHidden();
   await openAt(page, "1.7");
-  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "bench stream cloud");
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds bench cloud ai");
   await expect(scene.getByText("10+ years · research, industry, academia")).toBeVisible();
+  await expect(scene.getByText("9 papers at venues like VLDB, Middleware, DataEd and DEBS")).toBeVisible();
 });
 
 test("the daisytuner toggles are beats: → presses them, a click jumps", async ({ page }) => {
@@ -291,7 +338,7 @@ test("the callback shows the lab's paper, then Config 2.0's loop", async ({ page
   await expect(scene.getByText("Chen, Henning, Matteussi, Rabiser")).toBeVisible();
   await openAt(page, "4.5");
   for (const label of ["observe", "configure", "reward"]) await expect(scene.locator(".cfg-loop").getByText(label)).toBeVisible();
-  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "stream");
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds ai");
 });
 
 test("Challenger's old platform morphs into the new one, then the finish times", async ({ page }) => {
@@ -315,7 +362,7 @@ test("AIRel strikes the unsupported line, benchmarks its GPU, and links nowhere"
   await expect(scene.locator(".ai-ground .struck")).toHaveCount(1);
   await expect(scene.locator(".ai-ground .struck")).toBeVisible();
   await openAt(page, "6.6");
-  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "bench cloud");
+  await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds bench cloud ai");
   await expect(scene.getByText("17.6 min")).toBeVisible();
   await expect(scene.locator(".run-box")).toHaveCount(8);
   await openAt(page, "6.7");
@@ -326,7 +373,7 @@ test("AIRel strikes the unsupported line, benchmarks its GPU, and links nowhere"
 test("the close joins the threads and shows three QR codes, and the page names no e-mail", async ({ page }) => {
   const scene = page.locator('.scene[data-scene="7"]');
   await openAt(page, "7.1");
-  await expect(scene.getByText("reliable benchmarking · stream processing · cloud-native systems")).toBeVisible();
+  await expect(scene.getByText("distributed systems · performance benchmarking · cloud-native systems · GenAI / ML")).toBeVisible();
   await openAt(page, "7.2");
   await expect(scene.getByText("Thank you.")).toBeVisible();
   await expect(scene.locator("svg.qr")).toHaveCount(3);
@@ -347,6 +394,19 @@ test("a journey leg draws itself while a plane flies it", async ({ page }) => {
   expect(offsets.some((o) => o > 0.05 && o < 0.95), `offsets: ${offsets.join(" ")}`).toBe(true);
   const xs = await sample(page, 500, `document.querySelector(".journey-scene .plane").getBoundingClientRect().x`);
   expect(new Set(xs.map(Math.round)).size, `plane x: ${xs.join(" ")}`).toBeGreaterThan(3);
+});
+
+test("the summary recolours the route in place, without redrawing it", async ({ page }) => {
+  await openAt(page, "1.6");
+  await page.waitForTimeout(2500);
+  await page.keyboard.press("ArrowRight");
+  const leg = `document.querySelector('.leg[data-on="1.3"] .leg-out')`;
+  const offsets = await sample(page, 900, `parseFloat(getComputedStyle(${leg}).strokeDashoffset) || 0`);
+  expect(Math.max(...offsets), `offsets: ${offsets.join(" ")}`).toBeLessThan(0.01);
+  // The colour changes gradually, from white to green.
+  const greens = await sample(page, 700, `Number(getComputedStyle(${leg}).stroke.match(/\\d+/g)[0])`);
+  await expect.poll(() => page.evaluate(`getComputedStyle(${leg}).stroke`)).toBe("rgb(63, 185, 80)");
+  expect(greens.length).toBeGreaterThan(0);
 });
 
 test("the failure-cost bars grow and their seconds count up to the exact value", async ({ page }) => {

@@ -2,7 +2,10 @@
 /**
  * Scene 1, the journey, latest first: on the dotted world map (src/data/flight-map.json), each
  * beat flies one leg (a side trip flies out and back, dashed on the way home), pings its city and
- * shows its card; 1.7 lights the whole route and sums it up. The map's frame holds every stop,
+ * shows its card (the organisation, the designation, what was done there: the city is on the
+ * map, so the card does not repeat it); 1.7 recolours the whole route in place and sums it up. Arriving
+ * from the title, the title's four thread lines fly up into the thread strip, so the audience
+ * sees what the strip's colours stand for. The map's frame holds every stop,
  * so there is no camera move (the design's simpler option, chosen for time).
  */
 import { arc, land, mapSize, project } from "../../lib/flight-map";
@@ -57,21 +60,59 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
     {stops.map((stop, i) => (
       <article class="journey-card" data-on={stop.beat} data-off={nextBeat(i)}>
         <h2>{stop.heading}</h2>
+        <p class="journey-role">{stop.role}</p>
         <ul>{stop.lines.map((line) => <li>{line}</li>)}</ul>
       </article>
     ))}
-    <p class="journey-summary" data-on="1.7">{summary}</p>
+    <div class="journey-summary" data-on="1.7">
+      {summary.map((line) => <p>{line}</p>)}
+    </div>
   </div>
 </section>
 
 <script>
   import { moves } from "../../scripts/talk/moves";
-  import { registerHook, unit } from "../../scripts/talk/presenter";
+  import { type Hook, registerHook, unit } from "../../scripts/talk/presenter";
 
+  type Beat = NonNullable<Parameters<Hook>[2]>;
   const FLY = 1.4;
+
+  /**
+   * Each bar of the thread strip starts where the title drew its thread and flies up into its
+   * slot, shrinking to fit; its label fades in as it lands. The title scene is fading out but
+   * still laid out (visibility only), so its lines can be measured.
+   */
+  function threadsFlyUp(beat: Beat, stage: Element) {
+    stage.querySelectorAll<HTMLElement>(".strip .thread").forEach((thread, i) => {
+      const bar = thread.querySelector("i");
+      const line = stage.querySelector(`.metric[data-thread="${thread.dataset.thread}"] path`);
+      if (!bar || !line) return;
+      const from = line.getBoundingClientRect();
+      const to = bar.getBoundingClientRect();
+      const at = i * 0.1;
+      beat.from(
+        bar,
+        {
+          x: from.left - to.left,
+          y: from.top + from.height / 2 - (to.top + to.height / 2),
+          scaleX: from.width / to.width,
+          transformOrigin: "0% 50%",
+          duration: 1.2,
+          ease: "power3.inOut",
+          clearProps: "transform",
+        },
+        at,
+      );
+      beat.from(thread.querySelector("b"), { opacity: 0, duration: 0.5, clearProps: "opacity" }, at + 1.0);
+    });
+  }
+
   registerHook("1", (scene, beatId, beat) => {
     if (!beat) return;
-    const m = moves(beat, unit(scene.closest(".stage")!));
+    const stage = scene.closest(".stage")!;
+    const m = moves(beat, unit(stage));
+    // Only a forward step animates, so a played 1.1 always comes from the title.
+    if (beatId === "1.1") threadsFlyUp(beat, stage);
     const plane = scene.querySelector(".plane");
     const leg = scene.querySelector(`.leg[data-on="${beatId}"]`);
     let landed = 0.3;
@@ -89,9 +130,9 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
     m.pop(scene.querySelectorAll(`.city[data-on="${beatId}"]`), landed - 0.1, 0.12, 0.2);
     m.slide(scene.querySelectorAll(`.journey-card[data-on="${beatId}"]`), 0.35, 4);
     if (!leg && beatId === "1.7") {
-      // The summary: the whole route lights up again, oldest leg last, then the line rises.
-      m.draw(scene.querySelectorAll(".leg-out"), 0.1, 1.0, 0.12);
-      m.rise(scene.querySelector(".journey-summary"), 0.9);
+      // The summary: the route is already drawn, so the stylesheet only recolours it (a CSS
+      // transition), then the lines rise.
+      m.rise(scene.querySelectorAll(".journey-summary p"), 0.6, 0.35);
     }
   });
 </script>

@@ -6,8 +6,8 @@
  * A beat id is "<scene>.<n>", optionally with a letter for a live button's step ("3.5b").
  */
 
-/** The three threads of the talk: reliable benchmarking, stream processing, cloud-native systems. */
-export type ThreadId = "bench" | "stream" | "cloud";
+/** The four threads of the talk: distributed systems, performance benchmarking, cloud-native systems, GenAI / ML. */
+export type ThreadId = "ds" | "bench" | "cloud" | "ai";
 
 export interface TalkBeat {
   id: string;

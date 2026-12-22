@@ -1,65 +1,85 @@
 # The talk at /jku (JKU/Dynatrace Co-Innovation Lab call): every word and number it shows.
 # Design: docs/superpowers/specs/2026-12-21-jku-talk-design.md. No invented numbers; nothing
-# put in anyone's mouth. Each scene: id, title, threads lit (bench, stream, cloud), beats
+# put in anyone's mouth. Each scene: id, title, threads lit (ds, bench, cloud, ai), beats
 # (id, optional threads overriding the scene's) and content (read by its component in
 # src/components/talk/). Keep beat ids in sync with the components' data-on attributes.
 
 threads:
-  - { id: bench, label: reliable benchmarking }
-  - { id: stream, label: stream processing }
+  - { id: ds, label: distributed systems }
+  - { id: bench, label: performance benchmarking }
   - { id: cloud, label: cloud-native systems }
+  - { id: ai, label: GenAI / ML }
 
 scenes:
   - id: "0"
     title: Dr. Jawad Tahir
     threads: []
-    beats: [{ id: "0.1" }, { id: "0.2" }, { id: "0.3" }, { id: "0.4" }, { id: "0.5" }]
+    # 0.1 types the name, then the subtitle rises; 0.2 draws the four threads one after another.
+    beats: [{ id: "0.1" }, { id: "0.2" }]
     content:
       name: Dr. Jawad Tahir
-      subtitle: Software Engineer / Researcher · distributed systems, cloud, ML
+      subtitle: Researcher / Engineer
 
   - id: "1"
     title: Journey
     threads: []
     beats:
-      - { id: "1.1", threads: [bench, cloud] }
-      - { id: "1.2", threads: [bench, stream] }
-      - { id: "1.3", threads: [bench, cloud] }
-      - { id: "1.4", threads: [stream, cloud] }
-      - { id: "1.5", threads: [] }
+      - { id: "1.1", threads: [ds, bench, cloud, ai] }
+      - { id: "1.2", threads: [ds, bench, cloud] }
+      - { id: "1.3", threads: [ds, bench, cloud] }
+      - { id: "1.4", threads: [ds, bench] }
+      - { id: "1.5", threads: [ds, ai] }
       - { id: "1.6", threads: [] }
-      - { id: "1.7", threads: [bench, stream, cloud] }
+      - { id: "1.7", threads: [ds, bench, cloud, ai] }
     content:
       # Latest first. Coordinates [latitude, longitude]; the map's frame (flight-map.json) holds them all.
+      # The map names the city, so a heading is the organisation and `role` the designation.
       stops:
         - beat: "1.1"
           city: Darmstadt
-          heading: Darmstadt · Daisytuner
+          heading: Daisytuner
+          role: Distributed Systems Engineer
           at: [49.87, 8.65]
-          lines: [Distributed Systems Engineer, on-prem + GCP, benchmarking on every commit]
+          lines:
+            - Built cloud and on-prem infrastructure for reliable performance benchmarking
+            - Deployed and tuned open-source LLMs on local GPU infrastructure
         - beat: "1.2"
           city: Munich
-          heading: Munich · TU Munich
+          heading: TU Munich
+          role: Scientific Researcher
           at: [48.14, 11.58]
-          lines: ["PhD, stream processing", taught Cloud Databases, ACM DEBS Grand Challenge co-chair 2021–2026]
+          lines:
+            - "PhD: fault-tolerant stream processing and cloud-native systems"
+            - Taught Cloud Databases for five semesters
+            - "Co-chair, ACM DEBS Grand Challenge, 2021–2026"
         - beat: "1.3"
           city: New York
-          heading: New York · IBM Research
+          heading: IBM T.J. Watson Research Center
+          role: Visiting Researcher
           at: [40.71, -74.0]
-          lines: [Kubernetes scheduler benchmarking]
+          lines:
+            - Benchmarked Kubernetes schedulers to optimise gang scheduling of ML jobs
         - beat: "1.4"
           city: Toronto
-          heading: Toronto · U of Toronto
+          heading: University of Toronto
+          role: Visiting Graduate Student
           at: [43.65, -79.38]
-          lines: [exchange, "TA, Distributed Systems", pTA published]
+          # pTA numbers: Tahir et al., DataEd '23 (doi 10.1145/3596673.3596975), evaluated at TUM and U of T.
+          lines:
+            - Selected for U of T's IVGS programme to research and collaborate
+            - "TA, Distributed Systems"
+            - "Deployed pTA, a Kubernetes-based autograder: staff workload cut by at least 75 %"
+            - "Published at DataEd @ SIGMOD '23"
         - beat: "1.5"
           city: Munich
-          heading: Munich, earlier
+          heading: Munich, Pre-PhD
+          role: Software Engineer, Intel
           at: [48.14, 11.58]
-          lines: ["MS Computer Science, TUM", "Intel: SWE, PMIC of 5G modems", Intel Invention Discovery award]
+          lines: ["MS Computer Science, TUM", "Intel: PMIC of 5G modems", Intel Invention Discovery Award]
         - beat: "1.6"
           city: Lahore
-          heading: Lahore
+          heading: Lahore, early career
+          role: Software Engineer, NETSOL
           at: [31.55, 74.34]
           lines: [4 years in industry, "MS CS, LUMS", "BS Comp. Eng., UET"]
       legs:
@@ -67,11 +87,14 @@ scenes:
         - { beat: "1.3", from: Munich, to: New York, back: true }
         - { beat: "1.4", from: Munich, to: Toronto, back: true }
         - { beat: "1.6", from: Munich, to: Lahore }
-      summary: 10+ years · research, industry, academia
+      # 9 papers: src/data/publications.yaml lists 10 entries, one of them the PhD thesis.
+      summary:
+        - 10+ years · research, industry, academia
+        - 9 papers at venues like VLDB, Middleware, DataEd and DEBS
 
   - id: "2"
     title: Daisytuner
-    threads: [bench, cloud]
+    threads: [ds, bench, cloud, ai]
     beats: [{ id: "2.1" }, { id: "2.2" }, { id: "2.3" }, { id: "2.4" }, { id: "2.5" }, { id: "2.6" }, { id: "2.7" }]
     content:
       headings:
@@ -103,7 +126,7 @@ scenes:
 
   - id: "3"
     title: PGVal · VLDB '25
-    threads: [bench, stream]
+    threads: [ds, bench, cloud]
     beats:
       - { id: "3.1" }
       - { id: "3.2" }
@@ -170,7 +193,7 @@ scenes:
 
   - id: "4"
     title: Config 2.0
-    threads: [stream]
+    threads: [ds, ai]
     beats: [{ id: "4.1" }, { id: "4.2" }, { id: "4.3" }, { id: "4.4" }, { id: "4.5" }]
     # The one explicit callback to the lab. Paraphrased, never quoted: no quote marks anywhere.
     # Spoken only, not shown: at 4.4 "great to see it published"; at 4.5 "maybe an avenue we
@@ -201,7 +224,7 @@ scenes:
 
   - id: "5"
     title: Challenger 2.0
-    threads: [bench, stream, cloud]
+    threads: [ds, bench, cloud]
     beats: [{ id: "5.1" }, { id: "5.2" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
     # Source: Tahir, Baili, Svaral et al., DEBS '24; finish times from the intro deck, slide 6.
     content:
@@ -232,14 +255,14 @@ scenes:
 
   - id: "6"
     title: AIRel
-    threads: [cloud]
+    threads: [ds, bench, cloud, ai]
     beats:
       - { id: "6.1" }
       - { id: "6.2" }
       - { id: "6.3" }
       - { id: "6.4" }
       - { id: "6.5" }
-      - { id: "6.6", threads: [bench, cloud] }
+      - { id: "6.6" }
       - { id: "6.7" }
     # Where I am heading: GenAI. Static only, no switch to the live site. The benchmark (6.6) is
     # from drafts/local-llm-benchmark-post.md: summarising 68 code files, two runs per setting.
@@ -282,10 +305,10 @@ scenes:
 
   - id: "7"
     title: Thank you
-    threads: [bench, stream, cloud]
+    threads: [ds, bench, cloud, ai]
     beats: [{ id: "7.1" }, { id: "7.2" }]
     content:
-      joined: reliable benchmarking · stream processing · cloud-native systems
+      joined: distributed systems · performance benchmarking · cloud-native systems · GenAI / ML
       thanks: Thank you.
       # Public pages only: no e-mail, no Instagram.
       links:

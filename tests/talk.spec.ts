@@ -6,7 +6,7 @@ import { type AirelContent, type CloseContent, type ChallengerContent, type Conf
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
-  { id: "3", title: "P", threads: ["bench", "stream"], beats: [{ id: "3.5a" }, { id: "3.5b", threads: ["stream"] }], content: {} },
+  { id: "3", title: "P", threads: ["ds", "bench"], beats: [{ id: "3.5a" }, { id: "3.5b", threads: ["ds"] }], content: {} },
 ] as TalkScene[];
 
 test("beatIds lists every beat in talk order", () => {
@@ -34,24 +34,51 @@ test("isShown honours on and off", () => {
 });
 
 test("litThreads uses the beat's threads, else the scene's", () => {
-  expect(litThreads(scenes, "3.5a")).toEqual(["bench", "stream"]);
-  expect(litThreads(scenes, "3.5b")).toEqual(["stream"]);
+  expect(litThreads(scenes, "3.5a")).toEqual(["ds", "bench"]);
+  expect(litThreads(scenes, "3.5b")).toEqual(["ds"]);
 });
 
 test("the real talk has the agreed scenes and beats", () => {
   expect(talk.scenes.map((s) => s.id)).toEqual(["0", "1", "2", "3", "4", "5", "6", "7"]);
-  expect(talk.scenes.map((s) => s.beats.length)).toEqual([5, 7, 7, 10, 5, 6, 7, 2]);
+  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 7, 10, 5, 6, 7, 2]);
   expect(beatIds(talk.scenes)).toContain("3.5b");
-  expect(talk.threads.map((t) => t.label)).toEqual(["reliable benchmarking", "stream processing", "cloud-native systems"]);
+  expect(talk.threads.map((t) => t.label)).toEqual(["distributed systems", "performance benchmarking", "cloud-native systems", "GenAI / ML"]);
+});
+
+test("each scene lights the threads the owner chose", () => {
+  const all = ["ds", "bench", "cloud", "ai"];
+  const lit = (id: string) => litThreads(talk.scenes, id);
+  expect(["1.1", "1.7", "2.1", "6.1", "6.6", "7.1"].map(lit)).toEqual(Array(6).fill(all));
+  for (const id of ["1.2", "1.3", "3.1", "5.1"]) expect(lit(id), id).toEqual(["ds", "bench", "cloud"]);
+  expect(lit("1.4")).toEqual(["ds", "bench"]);
+  expect(lit("1.5")).toEqual(["ds", "ai"]);
+  expect(lit("4.1")).toEqual(["ds", "ai"]);
+});
+
+test("the title's subtitle and threads", () => {
+  expect(sceneContent<{ subtitle: string }>("0").subtitle).toBe("Researcher / Engineer");
 });
 
 test("journey data is latest first and makes no ranking claim", () => {
   const content = sceneContent<JourneyContent>("1");
   expect(content.stops.map((s) => s.city)).toEqual(["Darmstadt", "Munich", "New York", "Toronto", "Munich", "Lahore"]);
   expect(content.stops.map((s) => s.beat)).toEqual(["1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]);
-  expect(content.summary).toBe("10+ years · research, industry, academia");
+  // 9 papers: publications.yaml lists 10 entries, one of them the PhD thesis.
+  expect(content.summary).toEqual(["10+ years · research, industry, academia", "9 papers at venues like VLDB, Middleware, DataEd and DEBS"]);
   expect(JSON.stringify(content)).not.toMatch(/120th|cited/);
-  expect(content.stops[1].lines).toContain("ACM DEBS Grand Challenge co-chair 2021–2026");
+  expect(content.stops.map((s) => [s.heading, s.role])).toEqual([
+    ["Daisytuner", "Distributed Systems Engineer"],
+    ["TU Munich", "Scientific Researcher"],
+    ["IBM T.J. Watson Research Center", "Visiting Researcher"],
+    ["University of Toronto", "Visiting Graduate Student"],
+    ["Munich, Pre-PhD", "Software Engineer, Intel"],
+    ["Lahore, early career", "Software Engineer, NETSOL"],
+  ]);
+  // The city is on the map, so no card opens with it but the pre-PhD and Lahore ones (no single employer).
+  for (const stop of content.stops.slice(0, 4)) expect(stop.heading.startsWith(stop.city), stop.heading).toBe(false);
+  expect(content.stops[1].lines).toContain("Co-chair, ACM DEBS Grand Challenge, 2021–2026");
+  // pTA's numbers are from its paper (DataEd '23): staff workload −75 % across TUM and Toronto.
+  expect(content.stops[3].lines.join(" ")).toMatch(/at least 75 %/);
   expect(content.legs.map((l) => `${l.beat} ${l.from}→${l.to}${l.back ? " and back" : ""}`)).toEqual([
     "1.2 Darmstadt→Munich", "1.3 Munich→New York and back", "1.4 Munich→Toronto and back", "1.6 Munich→Lahore",
   ]);
@@ -149,6 +176,6 @@ test("the close links to GitHub, Scholar and the homepage, and the talk names no
     { label: "Google Scholar", url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" },
     { label: "Homepage", url: "https://jawadtahir.de" },
   ]);
-  expect(content.joined).toBe("reliable benchmarking · stream processing · cloud-native systems");
+  expect(content.joined).toBe("distributed systems · performance benchmarking · cloud-native systems · GenAI / ML");
   expect(JSON.stringify(talk)).not.toMatch(/instagram|@gmail|mailto|120th/i);
 });

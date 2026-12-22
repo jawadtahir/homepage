@@ -26,11 +26,15 @@ export function sceneContent<C>(id: string): C {
   return scene.content as C;
 }
 
-/** Scene 1: the journey, latest first. A side trip (`back`) flies out and returns. */
+/**
+ * Scene 1: the journey, latest first. A side trip (`back`) flies out and returns. The map names
+ * the city, so a card's heading is the organisation and its role line the designation.
+ */
 export interface JourneyContent {
-  stops: { beat: string; city: string; heading: string; at: [number, number]; lines: string[] }[];
+  stops: { beat: string; city: string; heading: string; role: string; at: [number, number]; lines: string[] }[];
   legs: { beat: string; from: string; to: string; back?: boolean }[];
-  summary: string;
+  /** 1.7's lines: the headline, then the publications. */
+  summary: string[];
 }
 
 /** Scene 2: Daisytuner. The noise chart is an illustration: no numbers anywhere but the code. */
@@ -103,7 +107,7 @@ export interface AirelContent {
   url: string;
 }
 
-/** Scene 7: the close. The three threads join; QR codes to the owner's public pages. No e-mail. */
+/** Scene 7: the close. The four threads join; QR codes to the owner's public pages. No e-mail. */
 export interface CloseContent {
   joined: string;
   thanks: string;

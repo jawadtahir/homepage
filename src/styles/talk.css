@@ -15,8 +15,11 @@
   --t-ink: #e6edf3;
   --t-muted: #8b949e;
   --t-bench: #58a6ff;
-  --t-stream: #ff7b72;
+  --t-ds: #ff7b72;
   --t-cloud: #3fb950;
+  --t-ai: #d2a8ff;
+  /* The scenes' red for failures, latency and gaps: the distributed-systems thread's colour. */
+  --t-stream: var(--t-ds);
   --t-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --t-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-dur: 0.6s;
@@ -117,7 +120,7 @@ h2[data-now],
   left: calc(6 * var(--u));
   right: calc(6 * var(--u));
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: calc(1.5 * var(--u));
   z-index: 2;
   transition: opacity var(--t-dur);
@@ -134,8 +137,9 @@ h2[data-now],
   opacity: 0.28;
   transition: opacity var(--t-dur);
 }
-.thread[data-thread="stream"] { --c: var(--t-stream); }
+.thread[data-thread="ds"] { --c: var(--t-ds); }
 .thread[data-thread="cloud"] { --c: var(--t-cloud); }
+.thread[data-thread="ai"] { --c: var(--t-ai); }
 .thread i {
   display: block;
   height: calc(0.22 * var(--u));
@@ -151,18 +155,21 @@ h2[data-now],
   transition: opacity var(--t-dur);
 }
 .strip[data-lit~="bench"] .thread[data-thread="bench"],
-.strip[data-lit~="stream"] .thread[data-thread="stream"],
-.strip[data-lit~="cloud"] .thread[data-thread="cloud"] {
+.strip[data-lit~="ds"] .thread[data-thread="ds"],
+.strip[data-lit~="cloud"] .thread[data-thread="cloud"],
+.strip[data-lit~="ai"] .thread[data-thread="ai"] {
   opacity: 1;
 }
 .strip[data-lit~="bench"] .thread[data-thread="bench"] i,
-.strip[data-lit~="stream"] .thread[data-thread="stream"] i,
-.strip[data-lit~="cloud"] .thread[data-thread="cloud"] i {
+.strip[data-lit~="ds"] .thread[data-thread="ds"] i,
+.strip[data-lit~="cloud"] .thread[data-thread="cloud"] i,
+.strip[data-lit~="ai"] .thread[data-thread="ai"] i {
   box-shadow: 0 0 calc(0.8 * var(--u)) var(--c);
 }
 .strip[data-lit~="bench"] .thread[data-thread="bench"] b,
-.strip[data-lit~="stream"] .thread[data-thread="stream"] b,
-.strip[data-lit~="cloud"] .thread[data-thread="cloud"] b {
+.strip[data-lit~="ds"] .thread[data-thread="ds"] b,
+.strip[data-lit~="cloud"] .thread[data-thread="cloud"] b,
+.strip[data-lit~="ai"] .thread[data-thread="ai"] b {
   opacity: 1;
 }
 
@@ -202,8 +209,7 @@ h2[data-now],
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.title-name::after {
-  content: "";
+.title-name .cursor {
   display: inline-block;
   width: 0.55em;
   height: 0.9em;
@@ -212,8 +218,9 @@ h2[data-now],
   background: var(--t-cloud);
   animation: blink 1.1s steps(1) infinite;
 }
+/* A letter not yet typed takes no space, so the cursor follows the typing. */
 .title-name .tw.is-hidden {
-  visibility: hidden;
+  display: none;
 }
 @keyframes blink {
   50% { opacity: 0; }
@@ -230,8 +237,9 @@ h2[data-now],
 .metric {
   --c: var(--t-bench);
 }
-.metric[data-thread="stream"] { --c: var(--t-stream); }
+.metric[data-thread="ds"] { --c: var(--t-ds); }
 .metric[data-thread="cloud"] { --c: var(--t-cloud); }
+.metric[data-thread="ai"] { --c: var(--t-ai); }
 .metric path {
   fill: none;
   stroke: var(--c);
@@ -256,6 +264,8 @@ h2[data-now],
 }
 .journey-map {
   width: 100%;
+  /* In stage units, so a wide screen does not grow the map and push the card off the stage. */
+  max-height: calc(24 * var(--u));
   overflow: visible;
 }
 .journey-map .land {
@@ -269,6 +279,8 @@ h2[data-now],
   stroke: var(--t-ink);
   stroke-width: 2.4;
   stroke-linecap: round;
+  /* 1.7 recolours the drawn route rather than drawing it again. */
+  transition: stroke 0.9s var(--t-ease), filter 0.9s var(--t-ease);
 }
 .leg .leg-back {
   stroke: var(--t-muted);
@@ -321,16 +333,21 @@ h2[data-now],
   margin: 0;
 }
 .journey-card h2 {
-  margin: 0 0 calc(0.8 * var(--u));
+  margin: 0 0 calc(0.3 * var(--u));
   font-size: calc(2.2 * var(--u));
+}
+.journey-role {
+  margin: 0 0 calc(0.8 * var(--u));
+  font-size: calc(1.5 * var(--u));
+  color: var(--t-cloud);
+  letter-spacing: 0.02em;
 }
 .journey-card ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(0.6 * var(--u)) calc(2.4 * var(--u));
+  display: grid;
+  gap: calc(0.4 * var(--u));
   font-size: calc(1.5 * var(--u));
   color: var(--t-ink);
 }
@@ -338,9 +355,16 @@ h2[data-now],
   content: "› ";
   color: var(--t-cloud);
 }
-.journey-summary {
+.journey-summary p {
+  margin: 0;
   font-size: calc(2.6 * var(--u));
   font-weight: 600;
+}
+.journey-summary p + p {
+  margin-top: calc(0.8 * var(--u));
+  font-size: calc(1.7 * var(--u));
+  font-weight: 400;
+  color: var(--t-muted);
 }
 
 /* ---- scene 2: daisytuner -------------------------------------------------------------- */
@@ -1433,8 +1457,9 @@ h2[data-now],
   stroke-linecap: round;
 }
 .join-line.bench { stroke: var(--t-bench); filter: drop-shadow(0 0 6px var(--t-bench)); }
-.join-line.stream { stroke: var(--t-stream); filter: drop-shadow(0 0 6px var(--t-stream)); }
+.join-line.ds { stroke: var(--t-ds); filter: drop-shadow(0 0 6px var(--t-ds)); }
 .join-line.cloud { stroke: var(--t-cloud); filter: drop-shadow(0 0 6px var(--t-cloud)); }
+.join-line.ai { stroke: var(--t-ai); filter: drop-shadow(0 0 6px var(--t-ai)); }
 .close-joined {
   margin: calc(1 * var(--u)) 0 0;
   font-size: calc(1.8 * var(--u));
