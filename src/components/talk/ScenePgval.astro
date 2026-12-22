@@ -187,7 +187,11 @@ const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
       </div>
 
       <div class="pg-cards" data-on="3.8">
-        {c.cards.map((card) => <article>{card}</article>)}
+        {c.cards.map((card) => {
+          // A link wraps only after its last "/", so a name like DSPF-BM never splits at its hyphen.
+          const cut = /^\S+\/\S+$/.test(card) ? card.lastIndexOf("/") + 1 : 0;
+          return cut ? <article>{card.slice(0, cut)}<wbr /><span class="nobreak">{card.slice(cut)}</span></article> : <article>{card}</article>;
+        })}
       </div>
     </div>
   </div>

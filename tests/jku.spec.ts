@@ -585,6 +585,28 @@ test("3.6–3.8 build one screen under one heading: reliability, then failure co
   for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) expect(meets(boxes[a], boxes[b]), `${parts[a]} and ${parts[b]}`).toBe(false);
 });
 
+for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080]]) {
+  test(`3.8: the repo name DSPF-BM stays on one line at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openAt(page, "3.8");
+    const card = page.locator(".pg-cards article").filter({ hasText: "DSPF-BM" });
+    const lines = await card.evaluate((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const at = node.textContent!.indexOf("DSPF-BM");
+        if (at < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + "DSPF-BM".length);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      }
+      return -1;
+    });
+    expect(lines).toBe(1);
+    expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+}
+
 test("the PGVal failure-cost bars scale with the seconds", async ({ page }) => {
   await openAt(page, "3.7");
   const width = async (system: string) => (await page.locator(`.cost-bar[data-system="${system}"]`).boundingBox())!.width;

@@ -944,6 +944,9 @@ h2[data-now],
   background: var(--t-panel);
   font-size: calc(1.6 * var(--u));
 }
+.pg-cards .nobreak {
+  white-space: nowrap;
+}
 .pg-cards article:last-child {
   border-color: var(--t-bench);
   color: var(--t-bench);
