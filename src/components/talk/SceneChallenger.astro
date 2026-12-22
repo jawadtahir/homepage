@@ -2,8 +2,8 @@
 /**
  * Scene 5, Challenger 2.0 (DEBS '24): the Grand Challenge (5.1); the old platform and its pains
  * (5.2) turn into the new one in place, slot by slot, and a job YAML deploys a solution (5.3);
- * faults are injected into the running solutions (5.4); finish times, VM vs container (5.5); what
- * it brought (5.6). Distributed systems, benchmarking and cloud-native lit throughout.
+ * faults are injected into the running solutions (5.4); finish times, VM vs container (5.5), with
+ * what it brought rising in a row under them (5.6), one screen. Distributed systems, benchmarking and cloud-native lit throughout.
  */
 import { type ChallengerContent, sceneContent } from "../../lib/talk";
 
@@ -89,8 +89,9 @@ const teams = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 2) * 70, y: 40
       <pre class="ch-yaml" data-on="5.3">{c.new.yaml}</pre>
     </div>
 
-    <div class="ch-panel ch-finish" data-on="5.5" data-off="5.6">
-      <svg viewBox="0 0 1300 420" role="img" aria-label={`Finish time in seconds, VM vs container: ${c.finish.map((f) => `${f.cores} cores ${f.vm} vs ${f.container}`).join("; ")}`}>
+    <!-- 5.5 and 5.6 share one screen: the chart grows, then the outcomes rise in a row under it. -->
+    <div class="ch-panel ch-finish" data-on="5.5">
+      <svg viewBox="0 0 1300 420" preserveAspectRatio="xMinYMin meet" role="img" aria-label={`Finish time in seconds, VM vs container: ${c.finish.map((f) => `${f.cores} cores ${f.vm} vs ${f.container}`).join("; ")}`}>
         <line class="axis" x1="20" y1={CHART.base} x2="1280" y2={CHART.base} />
         {c.finish.map((row, i) => {
           const x = 60 + i * CHART.groupW;
@@ -111,11 +112,10 @@ const teams = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 2) * 70, y: 40
           <rect class="swatch container" x="1110" y="10" width="28" height="28" rx="4" /><text x="1150" y="33">container</text>
         </g>
       </svg>
+      <ul class="ch-outcomes" data-on="5.6">
+        {c.outcomes.map((outcome) => <li>{outcome}</li>)}
+      </ul>
     </div>
-
-    <ul class="ch-panel ch-outcomes" data-on="5.6">
-      {c.outcomes.map((outcome) => <li>{outcome}</li>)}
-    </ul>
   </div>
 </section>
 

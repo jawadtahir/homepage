@@ -642,6 +642,40 @@ test("Challenger's old platform morphs into the new one, then the finish times",
   expect(tallest.id).toBe("vm-1");
 });
 
+for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080], [2560, 1080]]) {
+  test(`5.5–5.6 build one screen under one heading at ${width}x${height}: the finish times, then the outcomes below`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const scene = page.locator('.scene[data-scene="5"]');
+    const chart = scene.locator(".ch-finish svg");
+    const outcomes = scene.locator(".ch-outcomes");
+    for (const beat of ["5.5", "5.6"]) {
+      await openAt(page, beat);
+      await expect(scene.locator("h2:visible")).toHaveText(["Finish time and what it brought"]);
+      await expect(chart).toBeVisible();
+      if (beat === "5.5") await expect(outcomes).toBeHidden();
+      else await expect(outcomes).toBeVisible();
+    }
+    // On 5.6: the outcomes sit in one row under the chart, and all of it fits on the screen.
+    // The chart as drawn (its box can be taller than its drawing): down to the core counts.
+    const drawn = await scene.locator(".ch-finish .cores").evaluateAll((els) => Math.max(...els.map((el) => el.getBoundingClientRect().bottom)));
+    const c = { ...(await chart.boundingBox())!, height: 0 };
+    c.y = drawn;
+    // The slide's text margins: as wide as the thread strip.
+    const area = (await page.locator(".strip").boundingBox())!;
+    const items = await Promise.all((await outcomes.locator("li").all()).map(async (li) => (await li.boundingBox())!));
+    expect(items).toHaveLength(2);
+    await expect(scene.getByText("challenge2025.debs.org")).toHaveCount(0);
+    for (const item of items) {
+      expect(item.y, "under the chart").toBeGreaterThanOrEqual(c.y + c.height - 1);
+      expect(Math.abs(item.y - items[0].y), "in one row").toBeLessThan(2);
+      expect(item.y + item.height, "on the screen").toBeLessThanOrEqual(height);
+      expect(item.x + item.width, "inside the slide's margins").toBeLessThanOrEqual(area.x + area.width + 1);
+    }
+    // Right under the chart, not pushed to the bottom of the screen.
+    expect(items[0].y - (c.y + c.height), "close under the chart").toBeLessThan(height * 0.08);
+  });
+}
+
 test("AIRel strikes the unsupported line, benchmarks its GPU, and links nowhere", async ({ page }) => {
   const scene = page.locator('.scene[data-scene="6"]');
   await openAt(page, "6.4");

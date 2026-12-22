@@ -239,8 +239,8 @@ scenes:
         - { beat: "5.1", text: ACM DEBS Grand Challenge }
         - { beat: "5.2", text: "The old platform" }
         - { beat: "5.3", text: Challenger 2.0 }
-        - { beat: "5.5", text: "Finish time: VM vs container" }
-        - { beat: "5.6", text: What it brought }
+        # 5.5 and 5.6 build one screen: the finish times, then what it brought below them.
+        - { beat: "5.5", text: Finish time and what it brought }
       intro: "Teams worldwide build stream processing solutions; Challenger benchmarks them."
       slots: [API, store, solutions run on]
       old:
@@ -258,7 +258,7 @@ scenes:
         - { cores: 2, vm: 47, container: 31 }
         - { cores: 4, vm: 32, container: 27 }
         - { cores: 8, vm: 26, container: 24 }
-      outcomes: [better resource utilisation, more participants, challenge2025.debs.org]
+      outcomes: [better resource utilisation, more participants]
 
   - id: "6"
     title: AIRel

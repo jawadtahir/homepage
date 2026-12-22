@@ -182,8 +182,9 @@ solutions; Challenger benchmarks them. 5.2 Old architecture: RPC, PostgreSQL, pa
 pain points flash (uneven hardware, manual setup). 5.3 Morphs into: REST, MongoDB, containers on
 Kubernetes; a job YAML is submitted and deployed automatically (reuse/extend `figures/PlatformChallenger.astro`).
 5.4 Fault-injection service hits the deployed solutions. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
-68→49, 47→31, 32→27, 26→24 s (deck slide 6). 5.6 Better resource utilisation; more participants;
-challenge2025.debs.org.
+68→49, 47→31, 32→27, 26→24 s (deck slide 6). 5.6 Better resource utilisation; more participants
+(no URL). 5.5 and 5.6 build one screen under one heading, "Finish time and what it
+brought": the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.
 
 ### 6 · AIRel (7 beats)
 Introduced as where the owner is heading: GenAI (a Dynatrace research area). 6.1 "[A]m [I] [Rel]evant?" A

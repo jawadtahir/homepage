@@ -159,7 +159,8 @@ test("Challenger numbers are the deck's", () => {
   ]);
   expect(content.old.parts).toEqual(["RPC", "PostgreSQL", "participants' own VMs"]);
   expect(content.new.parts).toEqual(["REST", "MongoDB", "containers on Kubernetes"]);
-  expect(content.outcomes).toContain("challenge2025.debs.org");
+  // No URL on 5.6, just the two outcomes.
+  expect(content.outcomes).toEqual(["better resource utilisation", "more participants"]);
 });
 
 test("AIRel's benchmark numbers are the draft's", () => {

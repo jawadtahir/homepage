@@ -1244,8 +1244,16 @@ h2[data-now],
   font: calc(1.4 * var(--u))/1.5 var(--t-mono);
   color: var(--t-ink);
 }
+/* 5.5–5.6, one screen: the outcomes' row right under the chart, which shrinks only if the
+   screen is too short for both. */
+.ch-finish {
+  display: flex;
+  flex-direction: column;
+}
 .ch-finish svg {
-  margin-top: calc(2 * var(--u));
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-top: calc(1 * var(--u));
 }
 .ch-finish .axis {
   stroke: var(--t-line);
@@ -1275,19 +1283,18 @@ h2[data-now],
   text-anchor: start;
 }
 .ch-outcomes {
-  display: grid;
-  align-content: start;
-  gap: calc(2 * var(--u));
-  padding: calc(2 * var(--u)) 0 0;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: calc(3 * var(--u));
+  margin: 0;
+  padding: calc(1.6 * var(--u)) 0 0;
   list-style: none;
-  font-size: calc(2.4 * var(--u));
+  font-size: calc(1.8 * var(--u));
+  white-space: nowrap;
 }
 .ch-outcomes li::before {
   content: "› ";
   color: var(--t-cloud);
-}
-.ch-outcomes li:last-child {
-  color: var(--t-bench);
 }
 
 /* ---- scene 6: AIRel -------------------------------------------------------------------- */
