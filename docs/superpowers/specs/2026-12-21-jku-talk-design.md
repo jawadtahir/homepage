@@ -147,20 +147,23 @@ Source: Tahir, Mayer, Doblander, Jacobsen, PVLDB 18(3) 585–598.
 3.1 "Do stream processors keep their promises?" At-least-once, exactly-once; correct output ≠ every event
 processed exactly once. 3.2 Architecture builds box by box (reuse/extend `figures/DataPgval.astro`): data
 generator → source → **Kafka Streams** (Storm, Flink ghosted) → sink, each box with its label on top and a
-lane along its bottom that the events ride (they never cross a label); source and sink are three nodes
-each. Oracle, PG validation and performance calculator each read both source and sink: two buses under
-the row, a dot where each check taps them. Each output carries its input IDs. The fault injector fades
+lane along its bottom that the events ride (they never cross a label); source and sink are stacks of
+three (several nodes). Oracle, PG validation and performance calculator each read both source and sink:
+one bus runs under the row from the source to the sink, dashed in the checks' green (a read, not a data
+path), with a dot where each check taps it. Each output carries its input IDs. The fault injector fades
 in last, with its wire, after the events start flowing. 3.3 "Measuring it right": benchmark separated
 from the system under test; each instance on a dedicated node; every experiment ≥ 3 runs; latency from one
 broker's clock; reproducible on AWS or OpenNebula (Terraform + Ansible, in the repo's `Infra/`). 3.4 Control → failure → recovery timeline (T0–T4); throughput line draws itself. Phase
 lengths are **not** shown (the paper says 90 s in §3.2.4 and 30 s in §4.1.2). 3.5 **Live**: three buttons
 inject into one Kafka Streams instance. *Crash* and *delay > timeout*: tasks move to healthy nodes,
 throughput −3–7 %, failure cost 2–4 s. *Delay < timeout*: the slow node keeps its tasks, latency up to 11×,
-failure cost 27–29 s. Curves are shaped after the paper's Figures 8–9, not exact data. 3.6 Kafka Streams
-reliability: single stream 100 %; with a join, late events are dropped and faults can halve it; 2×
-producers −50 %; best when parallelism = partitions. 3.7 Failure cost, worst fault (Table 4): Kafka Streams
-29 s, Flink 81 s, Storm 440 s. 3.8 Cards: STORM-4000 (late tuples → serialization exception); VLDB vol. 18,
-artifacts available; github.com/jawadtahir/DSPF-BM.
+failure cost 27–29 s (the latency is on the card only; the chart draws throughput alone). Curves are
+shaped after the paper's Figures 8–9, not exact data. 3.6–3.8 build **one screen** under one heading,
+"Streams under faults"; nothing leaves. 3.6 Reliability (left): single stream 100 %; with a join, late
+events are dropped and faults can halve it; 2× producers −50 %; best when parallelism = partitions. 3.7
+Failure cost, worst fault (right, Table 4): Kafka Streams 29 s, Flink 81 s, Storm 440 s. 3.8 Cards along
+the bottom: STORM-4000 (late tuples → serialization exception); VLDB vol. 18, artifacts available;
+github.com/jawadtahir/DSPF-BM.
 
 ### 4 · Config 2.0 callback (5 beats)
 Paraphrased, no quote marks. 4.1 Last year, after my talk, you asked me which problems in stream processing

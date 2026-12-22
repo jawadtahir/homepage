@@ -2,8 +2,8 @@
 /**
  * Scene 3, PGVal (VLDB '25), the main PhD paper, told through Kafka Streams: the question (3.1),
  * the benchmark's architecture built box by box (3.2) and how it measures (3.3), an experiment's
- * timeline (3.4), three live faults, each its own beat (3.5a–c), reliability (3.6), failure cost
- * (3.7) and where it led (3.8). Curves are stylised after the paper's Figures 8–9; the phase
+ * timeline (3.4), three live faults, each its own beat (3.5a–c), then one screen that builds up:
+ * reliability (3.6), failure cost (3.7) and where it led (3.8). Curves are stylised after the paper's Figures 8–9; the phase
  * lengths are not shown.
  */
 import { type PgvalContent, sceneContent } from "../../lib/talk";
@@ -14,42 +14,38 @@ const [dataGen, source, kstreams, sink] = c.architecture.flow;
 
 // The architecture. The row (generator → source → system under test → sink): each box has its
 // label on top and a lane along its bottom, which the events ride, so they never cross a label.
-// Source and sink are three nodes each. Every check reads both the source and the sink: two buses
-// run under the row, and each check taps both (a dot where it joins).
+// Source and sink are stacks of three (several nodes each). Every check reads both the source and
+// the sink: one bus runs under the row from the source to the sink, and each check taps it (a dot
+// where it joins). It is drawn dashed in the checks' colour, so it reads as where the checks
+// read, not as data bypassing the system under test.
 const ROW = { y: 200, h: 120, label: 236 };
 const LANE = 302;
-const NODE = { w: 38, h: 30, gap: 9, y: 250 };
+const LAYER = 9;
 const row = [
   { role: "generator", label: dataGen, x: 0, w: 190 },
   { role: "source", label: source, x: 250, w: 150 },
   { role: "sut", label: kstreams, x: 460, w: 230 },
   { role: "sink", label: sink, x: 750, w: 150 },
 ];
-const nodesOf = (box: (typeof row)[number]) => {
-  const span = 3 * NODE.w + 2 * NODE.gap;
-  return [0, 1, 2].map((k) => box.x + (box.w - span) / 2 + k * (NODE.w + NODE.gap));
-};
 /** The x of a box's middle. */
 const mid = (box: { x: number; w: number }) => box.x + box.w / 2;
 const [, sourceBox, sutBox, sinkBox] = row;
 const links = row.slice(1).map((box, i) => `M${row[i].x + row[i].w} ${LANE} H${box.x}`).join(" ");
-const BUS = { source: 350, sink: 375 };
+const BUS = 360;
+const CHECK = { y: 410, h: 72 };
 const checks = c.architecture.checks.map((label, i) => ({ label, ...[{ x: 180, w: 200 }, { x: 420, w: 240 }, { x: 700, w: 360 }][i] }));
-const CHECK = { y: 400, h: 72 };
-const left = mid(checks[0]);
-const right = mid(checks.at(-1)!);
-const buses = [
-  `M${mid(sourceBox)} ${ROW.y + ROW.h} V${BUS.source} M${left} ${BUS.source} H${right}`,
-  `M${mid(sinkBox)} ${ROW.y + ROW.h} V${BUS.sink} M${left} ${BUS.sink} H${right}`,
-  ...checks.map((check) => `M${mid(check)} ${BUS.source} V${CHECK.y}`),
-].join(" ");
+// Where each check taps the bus: above the check, and within the bus's reach.
+const taps = checks.map((check) => Math.min(Math.max(mid(check), mid(sourceBox) + 30), mid(sinkBox) - 30));
+const bus = `M${mid(sourceBox)} ${ROW.y + ROW.h} V${BUS} H${mid(sinkBox)} V${ROW.y + ROW.h}`;
+const drops = taps.map((x) => `M${x} ${BUS} V${CHECK.y}`).join(" ");
 
 // The experiment timeline (x in the drawing's units). Phases are drawn equally long, unlabelled.
 const T = [40, 150, 470, 790, 1110];
 const BASE = 360;
 const rise = `M${T[1]} ${BASE} C175 ${BASE} 180 150 210 150`;
 const fall = `H${T[4]} C1140 150 1150 ${BASE} 1180 ${BASE}`;
-const curves: { beat: string; off?: string; kind: "throughput" | "latency"; d: string }[] = [
+// Throughput only: the delay's latency (up to 11×) is on its fault card.
+const curves: { beat: string; off?: string; kind: "throughput"; d: string }[] = [
   { beat: "3.4", off: "3.5a", kind: "throughput", d: `${rise} ${fall}` },
   // Crash: a slight dip while tasks move to the healthy nodes, then straight back.
   { beat: "3.5a", off: "3.5b", kind: "throughput", d: `${rise} H${T[2]} C485 150 488 166 500 166 H${T[3] - 10} C${T[3]} 166 ${T[3] + 6} 150 ${T[3] + 20} 150 ${fall}` },
@@ -57,11 +53,11 @@ const curves: { beat: string; off?: string; kind: "throughput" | "latency"; d: s
   { beat: "3.5b", off: "3.5c", kind: "throughput", d: `${rise} H${T[2] + 30} C${T[2] + 45} 150 ${T[2] + 48} 164 ${T[2] + 60} 164 H${T[3] - 10} C${T[3]} 164 ${T[3] + 6} 150 ${T[3] + 20} 150 ${fall}` },
   // Delay shorter than the timeout: the slow node's share waits, then floods in after the fault.
   { beat: "3.5c", off: "3.6", kind: "throughput", d: `${rise} H${T[2]} C485 150 490 220 505 220 H${T[3]} C${T[3] + 15} 220 ${T[3] + 20} 112 ${T[3] + 40} 112 H${T[3] + 130} C${T[3] + 150} 112 ${T[3] + 155} 150 ${T[3] + 175} 150 ${fall}` },
-  { beat: "3.5c", off: "3.6", kind: "latency", d: `M${T[1]} 335 H${T[2]} C${T[2] + 120} 335 ${T[3] - 120} 70 ${T[3]} 70 C${T[3] + 60} 70 ${T[3] + 90} 335 ${T[3] + 160} 335 H${T[4]}` },
 ];
 
 const maxCost = Math.max(...c.failureCost.map((f) => f.seconds));
-const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
+// Drawn for half the screen (it shares 3.6–3.8 with the reliability list).
+const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
 ---
 <section class="scene pg-scene" data-scene="3" aria-label="PGVal, VLDB 2025">
   <div class="pg-heads">
@@ -78,15 +74,17 @@ const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
       <svg viewBox="0 0 1100 540" role="img" aria-label={`PGVal architecture: ${c.architecture.flow.join(" → ")}; ${c.architecture.checks.join(", ")}, each reading the source and the sink; ${c.architecture.injector}`}>
         <g class="build" data-order="5">
           <path class="wire" d={links} />
-          <path class="wire bus" d={buses} />
-          {checks.map((check) => (["source", "sink"] as const).map((bus) => <circle class="tap" data-bus={bus} cx={mid(check)} cy={BUS[bus]} r="6" />))}
+          <path class="wire bus" d={bus} />
+          <path class="wire drop" d={drops} />
+          {taps.map((x) => <circle class="tap" cx={x} cy={BUS} r="6" />)}
         </g>
         <g class="build" data-order="1" data-role="generator"><rect x={row[0].x} y={ROW.y} width={row[0].w} height={ROW.h} rx="10" /><text x={mid(row[0])} y={ROW.label}>{dataGen}</text></g>
         {[sourceBox, sinkBox].map((box) => (
           <g class="build" data-order={box === sourceBox ? 2 : 4} data-role={box.role}>
-            <rect x={box.x} y={ROW.y} width={box.w} height={ROW.h} rx="10" />
+            {[2, 1, 0].map((k) => (
+              <rect class:list={["layer", { front: k === 0 }]} x={box.x + k * LAYER} y={ROW.y - k * LAYER} width={box.w} height={ROW.h} rx="10" />
+            ))}
             <text x={mid(box)} y={ROW.label}>{box.label}</text>
-            {nodesOf(box).map((x) => <rect class="node" x={x} y={NODE.y} width={NODE.w} height={NODE.h} rx="4" />)}
           </g>
         ))}
         <g class="build ghosts" data-order="3">
@@ -102,10 +100,11 @@ const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
         {checks.map((check) => (
           <g class="build check" data-order="6"><rect x={check.x} y={CHECK.y} width={check.w} height={CHECK.h} rx="10" /><text x={mid(check)} y={CHECK.y + 44}>{check.label}</text></g>
         ))}
-        <text class="ids-note build" data-order="7" x="0" y="530">→ {c.architecture.idsNote}</text>
+        <text class="ids-note build" data-order="7" x="0" y="536">→ {c.architecture.idsNote}</text>
+        <!-- Two events half a lap apart; the second starts mid-lap (a negative begin), so it never waits at the corner. -->
         <g class="flow">
           <circle r="7"><animateMotion dur="2.6s" repeatCount="indefinite" path={`M${mid(row[0])} ${LANE} H${mid(sinkBox)}`} /></circle>
-          <circle r="7"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path={`M${mid(row[0])} ${LANE} H${mid(sinkBox)}`} /></circle>
+          <circle r="7"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" path={`M${mid(row[0])} ${LANE} H${mid(sinkBox)}`} /></circle>
         </g>
         <g class="build fault" data-order="8">
           <path class="wire wire-fault" d={`M${mid(sutBox)} 130 V${ROW.y}`} />
@@ -144,7 +143,6 @@ const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
           ))}
           <g class="legend">
             <text class="throughput" x="1200" y="110" text-anchor="end">throughput</text>
-            <text class="latency" data-on="3.5c" data-off="3.6" x="1200" y="140" text-anchor="end">latency</text>
           </g>
         </svg>
         <p class="pg-note">{c.curveNote}</p>
@@ -164,28 +162,33 @@ const BAR = { x: 300, max: 1060, h: 62, gap: 40 };
       </div>
     </div>
 
-    <ul class="pg-panel pg-rel" data-on="3.6" data-off="3.7">
-      {c.reliability.map((line) => <li>{line}</li>)}
-    </ul>
+    <!-- 3.6–3.8: one screen that builds up; nothing leaves. -->
+    <div class="pg-panel pg-results" data-on="3.6">
+      <div class="pg-rel" data-on="3.6">
+        <p class="pg-caption">reliability</p>
+        <ul>{c.reliability.map((line) => <li>{line}</li>)}</ul>
+      </div>
 
-    <div class="pg-panel pg-cost" data-on="3.7" data-off="3.8">
-      <svg viewBox={`0 0 1500 ${c.failureCost.length * (BAR.h + BAR.gap)}`} role="img" aria-label={`Failure cost, worst fault: ${c.failureCost.map((f) => `${f.system} ${f.seconds} s`).join(", ")}`}>
-        {c.failureCost.map((row, i) => {
-          const y = i * (BAR.h + BAR.gap);
-          const width = (row.seconds / maxCost) * BAR.max;
-          return (
-            <g class:list={["cost-row", { sut: row.system === kstreams }]}>
-              <text class="cost-system" x={BAR.x - 24} y={y + BAR.h / 2 + 9}>{row.system}</text>
-              <rect class="cost-bar" data-system={row.system} x={BAR.x} y={y} width={width} height={BAR.h} rx="6" />
-              <text class="cost-value" x={BAR.x + width + 18} y={y + BAR.h / 2 + 9}>{row.seconds} s</text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
+      <div class="pg-cost" data-on="3.7">
+        <p class="pg-caption">failure cost, worst fault</p>
+        <svg viewBox={`0 0 ${BAR.width} ${c.failureCost.length * (BAR.h + BAR.gap)}`} role="img" aria-label={`Failure cost, worst fault: ${c.failureCost.map((f) => `${f.system} ${f.seconds} s`).join(", ")}`}>
+          {c.failureCost.map((row, i) => {
+            const y = i * (BAR.h + BAR.gap);
+            const width = (row.seconds / maxCost) * BAR.max;
+            return (
+              <g class:list={["cost-row", { sut: row.system === kstreams }]}>
+                <text class="cost-system" x={BAR.x - 24} y={y + BAR.h / 2 + 9}>{row.system}</text>
+                <rect class="cost-bar" data-system={row.system} x={BAR.x} y={y} width={width} height={BAR.h} rx="6" />
+                <text class="cost-value" x={BAR.x + width + 18} y={y + BAR.h / 2 + 9}>{row.seconds} s</text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
 
-    <div class="pg-panel pg-cards" data-on="3.8">
-      {c.cards.map((card) => <article>{card}</article>)}
+      <div class="pg-cards" data-on="3.8">
+        {c.cards.map((card) => <article>{card}</article>)}
+      </div>
     </div>
   </div>
 </section>

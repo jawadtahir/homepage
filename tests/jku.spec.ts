@@ -467,16 +467,27 @@ test("the noise chart says it is an illustration", async ({ page }) => {
   await expect(page.locator('.scene[data-scene="2"]').getByText("regression alert you can trust")).toBeVisible();
 });
 
-test("3.2: source and sink are three nodes each, and every check reads both", async ({ page }) => {
+test("3.2: source and sink are stacks of three, and one bus joins them to every check", async ({ page }) => {
   await openAt(page, "3.2");
-  for (const role of ["source", "sink"]) await expect(page.locator(`.pg-arch [data-role="${role}"] .node`)).toHaveCount(3);
-  // Each check taps the source's bus and the sink's bus, right above itself.
+  for (const role of ["source", "sink"]) {
+    await expect(page.locator(`.pg-arch [data-role="${role}"] rect.layer`)).toHaveCount(3);
+    await expect(page.locator(`.pg-arch [data-role="${role}"] .node`)).toHaveCount(0);
+  }
+  // One bus, from the source to the sink.
+  await expect(page.locator(".pg-arch .bus")).toHaveCount(1);
+  const bus = (await page.locator(".pg-arch .bus").boundingBox())!;
+  for (const role of ["source", "sink"]) {
+    const front = (await page.locator(`.pg-arch [data-role="${role}"] rect.front`).boundingBox())!;
+    const middle = front.x + front.width / 2;
+    expect(middle, `the bus reaches the ${role}`).toBeGreaterThanOrEqual(bus.x - 2);
+    expect(middle).toBeLessThanOrEqual(bus.x + bus.width + 2);
+  }
+  // Each check taps it, right above itself.
+  const taps = await page.locator(".pg-arch .tap").evaluateAll((all) => all.map((t) => t.getBoundingClientRect().x + t.getBoundingClientRect().width / 2));
+  expect(taps).toHaveLength(3);
   for (const check of await page.locator(".pg-arch .check").all()) {
     const box = (await check.locator("rect").boundingBox())!;
-    for (const bus of ["source", "sink"]) {
-      const taps = await page.locator(`.pg-arch .tap[data-bus="${bus}"]`).evaluateAll((all) => all.map((t) => t.getBoundingClientRect().x + t.getBoundingClientRect().width / 2));
-      expect(taps.some((x) => x > box.x && x < box.x + box.width), `${await check.textContent()} on the ${bus} bus`).toBe(true);
-    }
+    expect(taps.some((x) => x > box.x && x < box.x + box.width), `${await check.textContent()} on the bus`).toBe(true);
   }
 });
 
@@ -491,7 +502,10 @@ test("3.2: the events ride under the labels, never over them", async ({ page }) 
         const tick = () => {
           const dots = [...document.querySelectorAll(".pg-arch .flow circle")].map((d) => d.getBoundingClientRect());
           const labels = [...document.querySelectorAll(".pg-arch text")].map((t) => t.getBoundingClientRect());
-          out.push([labels.filter((l) => dots.some((d) => meets(d, l))).length, dots[0]?.x ?? 0]);
+          // A dot off the lane (say, parked at the drawing's corner before it starts) counts as one too.
+          const lane = dots[0] ? dots[0].y : 0;
+          const astray = dots.filter((d) => Math.abs(d.y - lane) > 2).length;
+          out.push([labels.filter((l) => dots.some((d) => meets(d, l))).length + astray, dots[0]?.x ?? 0]);
           if (performance.now() < until) requestAnimationFrame(tick);
           else resolve(out);
         };
@@ -545,6 +559,30 @@ test("each PGVal fault button is its own beat", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(card).toContainText("up to 11×");
   await expect(card).toContainText("27–29 s");
+});
+
+test("3.5c draws throughput only: no latency curve, the card keeps the 11×", async ({ page }) => {
+  await openAt(page, "3.5c");
+  await expect(page.locator(".pg-chart .curve.latency")).toHaveCount(0);
+  await expect(page.locator(".pg-chart .legend .latency")).toHaveCount(0);
+  await expect(page.locator('.fault-card[data-on="3.5c"]')).toContainText("up to 11×");
+});
+
+test("3.6–3.8 build one screen under one heading: reliability, then failure cost, then the paper", async ({ page }) => {
+  const scene = page.locator('.scene[data-scene="3"]');
+  const parts = [".pg-rel", ".pg-cost", ".pg-cards"];
+  for (const [i, beat] of ["3.6", "3.7", "3.8"].entries()) {
+    await openAt(page, beat);
+    await expect(scene.locator("h2:visible")).toHaveText(["Streams under faults"]);
+    for (const [j, part] of parts.entries()) {
+      if (j <= i) await expect(scene.locator(part)).toBeVisible();
+      else await expect(scene.locator(part)).toBeHidden();
+    }
+  }
+  // On the last beat the three parts share the screen without overlapping.
+  const boxes = await Promise.all(parts.map(async (part) => (await scene.locator(part).boundingBox())!));
+  const meets = (a: (typeof boxes)[0], b: (typeof boxes)[0]) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) expect(meets(boxes[a], boxes[b]), `${parts[a]} and ${parts[b]}`).toBe(false);
 });
 
 test("the PGVal failure-cost bars scale with the seconds", async ({ page }) => {

@@ -151,9 +151,8 @@ scenes:
         - { beat: "3.3", text: Measuring it right }
         - { beat: "3.4", text: "Control → failure → recovery" }
         - { beat: "3.5a", text: Faults in one Kafka Streams instance }
-        - { beat: "3.6", text: Kafka Streams reliability }
-        - { beat: "3.7", text: "Failure cost, worst fault" }
-        - { beat: "3.8", text: VLDB '25 }
+        # 3.6–3.8 build one screen under one heading: reliability, failure cost, then the paper.
+        - { beat: "3.6", text: Streams under faults }
       promises: [at-least-once, exactly-once]
       promiseNote: correct output ≠ every event processed exactly once
       architecture:

@@ -719,13 +719,12 @@ h2[data-now],
   stroke: var(--t-line);
   stroke-width: 3;
 }
-.pg-arch .node {
-  fill: #0d1117;
-  stroke: var(--t-muted);
-  stroke-width: 1.5;
-}
-.pg-arch .bus {
+/* The checks' bus: where they read the source and the sink, not a data path. */
+.pg-arch .bus,
+.pg-arch .drop {
+  stroke: var(--t-cloud);
   stroke-width: 2;
+  stroke-dasharray: 7 5;
 }
 .pg-arch .tap {
   fill: var(--t-cloud);
@@ -826,15 +825,10 @@ h2[data-now],
   stroke: var(--t-bench);
   filter: drop-shadow(0 0 5px rgb(88 166 255 / 0.6));
 }
-.curve.latency {
-  stroke: var(--t-stream);
-  filter: drop-shadow(0 0 5px rgb(255 123 114 / 0.6));
-}
 .legend text {
   font: 20px var(--t-mono);
 }
 .legend .throughput { fill: var(--t-bench); }
-.legend .latency { fill: var(--t-stream); }
 .pg-note {
   margin: calc(0.4 * var(--u)) 0 0;
   font-size: calc(1 * var(--u));
@@ -879,13 +873,36 @@ h2[data-now],
 .fault-card dd.bad {
   color: var(--t-stream);
 }
-.pg-rel {
+/* 3.6–3.8 on one screen: reliability left, failure cost right, the paper's cards along the bottom. */
+.pg-results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  column-gap: calc(4 * var(--u));
+  row-gap: calc(3 * var(--u));
+  align-content: start;
+}
+/* What each part shows, now that the three share one heading. */
+.pg-caption {
+  margin: 0 0 calc(1.2 * var(--u));
+  font-size: calc(1.2 * var(--u));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--t-muted);
+}
+.pg-rel ul {
   display: grid;
   align-content: start;
-  gap: calc(2 * var(--u));
-  padding: calc(2 * var(--u)) 0 0;
+  gap: calc(1.6 * var(--u));
+  margin: 0;
+  padding: 0;
   list-style: none;
-  font-size: calc(2.2 * var(--u));
+  font-size: calc(1.8 * var(--u));
+}
+.pg-rel li {
+  /* A hanging indent: a wrapped line lines up with the text, not the mark. */
+  padding-left: 1.2em;
+  text-indent: -1.2em;
 }
 .pg-rel li::before {
   content: "› ";
@@ -893,7 +910,7 @@ h2[data-now],
 }
 .pg-cost svg {
   width: 100%;
-  margin-top: calc(3 * var(--u));
+  margin-top: calc(1 * var(--u));
   overflow: visible;
 }
 .cost-bar {
@@ -914,11 +931,11 @@ h2[data-now],
   text-anchor: end;
 }
 .pg-cards {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: calc(2 * var(--u));
   align-content: start;
-  padding-top: calc(3 * var(--u));
 }
 .pg-cards article {
   padding: calc(2 * var(--u));
