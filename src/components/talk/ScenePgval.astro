@@ -6,6 +6,7 @@
  * reliability (3.6), failure cost (3.7) and where it led (3.8). Curves are stylised after the paper's Figures 8–9; the phase
  * lengths are not shown.
  */
+import { linkAttrs } from "../../lib/links";
 import { type PgvalContent, sceneContent } from "../../lib/talk";
 
 const c = sceneContent<PgvalContent>("3");
@@ -166,7 +167,12 @@ const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
     <div class="pg-panel pg-results" data-on="3.6">
       <div class="pg-rel" data-on="3.6">
         <p class="pg-caption">reliability</p>
-        <ul>{c.reliability.map((line) => <li>{line}</li>)}</ul>
+        <ul>
+          {c.reliability.map((line) => (
+            // A drop such as "−50 %" shows in red.
+            <li>{line.split(/(−\d+ %)/).map((part, i) => (i % 2 ? <span class="pg-drop">{part}</span> : part))}</li>
+          ))}
+        </ul>
       </div>
 
       <div class="pg-cost" data-on="3.7">
@@ -188,9 +194,12 @@ const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
 
       <div class="pg-cards" data-on="3.8">
         {c.cards.map((card) => {
-          // A link wraps only after its last "/", so a name like DSPF-BM never splits at its hyphen.
-          const cut = /^\S+\/\S+$/.test(card) ? card.lastIndexOf("/") + 1 : 0;
-          return cut ? <article>{card.slice(0, cut)}<wbr /><span class="nobreak">{card.slice(cut)}</span></article> : <article>{card}</article>;
+          // A link card is a link to its address, opening in a new tab. It wraps only after its
+          // last "/", so a name like DSPF-BM never splits at its hyphen.
+          if (!/^\S+\/\S+$/.test(card)) return <article>{card}</article>;
+          const cut = card.lastIndexOf("/") + 1;
+          const href = `https://${card}`;
+          return <a href={href} {...linkAttrs(href)}>{card.slice(0, cut)}<wbr /><span class="nobreak">{card.slice(cut)}</span></a>;
         })}
       </div>
     </div>
@@ -257,7 +266,7 @@ const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
         m.fade(q(".cost-system"), 0.2);
         break;
       case "3.8":
-        m.pop(q(".pg-cards article"), 0.3, 0.18, 0.9);
+        m.pop(q(".pg-cards > *"), 0.3, 0.18, 0.9);
         break;
     }
   });

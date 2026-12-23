@@ -156,7 +156,7 @@ scenes:
         - { beat: "3.4", text: "Control → failure → recovery" }
         - { beat: "3.5a", text: Faults in one Kafka Streams instance }
         # 3.6–3.8 build one screen under one heading: reliability, failure cost, then the paper.
-        - { beat: "3.6", text: Streams under faults }
+        - { beat: "3.6", text: Key Takeaways }
       promises: [at-least-once, exactly-once]
       promiseNote: correct output ≠ every event processed exactly once
       architecture:
@@ -234,7 +234,7 @@ scenes:
 
   - id: "5"
     title: Challenger 2.0
-    header: "DEBS Grand Challenge: benchmarking teams worldwide, fairly"
+    header: "DEBS Grand Challenge: benchmarking Distributed streaming solutions, fairly"
     threads: [ds, bench, cloud]
     beats: [{ id: "5.1" }, { id: "5.2" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
     # Source: Tahir, Baili, Svaral et al., DEBS '24; finish times from the intro deck, slide 6.

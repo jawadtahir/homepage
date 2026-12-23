@@ -82,7 +82,7 @@ is deferred (see "Calls I made").
   journey: research, industry, academia · 2 At Daisytuner: optimizing ML workloads (2.1a–2.1b), then
   At Daisytuner: performance numbers you can trust (2.2 on; `headers` by beat, crossfading) · 3 PhD at
   TU Munich: how reliable are stream processors? · 4 An open problem: configuring stream processors ·
-  5 DEBS Grand Challenge: benchmarking teams worldwide, fairly · 6 Now: building with GenAI, measured
+  5 DEBS Grand Challenge: benchmarking Distributed streaming solutions, fairly · 6 Now: building with GenAI, measured
   like a system. None on the title or the close.
 - Small scene counter (e.g. `4 / 7`) in the corner.
 - `prefers-reduced-motion`: beats still advance, but each shows its end state without motion.
@@ -162,11 +162,11 @@ inject into one Kafka Streams instance. *Crash* and *delay > timeout*: tasks mov
 throughput −3–7 %, failure cost 2–4 s. *Delay < timeout*: the slow node keeps its tasks, latency up to 11×,
 failure cost 27–29 s (the latency is on the card only; the chart draws throughput alone). Curves are
 shaped after the paper's Figures 8–9, not exact data. 3.6–3.8 build **one screen** under one heading,
-"Streams under faults"; nothing leaves. 3.6 Reliability (left): single stream 100 %; with a join, late
-events are dropped and faults can halve it; 2× producers −50 %; best when parallelism = partitions. 3.7
+"Key Takeaways"; nothing leaves. 3.6 Reliability (left): single stream 100 %; with a join, late
+events are dropped and faults can halve it; 2× producers −50 % (the −50 % in red); best when parallelism = partitions. 3.7
 Failure cost, worst fault (right, Table 4): Kafka Streams 29 s, Flink 81 s, Storm 440 s. 3.8 Cards along
 the bottom: STORM-4000 (late tuples → serialization exception); VLDB vol. 18, artifacts available;
-github.com/jawadtahir/DSPF-BM.
+github.com/jawadtahir/DSPF-BM, the whole card a link to the repo that opens in a new tab.
 
 ### 4 · Config 2.0 callback (5 beats)
 Paraphrased, no quote marks. 4.1 Last year, after my talk, you asked me which problems in stream processing

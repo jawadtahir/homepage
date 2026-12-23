@@ -945,7 +945,8 @@ h2[data-now],
   gap: calc(2 * var(--u));
   align-content: start;
 }
-.pg-cards article {
+/* The cards; a link card (the repo) is an <a>, the whole card clickable. */
+.pg-cards > * {
   padding: calc(2 * var(--u));
   border: 1px solid var(--t-line);
   border-radius: calc(0.6 * var(--u));
@@ -955,9 +956,23 @@ h2[data-now],
 .pg-cards .nobreak {
   white-space: nowrap;
 }
-.pg-cards article:last-child {
+.pg-cards > :last-child {
   border-color: var(--t-bench);
   color: var(--t-bench);
+}
+.pg-cards a {
+  text-decoration: none;
+  transition: background-color var(--t-dur), box-shadow var(--t-dur);
+}
+.pg-cards a:hover,
+.pg-cards a:focus-visible {
+  background: rgb(88 166 255 / 0.1);
+  box-shadow: 0 0 calc(1.2 * var(--u)) rgb(88 166 255 / 0.35);
+  text-decoration: underline;
+}
+/* A drop in the reliability list, such as "−50 %". */
+.pg-drop {
+  color: var(--t-ds);
 }
 
 /* ---- scene 4: config 2.0 callback ---------------------------------------------------- */

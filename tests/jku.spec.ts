@@ -135,7 +135,7 @@ const HEADERS: Record<string, string> = {
   "2": "At Daisytuner: performance numbers you can trust",
   "3": "PhD at TU Munich: how reliable are stream processors?",
   "4": "An open problem: configuring stream processors",
-  "5": "DEBS Grand Challenge: benchmarking teams worldwide, fairly",
+  "5": "DEBS Grand Challenge: benchmarking Distributed streaming solutions, fairly",
   "6": "Now: building with GenAI, measured like a system",
 };
 
@@ -634,12 +634,12 @@ test("3.5c draws throughput only: no latency curve, the card keeps the 11×", as
   await expect(page.locator('.fault-card[data-on="3.5c"]')).toContainText("up to 11×");
 });
 
-test("3.6–3.8 build one screen under one heading: reliability, then failure cost, then the paper", async ({ page }) => {
+test("3.6–3.8 build one screen under one heading, Key Takeaways: reliability, then failure cost, then the paper", async ({ page }) => {
   const scene = page.locator('.scene[data-scene="3"]');
   const parts = [".pg-rel", ".pg-cost", ".pg-cards"];
   for (const [i, beat] of ["3.6", "3.7", "3.8"].entries()) {
     await openAt(page, beat);
-    await expect(scene.locator("h2:visible")).toHaveText(["Streams under faults"]);
+    await expect(scene.locator("h2:visible")).toHaveText(["Key Takeaways"]);
     for (const [j, part] of parts.entries()) {
       if (j <= i) await expect(scene.locator(part)).toBeVisible();
       else await expect(scene.locator(part)).toBeHidden();
@@ -655,7 +655,7 @@ for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080]]) {
   test(`3.8: the repo name DSPF-BM stays on one line at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openAt(page, "3.8");
-    const card = page.locator(".pg-cards article").filter({ hasText: "DSPF-BM" });
+    const card = page.locator(".pg-cards > *").filter({ hasText: "DSPF-BM" });
     const lines = await card.evaluate((el) => {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -672,6 +672,27 @@ for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080]]) {
     expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 }
+
+test("3.8: the halving shows in red, and the repo card opens the repo in a new tab", async ({ page }) => {
+  await openAt(page, "3.8");
+  const scene = page.locator('.scene[data-scene="3"]');
+  const line = scene.locator(".pg-rel li").filter({ hasText: "2× producers" });
+  const drop = line.locator(".pg-drop");
+  await expect(drop).toHaveText("−50 %");
+  await expect(drop).toHaveCSS("color", "rgb(255, 123, 114)");
+  expect(await line.evaluate((el) => getComputedStyle(el).color)).not.toBe("rgb(255, 123, 114)");
+  const repo = scene.locator(".pg-cards a");
+  await expect(repo).toHaveCount(1);
+  await expect(repo).toHaveText("github.com/jawadtahir/DSPF-BM");
+  await expect(repo).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
+  await expect(repo).toHaveAttribute("target", "_blank");
+  await expect(repo).toHaveAttribute("rel", "noopener");
+  // The whole card is the link.
+  const card = (await repo.boundingBox())!;
+  const article = (await scene.locator(".pg-cards > *").last().boundingBox())!;
+  expect(Math.abs(card.width - article.width)).toBeLessThan(2);
+  expect(Math.abs(card.height - article.height)).toBeLessThan(2);
+});
 
 test("the PGVal failure-cost bars scale with the seconds", async ({ page }) => {
   await openAt(page, "3.7");
