@@ -205,9 +205,10 @@ VPN-only, left out). Static only: plain text, no links, no switch to the live si
 ### 7 · Close (1 beat)
 7.1 The four threads join into one line: distributed systems · performance benchmarking ·
 cloud-native systems · GenAI / ML. On the forward step from 6.7 this mirrors the 0→1 fly-up: the
-strip's labels fade, each bar flies down (0.1 s apart, 1.2 s) onto the straight start of its join
-line, the line draws on from there (hidden until then, so no cap dots show) and the bar fades
-into it; the strip is then hidden and only after that goes back to the stylesheet (which hides
+strip's labels fade, each bar flies down (0.1 s apart, 1.2 s) onto the flat start of its join
+line (the first 100 units of x); as it lands the line takes over in the same frame, already drawn
+as far as the bar reached (hidden until then, so no cap dots show), the bar goes, and the line
+extends from there into the merge (1.4 s), never redrawing from the left; the strip is then hidden and only after that goes back to the stylesheet (which hides
 it on this scene), so no bar flashes back at the top. The joined line never wraps (1.6 units). In the same beat, once the joined line has risen,
 "Thank you." fades in with its QR codes: GitHub
 (github.com/jawadtahir), Google Scholar (user 7bbJS58AAAAJ), homepage (jawadtahir.de). No Instagram.

@@ -47,16 +47,31 @@ const codes = await Promise.all(
 
   type Beat = NonNullable<Parameters<Hook>[2]>;
 
-  /** Where on its join line each strip bar lands: the line's nearly straight start, in SVG units. */
-  const LANDING = 360;
+  /** How far along its join line each strip bar lands, in SVG units of x: the start, still flat. */
+  const LANDING = 100;
+  /** Seconds a line takes to extend from where its bar landed to its end. */
+  const EXTEND = 1.4;
+
+  /** The length along `path` at which it reaches `x` (the paths run left to right). */
+  function lengthAtX(path: SVGPathElement, x: number) {
+    let lo = 0;
+    let hi = path.getTotalLength();
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (path.getPointAtLength(mid).x < x) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
 
   /**
-   * The reverse of the title's fly-up: each strip bar flies down onto the start of its join line
-   * (0.1 s apart), then the line draws on from there and the bar hands off to it and fades. The
-   * strip stays shown while they fly (the stylesheet hides it on this scene). Returns when the
-   * last line has finished drawing.
+   * The reverse of the title's fly-up: each strip bar flies down onto the flat start of its join
+   * line (0.1 s apart). As it lands, the line takes over in the same frame, already drawn as far as
+   * the bar reached, and the bar goes; the line then extends from there into the merge. The strip
+   * stays shown while they fly (the stylesheet hides it on this scene). Returns when the last line
+   * has reached its end.
    */
-  function threadsFlyDown(beat: Beat, stage: Element, scene: Element, draw: (path: Element, at: number) => number) {
+  function threadsFlyDown(beat: Beat, stage: Element, scene: Element) {
     const strip = stage.querySelector<HTMLElement>(".strip");
     if (!strip) return 0;
     const labels = strip.querySelectorAll(".thread b");
@@ -68,9 +83,10 @@ const codes = await Promise.all(
       const line = scene.querySelector<SVGPathElement>(`.join-line.${thread.dataset.thread}`);
       const ctm = line?.getScreenCTM();
       if (!bar || !line || !ctm) return;
-      const y = line.getPointAtLength(0).y;
-      const from = new DOMPoint(0, y).matrixTransform(ctm);
-      const to = new DOMPoint(LANDING, y).matrixTransform(ctm);
+      const total = line.getTotalLength();
+      const landing = lengthAtX(line, LANDING);
+      const from = line.getPointAtLength(0).matrixTransform(ctm);
+      const to = line.getPointAtLength(landing).matrixTransform(ctm);
       const box = bar.getBoundingClientRect();
       const at = i * 0.1;
       const landed = at + 1.2;
@@ -87,8 +103,18 @@ const codes = await Promise.all(
         },
         at,
       );
-      end = Math.max(end, draw(line, landed));
-      beat.to(bar, { opacity: 0, duration: 0.4, ease: "power1.in" }, landed + 0.5);
+      // The hand-off, in one frame: the line shows drawn as far as the bar, and the bar goes.
+      // Until then the line is hidden: an undrawn line still shows its round caps as dots.
+      beat.fromTo(line, { opacity: 0 }, { opacity: 1, duration: 0.001, clearProps: "opacity" }, landed);
+      beat.set(bar, { opacity: 0 }, landed);
+      beat.fromTo(
+        line,
+        { strokeDasharray: total, strokeDashoffset: total - landing },
+        // autoRound off: GSAP rounds px values, which would make the line jump, not extend.
+        { strokeDashoffset: 0, duration: EXTEND, ease: "power1.inOut", autoRound: false, clearProps: "strokeDasharray,strokeDashoffset" },
+        landed,
+      );
+      end = Math.max(end, landed + EXTEND);
     });
     // Back to the stylesheet, which hides the strip here. Hide it first (still without its
     // transition), then let go: let go at once, the strip would fade out over the stylesheet's
@@ -105,13 +131,7 @@ const codes = await Promise.all(
     if (beatId === "7.1") {
       // Only a forward step animates, so a played 7.1 always comes from the last slide, with the
       // strip in place: its threads fly down and join into one line.
-      const DRAW = 1.4;
-      const drawn = threadsFlyDown(beat, stage, scene, (path, at) => {
-        // Hidden until its bar lands: an undrawn line still shows its round caps as dots.
-        beat.fromTo(path, { opacity: 0 }, { opacity: 1, duration: 0.01, clearProps: "opacity" }, at);
-        m.draw(path, at, DRAW);
-        return at + DRAW;
-      });
+      const drawn = threadsFlyDown(beat, stage, scene);
       m.rise(scene.querySelector(".close-joined"), drawn - 0.4);
       // Then the thank-you and its codes fade in, once the joined line has risen.
       m.fade(scene.querySelector(".close-thanks"), drawn + 0.7, 0.9);

@@ -843,7 +843,7 @@ test("on 6→7 the strip's threads fly down into the join lines, which draw on f
   await page.keyboard.press("ArrowRight");
   // Per frame and per thread: the bar's centre y, whether it is in flight, the strip's opacity,
   // the join line's drawn share (0..1), and the screen y of the line's start.
-  type Frame = { strip: number; stripBottom: number; bars: { y: number; flying: boolean; shown: number }[]; lines: { drawn: number; y: number }[] };
+  type Frame = { strip: number; stripBottom: number; bars: { y: number; flying: boolean; shown: number; right: number }[]; lines: { drawn: number; y: number; visible: boolean; end: number }[] };
   const frames = await page.evaluate(
     () =>
       new Promise<Frame[]>((resolve) => {
@@ -855,13 +855,18 @@ test("on 6→7 the strip's threads fly down into the join lines, which draw on f
             const r = b.getBoundingClientRect();
             // How visible the bar is: its own opacity times its thread's and the strip's.
             const shown = [b, b.parentElement!, strip].reduce((o, el) => o * Number(getComputedStyle(el).opacity), 1);
-            return { y: r.top + r.height / 2, flying: getComputedStyle(b).transform !== "none", shown };
+            return { y: r.top + r.height / 2, flying: getComputedStyle(b).transform !== "none", shown, right: r.right };
           });
           const lines = [...document.querySelectorAll<SVGPathElement>(".join-line")].map((p) => {
             const length = p.getTotalLength();
             const offset = parseFloat(getComputedStyle(p).strokeDashoffset) || 0;
             const start = new DOMPoint(0, p.getPointAtLength(0).y).matrixTransform(p.getScreenCTM()!);
-            return { drawn: 1 - offset / length, y: start.y };
+            const drawn = 1 - offset / length;
+            // The screen x the drawn part reaches.
+            const tip = p.getPointAtLength(Math.max(0, Math.min(1, drawn)) * length);
+            const end = new DOMPoint(tip.x, tip.y).matrixTransform(p.getScreenCTM()!).x;
+            const visible = Number(getComputedStyle(p).opacity) > 0.05 && drawn > 0.001;
+            return { drawn, y: start.y, visible, end };
           });
           out.push({ strip: Number(getComputedStyle(strip).opacity), stripBottom: strip.getBoundingClientRect().top + 12, bars, lines });
           if (performance.now() < until) requestAnimationFrame(tick);
@@ -873,11 +878,17 @@ test("on 6→7 the strip's threads fly down into the join lines, which draw on f
   // The bars fly down, visibly: the strip is still shown while a bar is well below it.
   const down = frames.filter((f) => f.strip > 0.9 && f.bars.some((b) => b.flying && b.y > f.stripBottom + 40));
   expect(down.length, "the bars fly down while the strip shows").toBeGreaterThan(5);
-  // Each line starts drawing only once its bar has landed on the line's start.
+  // Each line takes over from its bar where the bar landed, then extends from there: when it first
+  // shows, it is already drawn as far as the bar reached (it does not redraw from the left), and
+  // no frame shows both the bar and its line.
   for (let i = 0; i < 4; i++) {
-    const first = frames.find((f) => f.lines[i].drawn > 0.01 && f.lines[i].drawn < 0.99);
-    expect(first, `line ${i} draws`).toBeDefined();
-    expect(Math.abs(first!.bars[i].y - first!.lines[i].y), `bar ${i} sits on its line when it starts drawing`).toBeLessThan(8);
+    const at = frames.findIndex((f) => f.lines[i].visible);
+    expect(at, `line ${i} shows`).toBeGreaterThan(0);
+    const before = frames[at - 1];
+    expect(Math.abs(before.bars[i].y - frames[at].lines[i].y), `bar ${i} sits on its line when it hands off`).toBeLessThan(8);
+    expect(frames[at].lines[i].end, `line ${i} starts as long as its bar`).toBeGreaterThan(before.bars[i].right - 6);
+    const both = frames.filter((f) => f.lines[i].visible && f.bars[i].shown > 0.05);
+    expect(both.length, `frames with bar ${i} and its line both shown`).toBe(0);
   }
   // Once every bar has taken off (they start 0.1 s apart), none shows back in the strip at the top.
   const started = frames.findIndex((f) => f.bars.every((b) => b.flying));
