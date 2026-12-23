@@ -294,18 +294,18 @@ scenes:
 
   - id: "6"
     title: AIRel
-    header: "Now: building with GenAI, measured like a system"
+    header: "Building with GenAI and RAG"
     threads: [ds, bench, cloud, ai]
     beats:
       - { id: "6.1" }
       - { id: "6.2" }
       - { id: "6.3" }
       - { id: "6.4" }
-    # Where I am heading: GenAI. Static only, no switch to the live site. The benchmark (6.4) is
+    # Where I am heading: GenAI. Two links leave the slides: my match page and the blog post. The benchmark (6.4) is
     # from drafts/local-llm-benchmark-post.md: summarising 68 code files, two runs per setting.
     content:
       headings:
-        - { beat: "6.1", text: "Where I'm heading: GenAI" }
+        - { beat: "6.1", text: A job-hunting agent }
         - { beat: "6.2", text: "Matching: every verdict has its evidence" }
         - { beat: "6.3", text: "Writing: every line has its source" }
         - { beat: "6.4", text: Benchmarking my own GPU }
@@ -319,14 +319,15 @@ scenes:
         - { name: benchmarking, verdict: met, evidence: 2 }
         - { name: requirement C, verdict: partial, evidence: 1 }
         - { name: requirement D, verdict: not met, evidence: 0 }
-      sources: [CV, papers]
-      store: { title: what I have done, tool: Qdrant, note: "chunks + embeddings" }
+      sources: [CV, papers, code repos]
+      store: { title: profile, tool: Qdrant, note: "chunks + embeddings" }
       match: { title: match, steps: "hybrid search → rerank → LLM" }
-      writer: { title: the CV it writes, rule: every line cited, dropped: no source }
+      writer: { title: CV + cover letter, rule: every line cited, dropped: no source }
       grounding:
         - { text: Built a benchmark for stream processors, cites: "[E2]", supported: true }
         - { text: "Co-chaired the ACM DEBS Grand Challenge", cites: "[P4]", supported: true }
         - { text: "Led the company's ML platform", supported: false }
+      match_link: { text: Try my match page →, url: "https://airel.jawadtahir.de/p/jawad/match" }
       # The tier that fails, then the one that takes over.
       failover:
         - { name: Gemini, state: outage }
@@ -341,6 +342,7 @@ scenes:
         wait_s: [11, 18, 25, 31]
         cost: but a longer wait
         note: "run order 1-2-3-4-4-3-2-1, so drift hits every setting alike; two runs per setting, ≤ 43 s apart"
+        link: { text: Read more on the blog →, url: "https://blog.jawadtahir.de/small-card-smart-settings/" }
 
   - id: "7"
     title: Thank you

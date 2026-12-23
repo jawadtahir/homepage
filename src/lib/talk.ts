@@ -130,15 +130,17 @@ export interface AirelContent {
   posting: { label: string; title: string };
   /** The posting's requirements, each with how many pieces of evidence it finds. */
   requirements: { name: string; verdict: "met" | "partial" | "not met"; evidence: number }[];
-  /** The two documents that are broken into chunks. */
-  sources: [string, string];
+  /** 6.1: what is uploaded into the profile and broken into chunks. */
+  sources: [string, string, string];
   store: { title: string; tool: string; note: string };
   match: { title: string; steps: string };
   writer: { title: string; rule: string; dropped: string };
   grounding: { text: string; cites?: string; supported: boolean }[];
+  /** 6.3: to the owner's public match page. */
+  match_link: { text: string; url: string };
   /** 6.3: the tier that fails, then the one that takes over. */
   failover: { name: string; state: string }[];
-  bench: { label: string; setting: string; total_label: string; wait_label: string; total_min: number[]; saved: string; wait_s: number[]; cost: string; note: string };
+  bench: { label: string; setting: string; total_label: string; wait_label: string; total_min: number[]; saved: string; wait_s: number[]; cost: string; note: string; link: { text: string; url: string } };
 }
 
 /** Scene 7: the close. The four threads join; QR codes to the owner's public pages. No e-mail. */

@@ -136,7 +136,7 @@ const HEADERS: Record<string, string> = {
   "3": "PhD at TU Munich: how reliable are stream processors?",
   "4": "An open problem: configuring stream processors",
   "5": "DEBS Grand Challenge: benchmarking Distributed streaming solutions, fairly",
-  "6": "Now: building with GenAI, measured like a system",
+  "6": "Building with GenAI and RAG",
 };
 
 test("every slide from 1 to 6 names its context in a header that stays for the whole slide", async ({ page }) => {
@@ -1078,22 +1078,45 @@ for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080], [2560, 10
 /** Scene 6 is one figure (6.1–6.3), then the zoom into its GPU (6.4). */
 const airel = (page: Page) => page.locator('.scene[data-scene="6"]');
 
-test("6.1–6.2: a posting asks 'Am I Relevant?'; each requirement gets its evidence and its verdict", async ({ page }) => {
+test("6.1–6.2: the profile is built from uploads first; then a posting arrives and is matched", async ({ page }) => {
   const scene = airel(page);
   await openAt(page, "6.1");
-  await expect(scene.locator(".ai-posting")).toBeVisible();
-  expect((await scene.locator(".q-piece").allTextContents()).join("")).toBe("[A]m [I] [Rel]evant?");
-  await expect(scene.locator(".ai-frame")).toBeHidden();
-  await openAt(page, "6.2");
-  await expect(scene.locator(".q-piece").first()).toBeHidden();
-  const frame = (await scene.locator(".ai-frame").boundingBox())!;
-  for (const box of [".ai-store", ".ai-match"]) expect(within((await scene.locator(`${box} > .ai-box`).boundingBox())!, frame), box).toBe(true);
+  await expect(scene.locator("h2:visible")).toHaveText(["A job-hunting agent"]);
   await expect(scene.locator(".ai-story .ai-label")).toHaveText("AIRel · on my own Kubernetes cluster");
+  await expect(scene.locator(".ai-store .ai-title")).toHaveText("profile");
+  await expect(scene.locator(".doc-in text")).toHaveText(["CV", "papers", /code\s*repos/]);
+  // Every source is broken into its share of the chunks.
+  const flights = await scene.locator(".chunk").evaluateAll((els) => els.map((el) => el.getAttribute("data-from-y")));
+  expect(new Set(flights).size).toBe(3);
+  await expect(scene.locator(".q-piece").first()).toBeHidden();
+  await expect(scene.locator(".ai-posting")).toBeHidden();
+  await expect(scene.locator(".ai-match")).toBeHidden();
+  const frame = (await scene.locator(".ai-frame").boundingBox())!;
+  const large = (await scene.locator(".ai-store > .ai-box").boundingBox())!;
+  expect(within(large, frame), "profile, 6.1").toBe(true);
+  await openAt(page, "6.2");
+  await expect(scene.locator(".ai-posting")).toBeVisible();
+  for (const box of [".ai-store", ".ai-match"]) expect(within((await scene.locator(`${box} > .ai-box`).boundingBox())!, frame), box).toBe(true);
+  // The profile makes room for the match.
+  expect((await scene.locator(".ai-store > .ai-box").boundingBox())!.width).toBeLessThan(large.width);
   // The requirements it judges are the posting's.
   expect(await scene.locator(".req-name").allTextContents()).toEqual(await scene.locator(".posting-line").allTextContents());
   await expect(scene.locator(".verdict")).toHaveText(["met", "met", "partial", "not met"]);
   // A requirement that is not met has no evidence.
   expect(await scene.locator(".req").evaluateAll((rows) => rows.map((row) => row.querySelectorAll(".evidence").length > 0))).toEqual([true, true, true, false]);
+});
+
+test("6.1: the question is asked and folds into the profile without another press", async ({ page }) => {
+  await openAt(page, "5.6");
+  await page.keyboard.press("ArrowRight");
+  const frames = await sample(page, 7000, `[".q-key", ".ai-frame", ".chunk"].reduce((bits, name, i) => {
+    const style = getComputedStyle(document.querySelector(name));
+    const drawn = name !== ".ai-frame" || parseFloat(style.strokeDashoffset || "0") === 0;
+    return bits + (style.visibility !== "hidden" && Number(style.opacity) > 0.9 && drawn ? 1 << i : 0);
+  }, 0)`);
+  expect(frames.some((bits) => bits === 1), `the question alone: ${frames.join(" ")}`).toBe(true);
+  expect(frames.at(-1), "then the frame and the chunks, without the question").toBe(6);
+  await expect(page).toHaveURL(beatInUrl("6.1"));
 });
 
 test("6.3: the CV cites its lines, the unsupported one is struck, and the own GPU has taken over from Gemini", async ({ page }) => {
@@ -1109,6 +1132,23 @@ test("6.3: the CV cites its lines, the unsupported one is struck, and the own GP
   const frame = (await scene.locator(".ai-frame").boundingBox())!;
   expect(within(gpu, frame), "the own GPU is in the cluster").toBe(true);
   expect(meet((await scene.locator(".tier.down rect").boundingBox())!, frame), "Gemini is not").toBe(false);
+  // Gemini's wire is level, and both wires meet the CV at the same point.
+  const ends = (selector: string) =>
+    scene.locator(selector).evaluate((el) => {
+      const path = el as SVGPathElement;
+      return [0, path.getTotalLength()].map((at) => { const { x, y } = path.getPointAtLength(at); return { x, y }; });
+    });
+  const [dead, live] = [await ends(".dead-wire"), await ends(".live-wire")];
+  expect(Math.abs(dead[0].y - dead[1].y)).toBeLessThan(0.1);
+  expect(live[0]).toEqual(dead[0]);
+  // It writes both documents: two sheets, one behind the other.
+  await expect(scene.locator(".ai-cv > .ai-title")).toHaveText("CV + cover letter");
+  await expect(scene.locator(".ai-cv > .ai-box")).toHaveCount(2);
+  const match = scene.getByRole("link", { name: "Try my match page" });
+  await expect(match).toBeVisible();
+  await expect(match).toHaveAttribute("href", "https://airel.jawadtahir.de/p/jawad/match");
+  await expect(match).toHaveAttribute("target", "_blank");
+  await expect(match).toHaveAttribute("rel", "noopener");
   const wire = (await scene.locator(".live-wire").boundingBox())!;
   expect(wire.y + wire.height).toBeGreaterThan(gpu.y);
 });
@@ -1136,8 +1176,12 @@ test("6.4: the race. Each bar is as long as its run took; more at once finishes 
   await expect(scene.locator(".lane-value.total")).toHaveText(["17.6 min", "15.4 min", "14.9 min", "14.0 min"]);
   await expect(scene.locator(".lane-value.wait")).toHaveText(["11 s", "18 s", "25 s", "31 s"]);
   await expect(scene.getByText("run order 1-2-3-4-4-3-2-1", { exact: false })).toBeVisible();
-  // Nothing in the scene leads to the live site.
-  await expect(scene.locator("a")).toHaveCount(0);
+  const post = scene.getByRole("link");
+  await expect(post).toHaveCount(1);
+  await expect(post).toHaveText("Read more on the blog →");
+  await expect(post).toHaveAttribute("href", "https://blog.jawadtahir.de/small-card-smart-settings/");
+  await expect(post).toHaveAttribute("target", "_blank");
+  await expect(post).toHaveAttribute("rel", "noopener");
 });
 
 test("6.4: the four lanes start together and finish in the order of their real times", async ({ page }) => {

@@ -1611,6 +1611,9 @@ h2[data-now],
   font-size: 64px;
   font-weight: 600;
   fill: var(--t-muted);
+  /* Asked and folded away within 6.1's animation (the scene's hook), so gone at rest. */
+  opacity: 0;
+  visibility: hidden;
 }
 .ai-fig .q-key {
   fill: var(--t-ai);
@@ -1637,7 +1640,7 @@ h2[data-now],
 .ai-posting .ai-box {
   stroke: var(--t-bench);
 }
-/* 6.2: the documents, their chunks, and each requirement's evidence and verdict. */
+/* 6.1–6.2: the uploads, their chunks, and each requirement's evidence and verdict. */
 .doc-in rect {
   fill: var(--t-bg);
   stroke: var(--t-muted);
@@ -1668,7 +1671,25 @@ h2[data-now],
 .ai-fig .verdict.partial text { fill: var(--t-bench); }
 .verdict.not-met rect { stroke: var(--t-stream); }
 .ai-fig .verdict.not-met text { fill: var(--t-stream); }
-/* 6.3: the CV, its sources, and the tier that writes it. */
+/* The links to the match page (6.3) and the blog post (6.4). */
+.ai-fig .ai-link text {
+  fill: var(--t-bench);
+}
+.ai-link rect {
+  fill: transparent;
+  stroke: var(--t-bench);
+  stroke-width: 2;
+  transition: fill var(--t-dur);
+}
+.ai-link:hover rect,
+.ai-link:focus-visible rect {
+  fill: rgb(88 166 255 / 0.15);
+}
+.ai-link:hover text,
+.ai-link:focus-visible text {
+  text-decoration: underline;
+}
+/* 6.3: the CV and cover letter, their sources, and the tier that writes it. */
 .ai-fig .cite {
   fill: var(--t-cloud);
   text-anchor: end;

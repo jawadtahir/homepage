@@ -204,19 +204,23 @@ red tag turns green. 5.4 Chaos Mesh fills the socket ("fault tolerance, tested")
 brought": the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.
 
 ### 6 · AIRel (4 beats)
-One posting's way through one machine (owner, 2026-12-23; until then seven separate screens). Introduced as
-where the owner is heading: GenAI (a Dynatrace research area). 6.1 "[A]m [I] [Rel]evant?" is asked and a job
-posting drops in. 6.2 The question's bracketed letters fold into "AIRel · on my own Kubernetes cluster", the
-label of the frame that draws (all that is left of the cluster slide; no site list). The CV and papers break
-into chunks (Qdrant); each requirement crosses over, pulls its evidence (hybrid search → rerank → LLM) and
-turns met, partial or not met. Stream processing and benchmarking are met; the others stay generic, so the
-slide points at no gap in a real application. 6.3 The CV writes itself, each line citing its source; Gemini
-(outside the frame: it is Google's) fails halfway through a line, the wire swings to the owner's GPU in the cluster (Ollama) and the line goes on; the line
-without a source is struck. 6.4 Zoom into that GPU, its **benchmark** as a race (from the draft "Every Megabyte
+One agent's work, start to end (owner, 2026-12-23), under the header "Building with GenAI and RAG": where the
+owner is heading (GenAI is a Dynatrace research area). 6.1 **"A job-hunting agent"**, one press: "[A]m [I] [Rel]evant?"
+is asked alone, holds for about a second, and its bracketed letters fold into "AIRel · on my own Kubernetes cluster",
+the label of the frame that draws (all that is left of the cluster slide; no site list). Inside it the **profile** is
+built: CV, papers and code repos fly in as uploads and break into chunks (Qdrant). It stands alone, large; jumps and
+reloads show it finished, without the question. 6.2 The profile moves over, a job posting drops in, and each
+requirement crosses over, pulls its evidence (hybrid search → rerank → LLM) and turns met, partial or not met. Stream
+processing and benchmarking are met; the others stay generic, so the slide points at no gap in a real application.
+6.3 The CV and cover letter (two sheets) write themselves, each line citing its source; Gemini (outside the frame: it
+is Google's; its wire is level) fails halfway through a line, the wire swings to the owner's GPU in the cluster
+(Ollama) and the line goes on; the line without a source is struck. Last, a link: "Try my match page →"
+(airel.jawadtahir.de/p/jawad/match). 6.4 Zoom into that GPU, its **benchmark** as a race (from the draft "Every Megabyte
 Counts"; say "the GPU behind AIRel's local tier"; the workload was summarising 68 code files): 1 to 4 requests at
 once start together and finish in proportion to their real times, 17.6 → 15.4 → 14.9 → 14.0 min (−21 %), while the
 median wait per file grows 11 → 18 → 25 → 31 s; run order 1-2-3-4-4-3-2-1 (drift hits every setting equally), two
-runs per setting, ≤ 43 s apart. Static only: no links, no switch to the live site.
+runs per setting, ≤ 43 s apart. Last, a link to the post: "Read more on the blog →". Both links open in a new tab; the slides
+themselves stay static.
 
 ### 7 · Close (1 beat)
 7.1 The four threads join into one line: distributed systems · performance benchmarking ·

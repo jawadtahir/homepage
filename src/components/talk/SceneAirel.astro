@@ -1,13 +1,14 @@
 ---
 /**
- * Scene 6, AIRel, where the owner is heading (GenAI), as one posting's way through one machine:
- * "[A]m [I] [Rel]evant?" and the posting (6.1); the question folds into the name of the frame, the
- * CV and papers break into chunks, and each requirement of the posting pulls its evidence and gets
- * its verdict (6.2); the CV writes itself, Gemini fails halfway, the own GPU takes over, and the
- * line without a source is struck (6.3); then the zoom into that GPU, its benchmark as a race of
- * 1 to 4 requests at once (6.4). The self-hosted cluster is the frame's label. Static: nothing
- * links to the live site.
+ * Scene 6, AIRel, where the owner is heading (GenAI), as one agent's work, start to end:
+ * "[A]m [I] [Rel]evant?" folds into the name of the frame, and the profile is built inside it from
+ * uploads: CV, papers and code repos break into chunks (6.1, one press); a job posting arrives, and
+ * each of its requirements pulls its evidence and gets its verdict (6.2); the CV and cover letter
+ * write themselves, Gemini fails halfway, the own GPU takes over, and the line without a source is
+ * struck (6.3); then the zoom into that GPU, its benchmark as a race of 1 to 4 requests at once
+ * (6.4). The self-hosted cluster is the frame's label.
  */
+import { linkAttrs } from "../../lib/links";
 import { type AirelContent, sceneContent } from "../../lib/talk";
 
 const c = sceneContent<AirelContent>("6");
@@ -26,6 +27,14 @@ const tiers = [
   { x: 360, y: 510 },
 ].map((tier, i) => ({ ...tier, ...c.failover[i] }));
 const [gemini, gpu] = tiers;
+
+// On 6.1 the profile has the frame to itself: larger, in its middle. 6.2 moves it to its place.
+const GROW = 1.6;
+const alone = [
+  FRAME.x + FRAME.w / 2 - GROW * (STORE.x + STORE.w / 2),
+  FRAME.y + FRAME.h / 2 + 20 - GROW * (STORE.y + STORE.h / 2),
+  GROW,
+];
 
 // 6.1: the question, letter by letter in its place (monospace), so that A, I and Rel can fly
 // together into the frame's label.
@@ -50,18 +59,24 @@ const reqs = c.requirements.map((req, i) => ({
   y: MATCH.y + 88 + i * 46,
 }));
 
-// The CV and the papers, broken into chunks in the store.
+// The uploads, broken into chunks in the store.
 const CHUNK = 26;
-const chunks = Array.from({ length: 24 }, (_, k) => ({ x: STORE.x + 132 + (k % 6) * 42, y: STORE.y + 58 + Math.floor(k / 6) * 44, doc: k % 6 < 3 ? 0 : 1 }));
-const docs = c.sources.map((name, i) => ({ name, x: STORE.x + 22, y: STORE.y + 56 + i * 86 }));
+const chunks = Array.from({ length: 24 }, (_, k) => ({ x: STORE.x + 132 + (k % 6) * 42, y: STORE.y + 58 + Math.floor(k / 6) * 44, doc: Math.floor((k % 6) / 2) }));
+const docs = c.sources.map((name, i) => ({ name, x: STORE.x + 22, y: STORE.y + 50 + i * 62 }));
+const DOC = { w: 84, h: 54 };
+// How far left an upload starts (outside the frame, at the profile's larger size).
+const UPLOAD = -190;
 
 const lines = c.grounding.map((line, i) => ({ ...line, y: CV.y + 92 + i * 58 }));
 const CITE_X = CV.x + CV.w - 24;
+// Both tiers' wires meet the CV level with Gemini, so Gemini's runs straight.
+const WIRE_Y = gemini.y + TIER.h / 2;
+const LINK = { x: gemini.x, y: gpu.y + 20, w: TIER.w, h: 56 };
 /** The written line's width at 20px, for the strike. */
 const written = (text: string) => text.length * 12;
 const wireTo = (tier: { x: number; y: number }) => {
   const [x, y] = [tier.x + TIER.w, tier.y + TIER.h / 2];
-  return `M${CV.x} 440 C${CV.x - 45} 440 ${x + 45} ${y} ${x} ${y}`;
+  return `M${CV.x} ${WIRE_Y} C${CV.x - 45} ${WIRE_Y} ${x + 45} ${y} ${x} ${y}`;
 };
 
 // 6.4: bar lengths are the runs' times and waits, on scales that start at zero.
@@ -83,38 +98,43 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
     {c.headings.map((heading, i) => <h2 data-on={heading.beat} data-off={nextHeading(i)}>{heading.text}</h2>)}
   </div>
 
-  <svg class="ai-fig" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={`AIRel: a job posting is matched against ${c.sources.join(" and ")}, and a CV is written whose every line cites its source. The benchmark of its own GPU: ${lanes.map((lane) => `${lane.n} at once, ${lane.total.toFixed(1)} min, ${lane.wait} s wait`).join("; ")}.`}>
+  <svg class="ai-fig" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="group" aria-label={`AIRel: a profile is built from ${c.sources.join(", ")}; a job posting is matched against it, and a CV and cover letter are written whose every line cites its source. The benchmark of its own GPU: ${lanes.map((lane) => `${lane.n} at once, ${lane.total.toFixed(1)} min, ${lane.wait} s wait`).join("; ")}.`}>
     <g class="ai-story" data-on="6.1" data-off="6.4">
-      <g data-on="6.2">
-        <rect class="ai-frame" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} rx="18" />
-        <text class="ai-label" x={LABEL.x} y={LABEL.y}><tspan class="ai-word">AIRel</tspan><tspan class="ai-where"> · {c.where}</tspan></text>
-        <path class="wire posting-wire" d={`M${POSTING.x + POSTING.w} 190 H${FRAME.x}`} />
+      <rect class="ai-frame" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} rx="18" />
+      <text class="ai-label" x={LABEL.x} y={LABEL.y}><tspan class="ai-word">AIRel</tspan><tspan class="ai-where"> · {c.where}</tspan></text>
+      <g class="ai-wires" data-on="6.2">
+        <path class="wire" d={`M${POSTING.x + POSTING.w} 190 H${FRAME.x}`} />
         <path class="wire" d={`M${STORE.x + STORE.w} 190 H${MATCH.x}`} />
       </g>
 
       {question.map((piece) => (
-        <text class:list={["q-piece", piece.key ? "q-key" : "q-rest"]} data-on="6.1" data-off="6.2" x={piece.x} y={Q.y} data-dx={piece.toX - piece.x} data-dy={LABEL.y - Q.y} data-scale={LABEL.size / Q.size}>{piece.text}</text>
+        <text class:list={["q-piece", piece.key ? "q-key" : "q-rest"]} aria-hidden="true" x={piece.x} y={Q.y} data-dx={piece.toX - piece.x} data-dy={LABEL.y - Q.y} data-scale={LABEL.size / Q.size}>{piece.text}</text>
       ))}
 
-      <g class="ai-posting">
+      <g class="ai-posting" data-on="6.2">
         <rect class="ai-box" x={POSTING.x} y={POSTING.y} width={POSTING.w} height={POSTING.h} rx="12" />
         <text class="ai-slot" x={POSTING.x + 24} y={POSTING.y + 36}>{c.posting.label}</text>
         <text class="ai-title" x={POSTING.x + 24} y={POSTING.y + 72}>{c.posting.title}</text>
         {reqs.map((req) => <text class="posting-line" x={req.from.x} y={req.from.y}>{req.name}</text>)}
       </g>
 
-      <g class="ai-store" data-on="6.2">
-        <rect class="ai-box" x={STORE.x} y={STORE.y} width={STORE.w} height={STORE.h} rx="12" />
-        <text class="ai-title" x={STORE.x + 20} y={STORE.y + 35}>{c.store.title}</text>
-        <text class="ai-slot end" x={STORE.x + STORE.w - 20} y={STORE.y + 34}>{c.store.tool}</text>
-        {docs.map((doc) => (
-          <g class="doc-in">
-            <rect x={doc.x} y={doc.y} width="84" height="76" rx="6" />
-            <text x={doc.x + 42} y={doc.y + 46}>{doc.name}</text>
-          </g>
-        ))}
-        {chunks.map((chunk) => <rect class="chunk" x={chunk.x} y={chunk.y} width={CHUNK} height={CHUNK} rx="5" data-from-x={docs[chunk.doc].x + 29} data-from-y={docs[chunk.doc].y + 27} />)}
-        <text class="ai-note" x={STORE.x + 20} y={STORE.y + 246}>{c.store.note}</text>
+      <g class="ai-place" data-alone={alone.join(" ")}>
+        <g class="ai-store">
+          <rect class="ai-box" x={STORE.x} y={STORE.y} width={STORE.w} height={STORE.h} rx="12" />
+          <text class="ai-title" x={STORE.x + 20} y={STORE.y + 35}>{c.store.title}</text>
+          <text class="ai-slot end" x={STORE.x + STORE.w - 20} y={STORE.y + 34}>{c.store.tool}</text>
+          {docs.map((doc) => {
+            const words = doc.name.split(" ");
+            return (
+              <g class="doc-in" data-dx={UPLOAD}>
+                <rect x={doc.x} y={doc.y} width={DOC.w} height={DOC.h} rx="6" />
+                <text>{words.map((word, k) => <tspan x={doc.x + DOC.w / 2} y={doc.y + DOC.h / 2 + 6 + (k - (words.length - 1) / 2) * 20}>{word}</tspan>)}</text>
+              </g>
+            );
+          })}
+          {chunks.map((chunk) => <rect class="chunk" x={chunk.x} y={chunk.y} width={CHUNK} height={CHUNK} rx="5" data-from-x={docs[chunk.doc].x + (DOC.w - CHUNK) / 2} data-from-y={docs[chunk.doc].y + (DOC.h - CHUNK) / 2} />)}
+          <text class="ai-note" x={STORE.x + 132} y={STORE.y + 246}>{c.store.note}</text>
+        </g>
       </g>
 
       <g class="ai-match" data-on="6.2">
@@ -135,6 +155,7 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
 
       <g class="ai-cv" data-on="6.3">
         <path class="wire" d={`M${MATCH.x + 80} ${MATCH.y + MATCH.h} V${CV.y}`} />
+        <rect class="ai-box" x={CV.x + 12} y={CV.y + 12} width={CV.w} height={CV.h} rx="12" />
         <rect class="ai-box" x={CV.x} y={CV.y} width={CV.w} height={CV.h} rx="12" />
         <text class="ai-title" x={CV.x + 20} y={CV.y + 35}>{c.writer.title}</text>
         <text class="ai-slot end" x={CV.x + CV.w - 20} y={CV.y + 34}>{c.writer.rule}</text>
@@ -155,6 +176,10 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
             <text class="tier-state" x={tier.x + 24} y={tier.y + 74}>{tier.state}</text>
           </g>
         ))}
+        <a class="ai-link" href={c.match_link.url} {...linkAttrs(c.match_link.url)}>
+          <rect x={LINK.x} y={LINK.y} width={LINK.w} height={LINK.h} rx={LINK.h / 2} />
+          <text x={LINK.x + LINK.w / 2} y={LINK.y + LINK.h / 2 + 7} text-anchor="middle">{c.match_link.text}</text>
+        </a>
       </g>
     </g>
 
@@ -178,6 +203,9 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         <text class="race-result good" x={RACE.x} y={raceEnd + 62}>{c.bench.saved}</text>
         <text class="race-result cost" x={RACE.waitX} y={raceEnd + 62}>{c.bench.cost}</text>
         <text class="ai-note" x="40" y="626">{c.bench.note}</text>
+        <a class="ai-link" href={c.bench.link.url} {...linkAttrs(c.bench.link.url)}>
+          <text class="end" x={VIEW.w - 40} y="626">{c.bench.link.text}</text>
+        </a>
       </g>
     </g>
   </svg>
@@ -188,9 +216,18 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
   import { registerHook, unit } from "../../scripts/talk/presenter";
 
   registerHook("6", (scene, beatId, beat) => {
+    const q = (selector: string) => scene.querySelectorAll<SVGElement>(selector);
+    // The profile stands alone on 6.1 (large, in the frame's middle) and in its place from 6.2 on.
+    const place = q(".ai-place")[0];
+    const alone = (place.dataset.alone ?? "").split(" ").map(Number);
+    /** Put the profile between its place (share 0) and standing alone (share 1). */
+    const stand = (share: number) => {
+      if (share === 0) place.removeAttribute("transform");
+      else place.setAttribute("transform", `translate(${alone[0] * share} ${alone[1] * share}) scale(${1 + (alone[2] - 1) * share})`);
+    };
+    stand(beatId === "6.1" ? 1 : 0);
     if (!beat) return;
     const m = moves(beat, unit(scene.closest(".stage")!));
-    const q = (selector: string) => scene.querySelectorAll<SVGElement>(selector);
     const num = (el: Element, name: string) => Number(el.getAttribute(name));
     /** A square flies from where it came from (data-from-x/y) to its own place. */
     const fly = (el: Element, at: number, duration = 0.6) => {
@@ -198,32 +235,44 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
       beat.from(el, { opacity: 0, duration: 0.12, clearProps: "opacity" }, at);
     };
     switch (beatId) {
-      case "6.1":
-        // The posting drops in, and the question is asked piece by piece.
-        beat.from(q(".ai-posting"), { y: -240, opacity: 0, duration: 0.8, ease: "bounce.out", clearProps: "opacity,transform" }, 0.2);
-        m.fade(q(".posting-line"), 0.9, 0.4);
-        m.enter(q(".q-piece"), 0.9, 1.2, 0.09);
+      case "6.1": {
+        // The question is asked, holds for a moment, and folds into AIRel, the frame's label.
+        const FOLD = 2.6;
+        beat.fromTo(q(".q-piece"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.09, ease: "power2.out" }, 0.2);
+        beat.to(q(".q-rest"), { autoAlpha: 0, duration: 0.3 }, FOLD);
+        for (const piece of q(".q-key"))
+          beat.to(piece, { x: num(piece, "data-dx"), y: num(piece, "data-dy"), scale: num(piece, "data-scale"), svgOrigin: `${piece.getAttribute("x")} ${piece.getAttribute("y")}`, duration: 0.8, ease: "power3.inOut" }, FOLD + 0.1);
+        beat.set(q(".q-piece"), { clearProps: "opacity,visibility,transform" }, FOLD + 0.92);
+        m.fade(q(".ai-word"), FOLD + 0.9, 0.02);
+        m.fade(q(".ai-where"), FOLD + 0.95, 0.4);
+        // Faded in as well: its faint fill would show behind the question.
+        m.fade(q(".ai-frame"), FOLD + 0.3, 0.3);
+        m.draw(q(".ai-frame"), FOLD + 0.3, 0.9);
+        // The profile: CV, papers and code repos are uploaded from the left and break into chunks.
+        const BUILD = FOLD + 1.0;
+        m.pop(q(".ai-store > .ai-box"), BUILD, 0, 0.9);
+        m.fade(q(".ai-store > text"), BUILD + 0.2, 0.4);
+        q(".doc-in").forEach((doc, i) => {
+          const at = BUILD + 0.4 + i * 0.45;
+          beat.from(doc, { x: num(doc, "data-dx"), duration: 0.6, ease: "power3.out", clearProps: "transform" }, at);
+          beat.from(doc, { opacity: 0, duration: 0.15, clearProps: "opacity" }, at);
+          [...q(".chunk")].filter((_, k) => Math.floor((k % 6) / 2) === i).forEach((chunk, k) => fly(chunk, at + 0.5 + k * 0.05));
+        });
         break;
+      }
       case "6.2": {
-        // [A]m [I] [Rel]evant? folds into AIRel, the label of the frame that draws around it.
-        beat.fromTo(q(".q-rest"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, clearProps: "opacity,visibility" }, 0);
-        for (const piece of q(".q-key")) {
-          beat.set(piece, { autoAlpha: 1 }, 0);
-          beat.to(piece, { x: num(piece, "data-dx"), y: num(piece, "data-dy"), scale: num(piece, "data-scale"), svgOrigin: `${piece.getAttribute("x")} ${piece.getAttribute("y")}`, duration: 0.8, ease: "power3.inOut" }, 0.15);
-          beat.set(piece, { clearProps: "opacity,visibility,transform" }, 0.96);
-        }
-        m.fade(q(".ai-word"), 0.94, 0.02);
-        m.fade(q(".ai-where"), 1.0, 0.4);
-        m.draw(q(".ai-frame"), 0.4, 0.9);
-        // The CV and the papers break into chunks.
-        m.pop(q(".ai-store > .ai-box, .ai-match > .ai-box"), 0.9, 0.12, 0.9);
-        m.fade(q(".ai-store > text, .ai-match > text"), 1.1, 0.4);
-        m.draw(q(".ai-story .posting-wire, .posting-wire + .wire"), 1.1, 0.4);
-        m.pop(q(".doc-in"), 1.2, 0.12, 0.5);
-        q(".chunk").forEach((chunk, k) => fly(chunk, 1.7 + k * 0.03));
+        // The profile moves over to its place; the posting drops in and is wired to the match.
+        const share = { value: 1 };
+        stand(1);
+        beat.to(share, { value: 0, duration: 0.8, ease: "power3.inOut", onUpdate: () => stand(share.value) }, 0);
+        beat.from(q(".ai-posting"), { y: -240, opacity: 0, duration: 0.8, ease: "bounce.out", clearProps: "opacity,transform" }, 0.5);
+        m.fade(q(".posting-line"), 1.2, 0.4);
+        m.draw(q(".ai-wires .wire"), 1.4, 0.4);
+        m.pop(q(".ai-match > .ai-box"), 1.5, 0, 0.9);
+        m.fade(q(".ai-match > text"), 1.7, 0.4);
         // Each requirement crosses over, pulls its evidence and gets its verdict.
         q(".req").forEach((req, i) => {
-          const at = 3.0 + i * 0.55;
+          const at = 2.2 + i * 0.55;
           const name = req.querySelector(".req-name")!;
           beat.from(name, { x: num(name, "data-dx"), y: num(name, "data-dy"), duration: 0.6, ease: "power2.inOut", clearProps: "transform" }, at);
           beat.from(name, { opacity: 0, duration: 0.12, clearProps: "opacity" }, at);
@@ -271,6 +320,7 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         m.pop(cites[2], 4.7, 0, 0.5);
         m.draw(q(".strike"), 4.9, 0.5);
         beat.from(third, { fill: "#e6edf3", duration: 0.4, clearProps: "fill" }, 5.3);
+        m.enter(q(".ai-cv .ai-link"), 5.6, 1);
         break;
       }
       case "6.4": {
@@ -296,6 +346,7 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         }
         m.enter(q(".race-result"), START + seconds(longest) + 0.4, 1, 0.25);
         m.fade(q(".race-body > .ai-note"), START + seconds(longest) + 0.9);
+        m.enter(q(".race-body > .ai-link"), START + seconds(longest) + 1.1, 1);
         break;
       }
     }
