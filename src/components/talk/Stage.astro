@@ -1,7 +1,8 @@
 ---
 /**
  * The talk's 16:9 stage: the thread strip, the slide headers, the scene counter and the scenes
- * (the slot). Each scene's header shows while that scene is current (talk.css). The
+ * (the slot). Each scene's header shows while that scene is current (talk.css); a scene with
+ * `headers` shows each from its beat until the next one's (data-on / data-off). The
  * presenter script (src/scripts/talk/presenter.ts) reads the beat ids and each beat's lit
  * threads from data attributes here, so the browser needs no YAML.
  */
@@ -18,9 +19,15 @@ const lastScene = talk.scenes.at(-1)!.id;
       <span class="thread" data-thread={thread.id}><i></i><b>{thread.label}</b></span>
     ))}
   </div>
-  {talk.scenes.filter((scene) => scene.header).map((scene) => (
-    <p class="slide-header" data-for={scene.id}>{scene.header}</p>
-  ))}
+  {talk.scenes.flatMap((scene) =>
+    scene.headers
+      ? scene.headers.map((header, i) => (
+          <p class="slide-header" data-for={scene.id} data-on={header.beat} data-off={scene.headers![i + 1]?.beat}>{header.text}</p>
+        ))
+      : scene.header
+        ? [<p class="slide-header" data-for={scene.id}>{scene.header}</p>]
+        : [],
+  )}
   <slot />
   <div class="counter" aria-hidden="true"></div>
 </div>

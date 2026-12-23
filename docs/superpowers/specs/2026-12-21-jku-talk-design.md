@@ -79,7 +79,8 @@ is deferred (see "Calls I made").
   its label when the scene is about it; otherwise dim.
 - Slide header (owner, 2026-12-22): under the thread strip, scenes 1–6 each show one small, muted
   line for the whole scene that names the context and the point (`header` in `jku.yaml`): 1 Professional
-  journey: research, industry, academia · 2 At Daisytuner: performance numbers you can trust · 3 PhD at
+  journey: research, industry, academia · 2 At Daisytuner: optimizing ML workloads (2.1a–2.1b), then
+  At Daisytuner: performance numbers you can trust (2.2 on; `headers` by beat, crossfading) · 3 PhD at
   TU Munich: how reliable are stream processors? · 4 An open problem: configuring stream processors ·
   5 DEBS Grand Challenge: benchmarking teams worldwide, fairly · 6 Now: building with GenAI, measured
   like a system. None on the title or the close.

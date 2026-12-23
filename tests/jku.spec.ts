@@ -144,13 +144,26 @@ test("every slide from 1 to 6 names its context in a header that stays for the w
   await expect(page.locator(".slide-header:visible")).toHaveCount(0);
   for (const [scene, text] of Object.entries(HEADERS)) {
     const ids = (await page.locator(".stage").getAttribute("data-ids"))!.split(" ").filter((id) => id.split(".")[0] === scene);
-    for (const id of [ids[0], ids.at(-1)!]) {
+    // Scene 2 opens with its own header (the test below); its main one holds from 2.2 to the end.
+    for (const id of scene === "2" ? ["2.2", ids.at(-1)!] : [ids[0], ids.at(-1)!]) {
       await openAt(page, id);
       await expect(page.locator(".slide-header:visible"), id).toHaveText([text]);
     }
   }
   await openAt(page, "7.1");
   await expect(page.locator(".slide-header:visible")).toHaveCount(0);
+});
+
+test("Daisytuner's header names the optimizing on 2.1a–2.1b, then the trust it is about from 2.2 on", async ({ page }) => {
+  for (const [beat, text] of [
+    ["2.1a", "At Daisytuner: optimizing ML workloads"],
+    ["2.1b", "At Daisytuner: optimizing ML workloads"],
+    ["2.2", "At Daisytuner: performance numbers you can trust"],
+    ["2.7", "At Daisytuner: performance numbers you can trust"],
+  ]) {
+    await openAt(page, beat);
+    await expect(page.locator(".slide-header:visible"), beat).toHaveText([text]);
+  }
 });
 
 test("the scene counter shows n / 7 after the title", async ({ page }) => {

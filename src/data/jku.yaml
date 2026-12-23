@@ -96,7 +96,10 @@ scenes:
 
   - id: "2"
     title: Daisytuner
-    header: "At Daisytuner: performance numbers you can trust"
+    # The context changes once: the compiler's work first, then what the talk is about.
+    headers:
+      - { beat: "2.1a", text: "At Daisytuner: optimizing ML workloads" }
+      - { beat: "2.2", text: "At Daisytuner: performance numbers you can trust" }
     threads: [ds, bench, cloud, ai]
     # 2.1a the loop nest as written; 2.1b the compiler's rewrite beside it.
     beats: [{ id: "2.1a" }, { id: "2.1b" }, { id: "2.2" }, { id: "2.3" }, { id: "2.4" }, { id: "2.5" }, { id: "2.6" }, { id: "2.7" }]

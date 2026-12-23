@@ -198,6 +198,11 @@ h2[data-now],
   opacity: 1;
   visibility: visible;
 }
+/* A scene with headers by beat: only the current beat's shows (the two crossfade). */
+.stage[data-scene] .slide-header[data-for][data-state="off"] {
+  opacity: 0;
+  visibility: hidden;
+}
 
 .counter {
   position: absolute;

@@ -21,6 +21,8 @@ export interface TalkScene<C = unknown> {
   threads: ThreadId[];
   /** The slide's context, shown under the thread strip for the whole scene. */
   header?: string;
+  /** Instead of `header`: the context by beat, each shown from its beat until the next one's. */
+  headers?: { beat: string; text: string }[];
   beats: TalkBeat[];
   /** The scene's own text and numbers; its shape belongs to the scene's component. */
   content: C;
