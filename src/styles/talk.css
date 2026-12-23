@@ -1674,6 +1674,8 @@ h2[data-now],
 /* The links to the match page (6.3) and the blog post (6.4). */
 .ai-fig .ai-link text {
   fill: var(--t-bench);
+  font-size: 18px;
+  text-anchor: middle;
 }
 .ai-link rect {
   fill: transparent;

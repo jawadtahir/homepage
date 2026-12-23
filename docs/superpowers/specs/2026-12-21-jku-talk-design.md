@@ -214,12 +214,12 @@ requirement crosses over, pulls its evidence (hybrid search → rerank → LLM) 
 processing and benchmarking are met; the others stay generic, so the slide points at no gap in a real application.
 6.3 The CV and cover letter (two sheets) write themselves, each line citing its source; Gemini (outside the frame: it
 is Google's; its wire is level) fails halfway through a line, the wire swings to the owner's GPU in the cluster
-(Ollama) and the line goes on; the line without a source is struck. Last, a link: "Try my match page →"
-(airel.jawadtahir.de/p/jawad/match). 6.4 Zoom into that GPU, its **benchmark** as a race (from the draft "Every Megabyte
+(Ollama) and the line goes on; the line without a source is struck. Last, a button to the right of the frame, level with the GPU:
+"Try my match page →" (airel.jawadtahir.de/p/jawad/match). 6.4 Zoom into that GPU, its **benchmark** as a race (from the draft "Every Megabyte
 Counts"; say "the GPU behind AIRel's local tier"; the workload was summarising 68 code files): 1 to 4 requests at
 once start together and finish in proportion to their real times, 17.6 → 15.4 → 14.9 → 14.0 min (−21 %), while the
 median wait per file grows 11 → 18 → 25 → 31 s; run order 1-2-3-4-4-3-2-1 (drift hits every setting equally), two
-runs per setting, ≤ 43 s apart. Last, a link to the post: "Read more on the blog →". Both links open in a new tab; the slides
+runs per setting, ≤ 43 s apart. Last, a matching button to the post, bottom right: "Read more on the blog →". Both links open in a new tab; the slides
 themselves stay static.
 
 ### 7 · Close (1 beat)

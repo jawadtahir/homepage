@@ -327,7 +327,7 @@ scenes:
         - { text: Built a benchmark for stream processors, cites: "[E2]", supported: true }
         - { text: "Co-chaired the ACM DEBS Grand Challenge", cites: "[P4]", supported: true }
         - { text: "Led the company's ML platform", supported: false }
-      match_link: { text: Try my match page →, url: "https://airel.jawadtahir.de/p/jawad/match" }
+      match_link: { text: "Try my\nmatch page →", url: "https://airel.jawadtahir.de/p/jawad/match" }
       # The tier that fails, then the one that takes over.
       failover:
         - { name: Gemini, state: outage }

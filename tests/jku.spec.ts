@@ -1149,6 +1149,10 @@ test("6.3: the CV cites its lines, the unsupported one is struck, and the own GP
   await expect(match).toHaveAttribute("href", "https://airel.jawadtahir.de/p/jawad/match");
   await expect(match).toHaveAttribute("target", "_blank");
   await expect(match).toHaveAttribute("rel", "noopener");
+  // The button stands to the right of AIRel's frame, level with the GPU.
+  const button = (await match.locator("rect").boundingBox())!;
+  expect(button.x).toBeGreaterThan(frame.x + frame.width);
+  expect(Math.abs(button.y + button.height / 2 - (gpu.y + gpu.height / 2))).toBeLessThan(1);
   const wire = (await scene.locator(".live-wire").boundingBox())!;
   expect(wire.y + wire.height).toBeGreaterThan(gpu.y);
 });
@@ -1182,6 +1186,8 @@ test("6.4: the race. Each bar is as long as its run took; more at once finishes 
   await expect(post).toHaveAttribute("href", "https://blog.jawadtahir.de/small-card-smart-settings/");
   await expect(post).toHaveAttribute("target", "_blank");
   await expect(post).toHaveAttribute("rel", "noopener");
+  // A button like the match page's.
+  await expect(post.locator("rect")).toHaveCSS("stroke", "rgb(88, 166, 255)");
 });
 
 test("6.4: the four lanes start together and finish in the order of their real times", async ({ page }) => {
@@ -1229,6 +1235,13 @@ for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768]]) {
       );
       expect(labels.filter((label) => label.fill === "rgb(0, 0, 0)").map((label) => label.text), beat).toEqual([]);
       for (const label of labels) expect(within(label.box, { x: 0, y: 0, width, height }), `${beat}: ${label.text}`).toBe(true);
+      // A button holds its own text and keeps clear of every other label.
+      for (const link of await airel(page).locator(".ai-link:visible").all()) {
+        const button = (await link.locator("rect").boundingBox())!;
+        expect(within(button, { x: 0, y: 0, width, height }), `${beat}: the button is on the page`).toBe(true);
+        const own = await link.locator("text").textContent();
+        for (const label of labels) expect(label.text === own ? within(label.box, button) : !meet(label.box, button), `${beat}: the button and "${label.text}"`).toBe(true);
+      }
       for (let a = 0; a < labels.length; a++) for (let b = a + 1; b < labels.length; b++) expect(meet(labels[a].box, labels[b].box), `${beat}: "${labels[a].text}" and "${labels[b].text}"`).toBe(false);
     }
   });

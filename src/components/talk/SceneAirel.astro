@@ -8,23 +8,24 @@
  * struck (6.3); then the zoom into that GPU, its benchmark as a race of 1 to 4 requests at once
  * (6.4). The self-hosted cluster is the frame's label.
  */
-import { linkAttrs } from "../../lib/links";
 import { type AirelContent, sceneContent } from "../../lib/talk";
+import LinkButton from "./LinkButton.astro";
 
 const c = sceneContent<AirelContent>("6");
 const nextHeading = (i: number) => c.headings[i + 1]?.beat;
 
-const VIEW = { w: 1400, h: 660 };
-const POSTING = { x: 0, y: 60, w: 280, h: 260 };
-const FRAME = { x: 330, y: 8, w: 1070, h: 644 };
-const STORE = { x: 360, y: 60, w: 410, h: 260 };
-const MATCH = { x: 810, y: 60, w: 560, h: 260 };
-const CV = { x: 720, y: 356, w: 650, h: 270 };
+const VIEW = { w: 1460, h: 660 };
+const POSTING = { x: 0, y: 60, w: 256, h: 260 };
+// To the right of the frame there is room for the match page's button (6.3).
+const FRAME = { x: 296, y: 8, w: 984, h: 644 };
+const STORE = { x: 322, y: 60, w: 400, h: 260 };
+const MATCH = { x: 752, y: 60, w: 500, h: 260 };
+const CV = { x: 662, y: 356, w: 590, h: 270 };
 // Gemini is Google's, so it stands outside the cluster's frame; the own GPU is inside it.
-const TIER = { w: 280, h: 96 };
+const TIER = { w: 256, h: 96 };
 const tiers = [
   { x: 0, y: 364 },
-  { x: 360, y: 510 },
+  { x: STORE.x, y: 510 },
 ].map((tier, i) => ({ ...tier, ...c.failover[i] }));
 const [gemini, gpu] = tiers;
 
@@ -71,7 +72,9 @@ const lines = c.grounding.map((line, i) => ({ ...line, y: CV.y + 92 + i * 58 }))
 const CITE_X = CV.x + CV.w - 24;
 // Both tiers' wires meet the CV level with Gemini, so Gemini's runs straight.
 const WIRE_Y = gemini.y + TIER.h / 2;
-const LINK = { x: gemini.x, y: gpu.y + 20, w: TIER.w, h: 56 };
+// The buttons: the match page's beside the frame, level with the GPU; the blog post's under the race.
+const matchButton = { x: FRAME.x + FRAME.w + 20, y: gpu.y + TIER.h / 2 - 36, w: 160, h: 72, ...c.match_link };
+const blogButton = { x: VIEW.w - 40 - 324, y: 584, w: 324, h: 52, ...c.bench.link };
 /** The written line's width at 20px, for the strike. */
 const written = (text: string) => text.length * 12;
 const wireTo = (tier: { x: number; y: number }) => {
@@ -143,7 +146,7 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         <text class="ai-slot end" x={MATCH.x + MATCH.w - 20} y={MATCH.y + 34}>{c.match.steps}</text>
         {reqs.map((req) => (
           <g class="req">
-            {Array.from({ length: req.evidence }, (_, k) => <rect class="evidence" x={MATCH.x + 262 + k * 36} y={req.y - 20} width={CHUNK} height={CHUNK} rx="5" data-from-x={chunks[(k * 7 + req.evidence * 4) % 24].x} data-from-y={chunks[(k * 7 + req.evidence * 4) % 24].y} />)}
+            {Array.from({ length: req.evidence }, (_, k) => <rect class="evidence" x={MATCH.x + 240 + k * 36} y={req.y - 20} width={CHUNK} height={CHUNK} rx="5" data-from-x={chunks[(k * 7 + req.evidence * 4) % 24].x} data-from-y={chunks[(k * 7 + req.evidence * 4) % 24].y} />)}
             <text class="req-name" x={MATCH.x + 20} y={req.y} data-dx={req.from.x - MATCH.x - 20} data-dy={req.from.y - req.y}>{req.name}</text>
             <g class={`verdict ${req.verdict.replace(" ", "-")}`}>
               <rect x={MATCH.x + MATCH.w - 144} y={req.y - 23} width="124" height="32" rx="16" />
@@ -176,15 +179,12 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
             <text class="tier-state" x={tier.x + 24} y={tier.y + 74}>{tier.state}</text>
           </g>
         ))}
-        <a class="ai-link" href={c.match_link.url} {...linkAttrs(c.match_link.url)}>
-          <rect x={LINK.x} y={LINK.y} width={LINK.w} height={LINK.h} rx={LINK.h / 2} />
-          <text x={LINK.x + LINK.w / 2} y={LINK.y + LINK.h / 2 + 7} text-anchor="middle">{c.match_link.text}</text>
-        </a>
+        <LinkButton {...matchButton} />
       </g>
     </g>
 
     <g class="ai-race" data-on="6.4">
-      <rect class="zoom" x={FRAME.x - 330} y={FRAME.y} width={VIEW.w} height={FRAME.h} rx="18" data-from={[gpu.x, gpu.y, TIER.w, TIER.h].join(" ")} />
+      <rect class="zoom" x="0" y={FRAME.y} width={VIEW.w} height={FRAME.h} rx="18" data-from={[gpu.x, gpu.y, TIER.w, TIER.h].join(" ")} />
       <g class="race-body">
         <text class="ai-label race-label" x="40" y="52">{c.bench.label}</text>
         <text class="ai-slot" x="40" y="116">{c.bench.setting}</text>
@@ -203,9 +203,7 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         <text class="race-result good" x={RACE.x} y={raceEnd + 62}>{c.bench.saved}</text>
         <text class="race-result cost" x={RACE.waitX} y={raceEnd + 62}>{c.bench.cost}</text>
         <text class="ai-note" x="40" y="626">{c.bench.note}</text>
-        <a class="ai-link" href={c.bench.link.url} {...linkAttrs(c.bench.link.url)}>
-          <text class="end" x={VIEW.w - 40} y="586">{c.bench.link.text}</text>
-        </a>
+        <LinkButton {...blogButton} />
       </g>
     </g>
   </svg>

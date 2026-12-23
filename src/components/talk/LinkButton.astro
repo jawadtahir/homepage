@@ -1,0 +1,20 @@
+---
+/** A link drawn as a button inside a scene's SVG; "\n" in its text starts a new line. */
+import { linkAttrs } from "../../lib/links";
+
+interface Props {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  text: string;
+  url: string;
+}
+const { x, y, w, h, text, url } = Astro.props;
+const LINE = 24;
+const lines = text.split("\n");
+---
+<a class="ai-link" href={url} aria-label={lines.join(" ")} {...linkAttrs(url)}>
+  <rect x={x} y={y} width={w} height={h} rx={h / 2} />
+  <text>{lines.map((line, i) => <tspan x={x + w / 2} y={y + h / 2 + 6 + (i - (lines.length - 1) / 2) * LINE}>{line}</tspan>)}</text>
+</a>
