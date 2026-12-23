@@ -120,7 +120,7 @@ three), then back. 1.4 Side trip **University of Toronto**, Visiting Graduate St
 U of T's IVGS programme; TA, Distributed Systems; deployed pTA, a Kubernetes-based autograder, staff
 workload cut by at least 75 % (the 75 % in green; pTA paper, DataEd @ SIGMOD '23, evaluated at TUM and U of T)
 (distributed systems + benchmarking), then back. 1.5 **Munich, Pre-PhD**, Software Engineer, Intel:
-MS Computer Science (TUM); PMIC of 5G modems; Intel Invention Discovery Award (distributed systems +
+MS Computer Science (TUM); PMIC of 5G modems, with two sub-bullets: developed a Python-to-hex transpiler; Intel Invention Discovery Award (distributed systems +
 GenAI / ML). 1.6 **Lahore, early career**, Software Engineer, NETSOL: 4 years in industry; MS in Computer Science, LUMS;
 BS in Computer Engineering, UET (no thread). 1.7 Whole route glows: "13 years · research, industry, academia" and
 "9 papers at venues like VLDB, Middleware, DataEd and DEBS" (publications.yaml without the thesis);

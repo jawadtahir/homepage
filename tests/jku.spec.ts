@@ -1601,3 +1601,19 @@ test("1.4: the workload cut's 75 % shows in green, the rest of its line does not
   await expect(line.locator(".gain")).toHaveCSS("color", "rgb(63, 185, 80)");
   expect(await line.evaluate((el) => getComputedStyle(el).color)).not.toBe("rgb(63, 185, 80)");
 });
+
+test("1.5: the transpiler and the award are sub-bullets of Intel's PMIC line, set in and inside the page", async ({ page }) => {
+  await openAt(page, "1.5");
+  const card = page.locator('.journey-card[data-on="1.5"]');
+  await expect(card.locator("> ul > li")).toHaveCount(2);
+  const intel = card.locator("> ul > li").last();
+  await expect(intel).toContainText("Intel: PMIC of 5G modems");
+  await expect(intel.locator("ul > li")).toHaveText(["Developed a Python-to-hex transpiler", "Intel Invention Discovery Award"]);
+  const left = async (line: typeof intel) => (await line.boundingBox())!;
+  const outer = await left(intel);
+  for (const line of await intel.locator("ul > li").all()) {
+    const box = await left(line);
+    expect(box.x).toBeGreaterThan(outer.x + 10);
+    expect(box.y + box.height).toBeLessThan(720);
+  }
+});

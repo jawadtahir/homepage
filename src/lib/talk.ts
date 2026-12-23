@@ -26,12 +26,15 @@ export function sceneContent<C>(id: string): C {
   return scene.content as C;
 }
 
+/** A bullet of a journey stop, with its sub-bullets if it has any. */
+export type JourneyLine = string | { text: string; sub: string[] };
+
 /**
  * Scene 1: the journey, latest first. A side trip (`back`) flies out and returns. The map names
  * the city, so a card's heading is the organisation and its role line the designation.
  */
 export interface JourneyContent {
-  stops: { beat: string; city: string; heading: string; role: string; at: [number, number]; lines: string[] }[];
+  stops: { beat: string; city: string; heading: string; role: string; at: [number, number]; lines: JourneyLine[] }[];
   legs: { beat: string; from: string; to: string; back?: boolean }[];
   /** 1.7's bullets, all alike: the years, then the publications. */
   summary: string[];

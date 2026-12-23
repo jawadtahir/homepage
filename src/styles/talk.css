@@ -382,6 +382,11 @@ h2[data-now],
   font-size: calc(1.5 * var(--u));
   color: var(--t-ink);
 }
+/* Sub-bullets: set in under their line's text, a little smaller. */
+.journey-card li ul {
+  margin: calc(0.4 * var(--u)) 0 0 calc(1.8 * var(--u));
+  font-size: calc(1.3 * var(--u));
+}
 .journey-card li::before {
   content: "› ";
   color: var(--t-cloud);

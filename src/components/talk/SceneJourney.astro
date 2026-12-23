@@ -61,7 +61,14 @@ const nextBeat = (i: number) => stops[i + 1]?.beat ?? "1.7";
       <article class="journey-card" data-on={stop.beat} data-off={nextBeat(i)}>
         <h2>{stop.heading}</h2>
         <p class="journey-role">{stop.role}</p>
-        <ul>{stop.lines.map((line) => <li>{line.split(/(\d+ %)/).map((part, i) => (i % 2 ? <span class="gain">{part}</span> : part))}</li>)}</ul>
+        <ul>
+          {stop.lines.map((line) => {
+            const { text, sub } = typeof line === "string" ? { text: line, sub: [] } : line;
+            return (
+              <li>{text.split(/(\d+ %)/).map((part, i) => (i % 2 ? <span class="gain">{part}</span> : part))}{sub.length > 0 && <ul>{sub.map((item) => <li>{item}</li>)}</ul>}</li>
+            );
+          })}
+        </ul>
       </article>
     ))}
     <ul class="journey-summary" data-on="1.7">

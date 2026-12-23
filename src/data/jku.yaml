@@ -77,7 +77,10 @@ scenes:
           heading: Munich, Pre-PhD
           role: Software Engineer, Intel
           at: [48.14, 11.58]
-          lines: ["MS Computer Science, TUM", "Intel: PMIC of 5G modems", Intel Invention Discovery Award]
+          lines:
+            - MS Computer Science, TUM
+            - text: "Intel: PMIC of 5G modems"
+              sub: [Developed a Python-to-hex transpiler, Intel Invention Discovery Award]
         - beat: "1.6"
           city: Lahore
           heading: Lahore, early career
