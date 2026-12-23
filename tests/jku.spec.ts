@@ -1075,7 +1075,7 @@ for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080], [2560, 10
   });
 }
 
-/** Scene 6 is one figure (6.1–6.3), then the zoom into its GPU (6.4). */
+/** Scene 6 is one figure (6.1–6.4), then the zoom into its GPU (6.5). */
 const airel = (page: Page) => page.locator('.scene[data-scene="6"]');
 
 test("6.1–6.2: the profile is built from uploads first; then a posting arrives and is matched", async ({ page }) => {
@@ -1119,56 +1119,80 @@ test("6.1: the question is asked and folds into the profile without another pres
   await expect(page).toHaveURL(beatInUrl("6.1"));
 });
 
-test("6.3: the CV cites its lines, the unsupported one is struck, and the own GPU has taken over from Gemini", async ({ page }) => {
+/** Where a wire of scene 6 starts and ends, in the figure's units. */
+const wireEnds = (page: Page, selector: string) =>
+  airel(page).locator(selector).evaluate((el) => {
+    const path = el as SVGPathElement;
+    return [0, path.getTotalLength()].map((at) => { const { x, y } = path.getPointAtLength(at); return { x, y }; });
+  });
+
+test("6.3: the cloud LLM writes, each line cites its source, and the one without is struck; nothing fails yet", async ({ page }) => {
   const scene = airel(page);
   await openAt(page, "6.3");
-  await expect(scene.locator(".cv-line")).toHaveCount(3);
-  await expect(scene.locator(".cv-line.struck")).toHaveCount(1);
-  await expect(scene.locator(".cv-line.struck")).toContainText("no source");
-  await expect(scene.locator(".tier.down")).toContainText("Gemini");
-  await expect(scene.locator(".tier.up")).toContainText("own GPU");
-  // Gemini is Google's, outside the owner's cluster; the GPU is inside it, and the live wire ends there.
-  const gpu = (await scene.locator(".tier.up rect").boundingBox())!;
+  await expect(scene.locator(".cv-line:visible")).toHaveCount(2);
+  await expect(scene.locator(".cv-line:visible").first()).toContainText("[E2]");
+  await expect(scene.locator(".cv-line.struck:visible")).toContainText("no source");
+  await expect(scene.locator(".tier.down text:visible")).toHaveText(["cloud LLM", "writing"]);
+  await expect(scene.locator(".tier.up text:visible")).toHaveText(["my own GPU", "standby"]);
+  await expect(scene.locator(".tier.down rect")).toHaveCSS("stroke", "rgb(210, 168, 255)");
+  await expect(scene.locator(".dead-wire")).toBeHidden();
+  await expect(scene.getByRole("link")).toHaveCount(0);
+  // The cloud LLM is outside the owner's cluster, the GPU inside it; the live wire runs level to the cloud.
   const frame = (await scene.locator(".ai-frame").boundingBox())!;
-  expect(within(gpu, frame), "the own GPU is in the cluster").toBe(true);
-  expect(meet((await scene.locator(".tier.down rect").boundingBox())!, frame), "Gemini is not").toBe(false);
-  // Gemini's wire is level, and both wires meet the CV at the same point.
-  const ends = (selector: string) =>
-    scene.locator(selector).evaluate((el) => {
-      const path = el as SVGPathElement;
-      return [0, path.getTotalLength()].map((at) => { const { x, y } = path.getPointAtLength(at); return { x, y }; });
-    });
-  const [dead, live] = [await ends(".dead-wire"), await ends(".live-wire")];
-  expect(Math.abs(dead[0].y - dead[1].y)).toBeLessThan(0.1);
-  expect(live[0]).toEqual(dead[0]);
+  expect(within((await scene.locator(".tier.up rect").boundingBox())!, frame), "the own GPU is in the cluster").toBe(true);
+  expect(meet((await scene.locator(".tier.down rect").boundingBox())!, frame), "the cloud LLM is not").toBe(false);
+  const [start, end] = await wireEnds(page, ".live-wire");
+  expect(Math.abs(start.y - end.y)).toBeLessThan(0.1);
   // It writes both documents: two sheets, one behind the other.
   await expect(scene.locator(".ai-cv > .ai-title")).toHaveText("CV + cover letter");
   await expect(scene.locator(".ai-cv > .ai-box")).toHaveCount(2);
+});
+
+test("6.4: the cloud LLM is out, the own GPU has taken over and finishes; then the match page's button", async ({ page }) => {
+  const scene = airel(page);
+  await openAt(page, "6.4");
+  await expect(scene.locator("h2:visible")).toHaveText(["Failover: my own GPU takes over"]);
+  await expect(scene.locator(".tier.down text:visible")).toHaveText(["cloud LLM", "outage"]);
+  await expect(scene.locator(".tier.up text:visible")).toHaveText(["my own GPU", "Ollama takes over"]);
+  await expect(scene.locator(".tier.down rect")).toHaveCSS("stroke", "rgb(255, 123, 114)");
+  await expect(scene.locator(".cv-line:visible")).toHaveCount(3);
+  await expect(scene.locator(".cv-line:visible").last()).toContainText("[P4]");
+  // Both wires meet the CV at the same point; the live one now ends at the GPU.
+  const [dead, live] = [await wireEnds(page, ".dead-wire"), await wireEnds(page, ".live-wire")];
+  expect(live[0]).toEqual(dead[0]);
+  expect(live[1].y).toBeGreaterThan(dead[1].y);
+  const gpu = (await scene.locator(".tier.up rect").boundingBox())!;
+  const frame = (await scene.locator(".ai-frame").boundingBox())!;
   const match = scene.getByRole("link", { name: "Try my match page" });
   await expect(match).toBeVisible();
   await expect(match).toHaveAttribute("href", "https://airel.jawadtahir.de/p/jawad/match");
   await expect(match).toHaveAttribute("target", "_blank");
   await expect(match).toHaveAttribute("rel", "noopener");
-  // The button stands to the right of AIRel's frame, level with the GPU.
+  // The button stands to the left of AIRel's frame, on one line, level with the GPU.
   const button = (await match.locator("rect").boundingBox())!;
-  expect(button.x).toBeGreaterThan(frame.x + frame.width);
+  expect(button.x + button.width).toBeLessThan(frame.x);
   expect(Math.abs(button.y + button.height / 2 - (gpu.y + gpu.height / 2))).toBeLessThan(1);
-  const wire = (await scene.locator(".live-wire").boundingBox())!;
-  expect(wire.y + wire.height).toBeGreaterThan(gpu.y);
+  await expect(match.locator("tspan")).toHaveCount(1);
 });
 
-test("6.3: Gemini fails while a line is being written, and the wire swings to the GPU before the CV is done", async ({ page }) => {
-  await openAt(page, "6.2");
-  const rest = await page.locator(".live-wire").getAttribute("d");
+test("6.4: the failover has its own press, and the wire swings from the cloud to the GPU; back undoes it", async ({ page }) => {
+  await openAt(page, "6.3");
+  const end = `Math.round((() => { const w = document.querySelector(".live-wire"); return w.getPointAtLength(w.getTotalLength()).y; })())`;
+  const cloud = await page.evaluate(end);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(end), "it waits for the press").toBe(cloud);
   await page.keyboard.press("ArrowRight");
-  const swing = await sample(page, 6000, `document.querySelector(".live-wire").getAttribute("d") === ${JSON.stringify(rest)} ? 1 : 0`);
-  expect(swing[5], "starts at Gemini").toBe(0);
-  expect(swing.at(-1), "ends at the GPU").toBe(1);
+  const swing = await sample(page, 2500, end);
+  expect(swing[3], "starts at the cloud").toBe(cloud);
+  expect(swing.at(-1), "ends at the GPU").toBeGreaterThan(Number(cloud) + 50);
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(() => page.evaluate(end)).toBe(cloud);
+  await expect(airel(page).locator(".tier.down rect")).toHaveCSS("stroke", "rgb(210, 168, 255)");
 });
 
-test("6.4: the race. Each bar is as long as its run took; more at once finishes sooner but every file waits longer", async ({ page }) => {
+test("6.5: the race. Each bar is as long as its run took; more at once finishes sooner but every file waits longer", async ({ page }) => {
   const scene = airel(page);
-  await openAt(page, "6.4");
+  await openAt(page, "6.5");
   await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds bench cloud ai");
   await expect(scene.locator(".ai-story")).toBeHidden();
   const widths = async (kind: string) => scene.locator(`.lane-bar.${kind}`).evaluateAll((els) => els.map((el) => Number(el.getAttribute("width"))));
@@ -1190,8 +1214,8 @@ test("6.4: the race. Each bar is as long as its run took; more at once finishes 
   await expect(post.locator("rect")).toHaveCSS("stroke", "rgb(88, 166, 255)");
 });
 
-test("6.4: the four lanes start together and finish in the order of their real times", async ({ page }) => {
-  await openAt(page, "6.3");
+test("6.5: the four lanes start together and finish in the order of their real times", async ({ page }) => {
+  await openAt(page, "6.4");
   await page.keyboard.press("ArrowRight");
   const finished = await page.evaluate(
     () =>
@@ -1223,7 +1247,7 @@ test("6.4: the four lanes start together and finish in the order of their real t
 for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768]]) {
   test(`scene 6 fits at ${width}×${height}: readable labels that never overlap`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const beat of ["6.1", "6.2", "6.3", "6.4"]) {
+    for (const beat of ["6.1", "6.2", "6.3", "6.4", "6.5"]) {
       await openAt(page, beat);
       const labels = await airel(page).locator("svg text").evaluateAll((els) =>
         els
@@ -1315,7 +1339,7 @@ test("the strike crosses the unsupported line", async ({ page }) => {
 });
 
 test("the threads draw in at the close", async ({ page }) => {
-  await openAt(page, "6.4");
+  await openAt(page, "6.5");
   await page.keyboard.press("ArrowRight");
   // The first line starts drawing once its bar has flown down onto it (about 1.2 s in).
   const offsets = await sample(page, 2600, `parseFloat(getComputedStyle(document.querySelector(".join-line")).strokeDashoffset)`);
@@ -1323,7 +1347,7 @@ test("the threads draw in at the close", async ({ page }) => {
 });
 
 test("on 6→7 the strip's threads fly down into the join lines, which draw on from where they land", async ({ page }) => {
-  await openAt(page, "6.4");
+  await openAt(page, "6.5");
   await page.waitForTimeout(3000);
   await page.keyboard.press("ArrowRight");
   // Per frame and per thread: the bar's centre y, whether it is in flight, the strip's opacity,
@@ -1407,7 +1431,7 @@ for (const [width, height] of SCREENS) {
 }
 
 test("7.1 is the last beat: the thank-you and its QR codes fade in after the joined line", async ({ page }) => {
-  await openAt(page, "6.4");
+  await openAt(page, "6.5");
   expect((await page.locator(".stage").getAttribute("data-ids"))!.split(" ").at(-1)).toBe("7.1");
   await page.waitForTimeout(3000);
   await page.keyboard.press("ArrowRight");

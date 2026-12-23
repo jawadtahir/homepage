@@ -203,7 +203,7 @@ red tag turns green. 5.4 Chaos Mesh fills the socket ("fault tolerance, tested")
 (no URL). 5.5 and 5.6 build one screen under one heading, "Finish time and what it
 brought": the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.
 
-### 6 · AIRel (4 beats)
+### 6 · AIRel (5 beats)
 One agent's work, start to end (owner, 2026-12-23), under the header "Building with GenAI and RAG": where the
 owner is heading (GenAI is a Dynatrace research area). 6.1 **"A job-hunting agent"**, one press: "[A]m [I] [Rel]evant?"
 is asked alone, holds for about a second, and its bracketed letters fold into "AIRel · on my own Kubernetes cluster",
@@ -212,10 +212,10 @@ built: CV, papers and code repos fly in as uploads and break into chunks (Qdrant
 reloads show it finished, without the question. 6.2 The profile moves over, a job posting drops in, and each
 requirement crosses over, pulls its evidence (hybrid search → rerank → LLM) and turns met, partial or not met. Stream
 processing and benchmarking are met; the others stay generic, so the slide points at no gap in a real application.
-6.3 The CV and cover letter (two sheets) write themselves, each line citing its source; Gemini (outside the frame: it
-is Google's; its wire is level) fails halfway through a line, the wire swings to the owner's GPU in the cluster
-(Ollama) and the line goes on; the line without a source is struck. Last, a button to the right of the frame, level with the GPU:
-"Try my match page →" (airel.jawadtahir.de/p/jawad/match). 6.4 Zoom into that GPU, its **benchmark** as a race (from the draft "Every Megabyte
+6.3 A **cloud LLM** (outside the frame; its wire is level) writes the CV and cover letter (two sheets): each line cites
+its source, and the one without is struck; the owner's GPU stands by in the cluster. 6.4 **Failover**, its own press:
+the cloud LLM is out, the wire swings to the GPU (Ollama), which writes the last line. Then a one-line button under
+the cloud LLM: "Try my match page →" (airel.jawadtahir.de/p/jawad/match). 6.5 Zoom into that GPU, its **benchmark** as a race (from the draft "Every Megabyte
 Counts"; say "the GPU behind AIRel's local tier"; the workload was summarising 68 code files): 1 to 4 requests at
 once start together and finish in proportion to their real times, 17.6 → 15.4 → 14.9 → 14.0 min (−21 %), while the
 median wait per file grows 11 → 18 → 25 → 31 s; run order 1-2-3-4-4-3-2-1 (drift hits every setting equally), two
@@ -224,7 +224,7 @@ themselves stay static.
 
 ### 7 · Close (1 beat)
 7.1 The four threads join into one line: distributed systems · performance benchmarking ·
-cloud-native systems · GenAI / ML. On the forward step from 6.4 this mirrors the 0→1 fly-up: the
+cloud-native systems · GenAI / ML. On the forward step from 6.5 this mirrors the 0→1 fly-up: the
 strip's labels fade, each bar flies down (0.1 s apart, 1.2 s) onto the flat start of its join
 line (the first 100 units of x); as it lands the line takes over in the same frame, already drawn
 as far as the bar reached (hidden until then, so no cap dots show), the bar goes, and the line

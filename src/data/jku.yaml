@@ -301,14 +301,16 @@ scenes:
       - { id: "6.2" }
       - { id: "6.3" }
       - { id: "6.4" }
-    # Where I am heading: GenAI. Two links leave the slides: my match page and the blog post. The benchmark (6.4) is
+      - { id: "6.5" }
+    # Where I am heading: GenAI. Two links leave the slides: my match page and the blog post. The benchmark (6.5) is
     # from drafts/local-llm-benchmark-post.md: summarising 68 code files, two runs per setting.
     content:
       headings:
         - { beat: "6.1", text: A job-hunting agent }
         - { beat: "6.2", text: "Matching: every verdict has its evidence" }
         - { beat: "6.3", text: "Writing: every line has its source" }
-        - { beat: "6.4", text: Benchmarking my own GPU }
+        - { beat: "6.4", text: "Failover: my own GPU takes over" }
+        - { beat: "6.5", text: Benchmarking my own GPU }
       name: "[A]m [I] [Rel]evant?"
       # The frame's label, after "AIRel": self-hosting in half a line.
       where: on my own Kubernetes cluster
@@ -323,15 +325,16 @@ scenes:
       store: { title: profile, tool: Qdrant, note: "chunks + embeddings" }
       match: { title: match, steps: "hybrid search → rerank → LLM" }
       writer: { title: CV + cover letter, rule: every line cited, dropped: no source }
+      # The cloud LLM writes the first two (6.3), the own GPU the last (6.4).
       grounding:
         - { text: Built a benchmark for stream processors, cites: "[E2]", supported: true }
-        - { text: "Co-chaired the ACM DEBS Grand Challenge", cites: "[P4]", supported: true }
         - { text: "Led the company's ML platform", supported: false }
-      match_link: { text: "Try my\nmatch page →", url: "https://airel.jawadtahir.de/p/jawad/match" }
-      # The tier that fails, then the one that takes over.
+        - { text: "Co-chaired the ACM DEBS Grand Challenge", cites: "[P4]", supported: true }
+      match_link: { text: Try my match page →, url: "https://airel.jawadtahir.de/p/jawad/match" }
+      # The tier that fails, then the one that takes over: its state on 6.3, then on 6.4.
       failover:
-        - { name: Gemini, state: outage }
-        - { name: my own GPU, state: "Ollama takes over" }
+        - { name: cloud LLM, before: writing, after: outage }
+        - { name: my own GPU, before: standby, after: Ollama takes over }
       bench:
         label: "the GPU behind AIRel's local tier"
         setting: requests at once

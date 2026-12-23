@@ -1671,7 +1671,7 @@ h2[data-now],
 .ai-fig .verdict.partial text { fill: var(--t-bench); }
 .verdict.not-met rect { stroke: var(--t-stream); }
 .ai-fig .verdict.not-met text { fill: var(--t-stream); }
-/* The links to the match page (6.3) and the blog post (6.4). */
+/* The links to the match page (6.4) and the blog post (6.5). */
 .ai-fig .ai-link text {
   fill: var(--t-bench);
   font-size: 18px;
@@ -1723,23 +1723,28 @@ h2[data-now],
   fill: var(--t-ai);
   filter: drop-shadow(0 0 6px var(--t-ai));
 }
+/* The tier at work glows; `failed-over` (the scene's hook) is set from 6.4 on. */
 .tier rect {
   fill: var(--t-panel);
+  stroke: var(--t-muted);
   stroke-width: 3;
 }
-.tier.down rect { stroke: var(--t-stream); }
-.ai-fig .tier.down text { fill: var(--t-stream); }
-.tier.up rect {
+.ai-scene:not(.failed-over) .tier.down rect,
+.failed-over .tier.up rect {
   stroke: var(--t-ai);
   filter: drop-shadow(0 0 8px rgb(210 168 255 / 0.45));
 }
+.failed-over .tier.down rect { stroke: var(--t-stream); }
 .ai-fig .tier-state {
+  fill: var(--t-muted);
   font-size: 18px;
 }
-.ai-fig .tier.up .tier-state {
+.ai-scene:not(.failed-over) .tier.down .tier-state,
+.failed-over .tier.up .tier-state {
   fill: var(--t-ai);
 }
-/* 6.4: the race. The clock shows only while it runs (the scene's hook). */
+.failed-over .ai-fig .tier.down text { fill: var(--t-stream); }
+/* 6.5: the race. The clock shows only while it runs (the scene's hook). */
 .slot-at-once {
   animation: work 1.2s ease-in-out infinite alternate;
 }

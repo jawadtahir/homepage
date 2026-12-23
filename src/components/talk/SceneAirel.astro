@@ -4,9 +4,9 @@
  * "[A]m [I] [Rel]evant?" folds into the name of the frame, and the profile is built inside it from
  * uploads: CV, papers and code repos break into chunks (6.1, one press); a job posting arrives, and
  * each of its requirements pulls its evidence and gets its verdict (6.2); the CV and cover letter
- * write themselves, Gemini fails halfway, the own GPU takes over, and the line without a source is
- * struck (6.3); then the zoom into that GPU, its benchmark as a race of 1 to 4 requests at once
- * (6.4). The self-hosted cluster is the frame's label.
+ * are written by a cloud LLM, and the line without a source is struck (6.3); the cloud LLM fails, and
+ * the own GPU takes over and finishes (6.4); then the zoom into that GPU, its benchmark as a race of
+ * 1 to 4 requests at once (6.5). The self-hosted cluster is the frame's label.
  */
 import { type AirelContent, sceneContent } from "../../lib/talk";
 import LinkButton from "./LinkButton.astro";
@@ -14,20 +14,19 @@ import LinkButton from "./LinkButton.astro";
 const c = sceneContent<AirelContent>("6");
 const nextHeading = (i: number) => c.headings[i + 1]?.beat;
 
-const VIEW = { w: 1460, h: 660 };
-const POSTING = { x: 0, y: 60, w: 256, h: 260 };
-// To the right of the frame there is room for the match page's button (6.3).
-const FRAME = { x: 296, y: 8, w: 984, h: 644 };
-const STORE = { x: 322, y: 60, w: 400, h: 260 };
-const MATCH = { x: 752, y: 60, w: 500, h: 260 };
-const CV = { x: 662, y: 356, w: 590, h: 270 };
-// Gemini is Google's, so it stands outside the cluster's frame; the own GPU is inside it.
-const TIER = { w: 256, h: 96 };
+const VIEW = { w: 1400, h: 660 };
+const POSTING = { x: 0, y: 60, w: 280, h: 260 };
+const FRAME = { x: 330, y: 8, w: 1070, h: 644 };
+const STORE = { x: 360, y: 60, w: 410, h: 260 };
+const MATCH = { x: 810, y: 60, w: 560, h: 260 };
+const CV = { x: 720, y: 356, w: 650, h: 270 };
+// The cloud LLM is someone else's, so it stands outside the cluster's frame; the own GPU is inside it.
+const TIER = { w: 280, h: 96 };
 const tiers = [
   { x: 0, y: 364 },
   { x: STORE.x, y: 510 },
 ].map((tier, i) => ({ ...tier, ...c.failover[i] }));
-const [gemini, gpu] = tiers;
+const [cloud, gpu] = tiers;
 
 // On 6.1 the profile has the frame to itself: larger, in its middle. 6.2 moves it to its place.
 const GROW = 1.6;
@@ -70,11 +69,11 @@ const UPLOAD = -190;
 
 const lines = c.grounding.map((line, i) => ({ ...line, y: CV.y + 92 + i * 58 }));
 const CITE_X = CV.x + CV.w - 24;
-// Both tiers' wires meet the CV level with Gemini, so Gemini's runs straight.
-const WIRE_Y = gemini.y + TIER.h / 2;
-// The buttons: the match page's beside the frame, level with the GPU; the blog post's under the race.
-const matchButton = { x: FRAME.x + FRAME.w + 20, y: gpu.y + TIER.h / 2 - 36, w: 160, h: 72, ...c.match_link };
-const blogButton = { x: VIEW.w - 40 - 324, y: 584, w: 324, h: 52, ...c.bench.link };
+// Both tiers' wires meet the CV level with the cloud LLM, so its wire runs straight.
+const WIRE_Y = cloud.y + TIER.h / 2;
+// The buttons: the match page's under the cloud LLM, level with the GPU; the blog post's under the race.
+const matchButton = { x: cloud.x, y: gpu.y + TIER.h / 2 - 26, w: TIER.w, h: 52, ...c.match_link };
+const blogButton = { x: VIEW.w - 40 - 310, y: 554, w: 310, h: 48, ...c.bench.link };
 /** The written line's width at 20px, for the strike. */
 const written = (text: string) => text.length * 12;
 const wireTo = (tier: { x: number; y: number }) => {
@@ -82,7 +81,7 @@ const wireTo = (tier: { x: number; y: number }) => {
   return `M${CV.x} ${WIRE_Y} C${CV.x - 45} ${WIRE_Y} ${x + 45} ${y} ${x} ${y}`;
 };
 
-// 6.4: bar lengths are the runs' times and waits, on scales that start at zero.
+// 6.5: bar lengths are the runs' times and waits, on scales that start at zero.
 const RACE = { x: 250, w: 620, waitX: 1070, waitW: 200, y: 150, step: 92, h: 44 };
 const longest = Math.max(...c.bench.total_min);
 const longestWait = Math.max(...c.bench.wait_s);
@@ -102,7 +101,7 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
   </div>
 
   <svg class="ai-fig" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="group" aria-label={`AIRel: a profile is built from ${c.sources.join(", ")}; a job posting is matched against it, and a CV and cover letter are written whose every line cites its source. The benchmark of its own GPU: ${lanes.map((lane) => `${lane.n} at once, ${lane.total.toFixed(1)} min, ${lane.wait} s wait`).join("; ")}.`}>
-    <g class="ai-story" data-on="6.1" data-off="6.4">
+    <g class="ai-story" data-on="6.1" data-off="6.5">
       <rect class="ai-frame" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} rx="18" />
       <text class="ai-label" x={LABEL.x} y={LABEL.y}><tspan class="ai-word">AIRel</tspan><tspan class="ai-where"> · {c.where}</tspan></text>
       <g class="ai-wires" data-on="6.2">
@@ -146,7 +145,7 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         <text class="ai-slot end" x={MATCH.x + MATCH.w - 20} y={MATCH.y + 34}>{c.match.steps}</text>
         {reqs.map((req) => (
           <g class="req">
-            {Array.from({ length: req.evidence }, (_, k) => <rect class="evidence" x={MATCH.x + 240 + k * 36} y={req.y - 20} width={CHUNK} height={CHUNK} rx="5" data-from-x={chunks[(k * 7 + req.evidence * 4) % 24].x} data-from-y={chunks[(k * 7 + req.evidence * 4) % 24].y} />)}
+            {Array.from({ length: req.evidence }, (_, k) => <rect class="evidence" x={MATCH.x + 262 + k * 36} y={req.y - 20} width={CHUNK} height={CHUNK} rx="5" data-from-x={chunks[(k * 7 + req.evidence * 4) % 24].x} data-from-y={chunks[(k * 7 + req.evidence * 4) % 24].y} />)}
             <text class="req-name" x={MATCH.x + 20} y={req.y} data-dx={req.from.x - MATCH.x - 20} data-dy={req.from.y - req.y}>{req.name}</text>
             <g class={`verdict ${req.verdict.replace(" ", "-")}`}>
               <rect x={MATCH.x + MATCH.w - 144} y={req.y - 23} width="124" height="32" rx="16" />
@@ -162,28 +161,31 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         <rect class="ai-box" x={CV.x} y={CV.y} width={CV.w} height={CV.h} rx="12" />
         <text class="ai-title" x={CV.x + 20} y={CV.y + 35}>{c.writer.title}</text>
         <text class="ai-slot end" x={CV.x + CV.w - 20} y={CV.y + 34}>{c.writer.rule}</text>
-        {lines.map((line) => (
-          <g class:list={["cv-line", { struck: !line.supported }]}>
+        {lines.map((line, i) => (
+          <g class:list={["cv-line", { struck: !line.supported }]} data-on={i === lines.length - 1 ? "6.4" : "6.3"}>
             <text class="line-text" x={CV.x + 24} y={line.y}>{line.text}</text>
             {!line.supported && <path class="strike" d={`M${CV.x + 20} ${line.y - 6} h${written(line.text) + 8}`} />}
             <text class="cite" x={CITE_X} y={line.y}>{line.cites ?? c.writer.dropped}</text>
           </g>
         ))}
-        <path class="dead-wire" d={wireTo(gemini)} />
-        <path class="live-wire" d={wireTo(gpu)} data-first={wireTo(gemini)} />
-        <circle class="token" r="6"><animateMotion dur="1.1s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path={wireTo(gpu)} /></circle>
+        <path class="dead-wire" data-on="6.4" d={wireTo(cloud)} />
+        <path class="live-wire" d={wireTo(cloud)} data-cloud={wireTo(cloud)} data-gpu={wireTo(gpu)} />
+        {tiers.map((tier, i) => (
+          <circle class="token" r="6" data-on={i === 0 ? "6.3" : "6.4"} data-off={i === 0 ? "6.4" : undefined}><animateMotion dur="1.1s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path={wireTo(tier)} /></circle>
+        ))}
         {tiers.map((tier, i) => (
           <g class:list={["tier", i === 0 ? "down" : "up"]}>
             <rect x={tier.x} y={tier.y} width={TIER.w} height={TIER.h} rx="12" />
             <text class="ai-title" x={tier.x + 24} y={tier.y + 42}>{tier.name}</text>
-            <text class="tier-state" x={tier.x + 24} y={tier.y + 74}>{tier.state}</text>
+            <text class="tier-state" data-on="6.3" data-off="6.4" x={tier.x + 24} y={tier.y + 74}>{tier.before}</text>
+            <text class="tier-state" data-on="6.4" x={tier.x + 24} y={tier.y + 74}>{tier.after}</text>
           </g>
         ))}
-        <LinkButton {...matchButton} />
+        <g class="ai-try" data-on="6.4"><LinkButton {...matchButton} /></g>
       </g>
     </g>
 
-    <g class="ai-race" data-on="6.4">
+    <g class="ai-race" data-on="6.5">
       <rect class="zoom" x="0" y={FRAME.y} width={VIEW.w} height={FRAME.h} rx="18" data-from={[gpu.x, gpu.y, TIER.w, TIER.h].join(" ")} />
       <g class="race-body">
         <text class="ai-label race-label" x="40" y="52">{c.bench.label}</text>
@@ -202,7 +204,7 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         <path class="clock" d={`M${RACE.x} ${RACE.y - 12} V${raceEnd + 12}`} data-w={RACE.w} />
         <text class="race-result good" x={RACE.x} y={raceEnd + 62}>{c.bench.saved}</text>
         <text class="race-result cost" x={RACE.waitX} y={raceEnd + 62}>{c.bench.cost}</text>
-        <text class="ai-note" x="40" y="626">{c.bench.note}</text>
+        <text class="ai-note" x="40" y="632">{c.bench.note}</text>
         <LinkButton {...blogButton} />
       </g>
     </g>
@@ -224,6 +226,11 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
       else place.setAttribute("transform", `translate(${alone[0] * share} ${alone[1] * share}) scale(${1 + (alone[2] - 1) * share})`);
     };
     stand(beatId === "6.1" ? 1 : 0);
+    // The cloud LLM writes until 6.4; from then on it is out, and the wire goes to the own GPU.
+    const failedOver = beatId === "6.4" || beatId === "6.5";
+    scene.classList.toggle("failed-over", failedOver);
+    const live = q(".live-wire")[0];
+    live.setAttribute("d", (failedOver ? live.dataset.gpu : live.dataset.cloud) ?? "");
     if (!beat) return;
     const m = moves(beat, unit(scene.closest(".stage")!));
     const num = (el: Element, name: string) => Number(el.getAttribute(name));
@@ -231,6 +238,11 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
     const fly = (el: Element, at: number, duration = 0.6) => {
       beat.from(el, { attr: { x: num(el, "data-from-x"), y: num(el, "data-from-y") }, duration, ease: "power2.inOut" }, at);
       beat.from(el, { opacity: 0, duration: 0.12, clearProps: "opacity" }, at);
+    };
+    /** A line of the CV is written, left to right. */
+    const write = (line: Element, at: number, duration: number) => {
+      const clip = (share: number) => `inset(-20% ${(1 - share) * 100}% -20% 0%)`;
+      beat.fromTo(line, { clipPath: clip(0) }, { clipPath: clip(1), duration, ease: "none", clearProps: "clipPath" }, at);
     };
     switch (beatId) {
       case "6.1": {
@@ -280,48 +292,43 @@ const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
         break;
       }
       case "6.3": {
+        const [first, second] = q(".line-text");
+        const cites = q(".cite");
         m.draw(q(".ai-cv > .wire"), 0.1, 0.3);
         m.pop(q(".ai-cv > .ai-box, .tier"), 0.2, 0.1, 0.9);
         m.fade(q(".ai-cv > text"), 0.5, 0.4);
-        m.fade(q(".dead-wire"), 2.0, 0.1);
-        const live = q(".live-wire")[0];
-        const [first, second, third] = q(".line-text");
-        const cites = q(".cite");
-        if (!live || !third) break;
-        /** The line is written from its share `from` to `to`. */
-        const write = (line: Element, from: number, to: number, at: number, duration: number) => {
-          const clip = (share: number) => `inset(-20% ${(1 - share) * 100}% -20% 0%)`;
-          beat.fromTo(line, { clipPath: clip(from) }, { clipPath: clip(to), duration, ease: "none", immediateRender: from === 0, ...(to === 1 ? { clearProps: "clipPath" } : {}) }, at);
-        };
-        // Gemini writes the first line and half of the second.
-        const rest = live.getAttribute("d")!;
-        beat.set(live, { attr: { d: live.dataset.first ?? rest } }, 0);
-        m.fade(live, 0.7, 0.3);
-        write(first, 0, 1, 1.0, 0.7);
-        m.pop(cites[0], 1.65, 0, 0.5);
-        write(second, 0, 0.5, 1.8, 0.4);
-        // It fails; the wire swings to the own GPU, and the writing goes on where it stopped.
-        const [down, up] = [q(".tier.down"), q(".tier.up")];
-        beat.from(q(".tier.down rect"), { stroke: "#d2a8ff", duration: 0.15, clearProps: "stroke" }, 2.2);
-        beat.from(q(".tier.down text"), { fill: "#e6edf3", duration: 0.15, clearProps: "fill" }, 2.2);
-        m.fade(q(".tier.down .tier-state"), 2.2, 0.15);
-        beat.from(down, { x: 14, duration: 0.6, ease: "elastic.out(1.4, 0.15)", immediateRender: false, clearProps: "transform" }, 2.2);
-        beat.to(live, { attr: { d: rest }, duration: 0.6, ease: "back.inOut(1.4)" }, 2.7);
-        beat.from(q(".tier.up rect"), { stroke: "#8b949e", duration: 0.3, clearProps: "stroke" }, 3.25);
-        m.fade(q(".tier.up .tier-state"), 3.25, 0.3);
-        beat.from(up, { scale: 1.06, transformOrigin: "50% 50%", duration: 0.4, immediateRender: false, clearProps: "transform" }, 3.25);
-        m.fade(q(".token"), 3.4, 0.3);
-        write(second, 0.5, 1, 3.5, 0.4);
-        m.pop(cites[1], 3.85, 0, 0.5);
-        write(third, 0, 1, 4.0, 0.6);
-        // The check finds no source for the last line: it is struck and sinks back.
-        m.pop(cites[2], 4.7, 0, 0.5);
-        m.draw(q(".strike"), 4.9, 0.5);
-        beat.from(third, { fill: "#e6edf3", duration: 0.4, clearProps: "fill" }, 5.3);
-        m.enter(q(".ai-cv .ai-link"), 5.6, 1);
+        m.draw(live, 0.7, 0.4);
+        m.fade(q('.token[data-on="6.3"]'), 1.0, 0.3);
+        // The cloud LLM writes a line, and its source is there.
+        write(first, 1.2, 0.8);
+        m.pop(cites[0], 2.0, 0, 0.5);
+        // The check finds no source for the next one: it is struck and sinks back.
+        write(second, 2.3, 0.7);
+        m.pop(cites[1], 3.1, 0, 0.5);
+        m.draw(q(".strike"), 3.3, 0.5);
+        beat.from(second, { fill: "#e6edf3", duration: 0.4, clearProps: "fill" }, 3.7);
         break;
       }
       case "6.4": {
+        // The cloud LLM fails, and its wire goes dead.
+        const [down, up] = [q(".tier.down"), q(".tier.up")];
+        beat.from(q(".tier.down rect"), { stroke: "#d2a8ff", duration: 0.15, clearProps: "stroke" }, 0.2);
+        beat.from(q(".tier.down .ai-title"), { fill: "#e6edf3", duration: 0.15, clearProps: "fill" }, 0.2);
+        m.fade(q('.tier.down .tier-state[data-on="6.4"]'), 0.3, 0.15);
+        beat.from(down, { x: 14, duration: 0.6, ease: "elastic.out(1.4, 0.15)", immediateRender: false, clearProps: "transform" }, 0.2);
+        m.fade(q(".dead-wire"), 0.3, 0.1);
+        // The wire swings to the own GPU, which wakes and writes the last line.
+        beat.from(live, { attr: { d: live.dataset.cloud ?? "" }, duration: 0.6, ease: "back.inOut(1.4)" }, 0.9);
+        beat.from(q(".tier.up rect"), { stroke: "#8b949e", duration: 0.3, clearProps: "stroke" }, 1.4);
+        m.fade(q('.tier.up .tier-state[data-on="6.4"]'), 1.4, 0.3);
+        beat.from(up, { scale: 1.06, transformOrigin: "50% 50%", duration: 0.4, immediateRender: false, clearProps: "transform" }, 1.4);
+        m.fade(q('.token[data-on="6.4"]'), 1.6, 0.3);
+        write(q(".line-text")[2], 1.9, 0.8);
+        m.pop(q(".cite")[2], 2.7, 0, 0.5);
+        m.enter(q(".ai-try"), 3.3, 1);
+        break;
+      }
+      case "6.5": {
         // Zoom into the own GPU: its box grows into the whole figure.
         const zoom = q(".zoom")[0];
         const clock = q(".clock")[0];

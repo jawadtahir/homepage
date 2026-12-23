@@ -40,7 +40,7 @@ test("litThreads uses the beat's threads, else the scene's", () => {
 
 test("the real talk has the agreed scenes and beats", () => {
   expect(talk.scenes.map((s) => s.id)).toEqual(["0", "1", "2", "3", "4", "5", "6", "7"]);
-  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 8, 10, 5, 11, 4, 1]);
+  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 8, 10, 5, 11, 5, 1]);
   expect(beatIds(talk.scenes)).toContain("3.5b");
   expect(talk.threads.map((t) => t.label)).toEqual(["distributed systems", "performance benchmarking", "cloud-native systems", "GenAI / ML"]);
 });
@@ -48,7 +48,7 @@ test("the real talk has the agreed scenes and beats", () => {
 test("each scene lights the threads the owner chose", () => {
   const all = ["ds", "bench", "cloud", "ai"];
   const lit = (id: string) => litThreads(talk.scenes, id);
-  expect(["1.1", "1.7", "2.1a", "6.1", "6.4", "7.1"].map(lit)).toEqual(Array(6).fill(all));
+  expect(["1.1", "1.7", "2.1a", "6.1", "6.5", "7.1"].map(lit)).toEqual(Array(6).fill(all));
   for (const id of ["1.2", "1.3", "3.1", "5.1"]) expect(lit(id), id).toEqual(["ds", "bench", "cloud"]);
   expect(lit("1.4")).toEqual(["ds", "bench"]);
   expect(lit("1.5")).toEqual(["ds", "ai"]);

@@ -136,10 +136,10 @@ export interface AirelContent {
   match: { title: string; steps: string };
   writer: { title: string; rule: string; dropped: string };
   grounding: { text: string; cites?: string; supported: boolean }[];
-  /** 6.3: to the owner's public match page. */
+  /** 6.4: to the owner's public match page. */
   match_link: { text: string; url: string };
-  /** 6.3: the tier that fails, then the one that takes over. */
-  failover: { name: string; state: string }[];
+  /** The tier that fails, then the one that takes over; `before` is its state on 6.3, `after` on 6.4. */
+  failover: { name: string; before: string; after: string }[];
   bench: { label: string; setting: string; total_label: string; wait_label: string; total_min: number[]; saved: string; wait_s: number[]; cost: string; note: string; link: { text: string; url: string } };
 }
 
