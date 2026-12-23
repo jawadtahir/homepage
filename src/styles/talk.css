@@ -416,27 +416,30 @@ h2[data-now],
   grid-template-rows: auto 1fr;
   gap: calc(2 * var(--u));
 }
+/* 2.1a the original alone; 2.1b the rewrite beside it, the original dimmed. The rewrite keeps
+   its place on 2.1a (hidden, but laid out), so the original does not move. */
 .dt-code {
   position: absolute;
   inset: 0;
-  display: grid;
-  align-content: start;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(2.5 * var(--u));
 }
 .dt-code pre {
-  grid-area: 1 / 1;
   margin: 0;
   padding: calc(1.6 * var(--u)) calc(2 * var(--u));
   background: var(--t-panel);
   border: 1px solid var(--t-line);
   border-radius: calc(0.6 * var(--u));
-  font: calc(1.7 * var(--u))/1.5 var(--t-mono);
+  font: calc(1.5 * var(--u))/1.5 var(--t-mono);
   color: var(--t-ink);
   width: max-content;
 }
-/* End state: the rewritten loop. On the beat, the original shows first, then gives way
-   line by line (the scene's hook). */
 .dt-code .before {
-  opacity: 0;
+  transition: opacity var(--t-dur);
+}
+.stage:not([data-beat="2.1a"]) .dt-code .before {
+  opacity: 0.45;
 }
 .dt-code .ln {
   display: block;

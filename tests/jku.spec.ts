@@ -82,7 +82,7 @@ test("a forward beat animates even when the computer asks for reduced motion", a
 });
 
 test("a beat skipped by a quick → or undone by ← leaves no animation state behind", async ({ page }) => {
-  await openAt(page, "2.1");
+  await openAt(page, "2.1b");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".stage")).toHaveAttribute("data-beat", "2.3");
@@ -338,9 +338,35 @@ test("the queue holds cards and each pool is three machines", async ({ page }) =
   await expect(page.locator('.stage-box[data-step="bench"] .machine')).toHaveCount(3);
 });
 
+for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080]]) {
+  test(`2.1a shows the code as written; 2.1b puts the compiler's rewrite beside it at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const scene = page.locator('.scene[data-scene="2"]');
+    const before = scene.locator(".dt-code .before");
+    const after = scene.locator(".dt-code .after");
+    await openAt(page, "2.1a");
+    await expect(scene.locator("h2:visible")).toHaveText(["A compiler that makes code faster"]);
+    await expect(before).toBeVisible();
+    await expect(after).toBeHidden();
+    await openAt(page, "2.1b");
+    await expect(scene.locator("h2:visible")).toHaveText(["A compiler that makes code faster"]);
+    await expect(before).toBeVisible();
+    await expect(after).toBeVisible();
+    // Side by side: the original on the left, dimmed; the rewrite to its right, in full; both on the screen.
+    await expect.poll(() => before.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.7);
+    await expect.poll(() => after.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+    const b = (await before.boundingBox())!;
+    const a = (await after.boundingBox())!;
+    expect(a.x, "the rewrite is right of the original").toBeGreaterThanOrEqual(b.x + b.width);
+    expect(Math.abs(a.y - b.y), "on the same row").toBeLessThan(2);
+    const strip = (await page.locator(".strip").boundingBox())!;
+    expect(a.x + a.width, "inside the slide's margins").toBeLessThanOrEqual(strip.x + strip.width + 1);
+  });
+}
+
 test("the story's pieces travel visibly through the boxes, on a lane under the labels", async ({ page }) => {
   test.setTimeout(30_000);
-  await openAt(page, "2.1");
+  await openAt(page, "2.1b");
   await page.keyboard.press("ArrowRight");
   // Per frame: how many labels a visible piece covers, and which boxes hold a visible piece.
   const frames = await page.evaluate(
@@ -375,7 +401,7 @@ test("the story's pieces travel visibly through the boxes, on a lane under the l
 
 test("on 2.2 one commit becomes a job card, then a package, then many runs", async ({ page }) => {
   test.setTimeout(30_000);
-  await openAt(page, "2.1");
+  await openAt(page, "2.1b");
   await page.keyboard.press("ArrowRight");
   const visible = (sel: string) => `[...document.querySelectorAll(".pipeline ${sel}")].filter((e) => Number(getComputedStyle(e).opacity) > 0.5).length`;
   const frames = await page.evaluate(

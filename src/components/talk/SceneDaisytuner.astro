@@ -1,6 +1,7 @@
 ---
 /**
- * Scene 2, Daisytuner: the compiler rewrites a loop nest (2.1); one commit travels the CI pipeline,
+ * Scene 2, Daisytuner: a loop nest as written (2.1a), and the compiler's rewrite beside it (2.1b);
+ * one commit travels the CI pipeline,
  * changing form at each stage, through pools of machines busy with other commits, and leaves as
  * many runs that stack up in the analysis box (2.2); the runs fall into a chart where the same code run many times gives a wide
  * spread and old and new cannot be told apart (2.3); three live toggles, each its own beat, narrow it (2.4–2.6); then the two clearly part
@@ -86,9 +87,9 @@ const landing = Array.from({ length: RUNS }, (_, i) => (NEW_MEAN + SPREADS[0] * 
   </div>
 
   <div class="dt-body">
-    <div class="dt-code" data-on="2.1" data-off="2.2">
+    <div class="dt-code" data-on="2.1a" data-off="2.2">
       <pre class="before">{lines(code.before).map((line) => <span class="ln">{line || " "}</span>)}</pre>
-      <pre class="after">{lines(code.after).map((line) => <span class="ln">{line || " "}</span>)}</pre>
+      <pre class="after" data-on="2.1b">{lines(code.after).map((line) => <span class="ln">{line || " "}</span>)}</pre>
     </div>
 
     <svg class="pipeline" data-on="2.2" viewBox={`-6 0 ${pipelineWidth + 12} ${pipelineHeight}`} data-lane={laneY} data-landing={landing.join(" ")} data-base={BASE} role="img" aria-label={`CI pipeline: ${pipeline.join(" → ")}`}>
@@ -392,24 +393,23 @@ const landing = Array.from({ length: RUNS }, (_, i) => (NEW_MEAN + SPREADS[0] * 
     // The runs rest in the analysis box's histogram unless a beat moves them (2.3 drops them).
     pipeline.querySelectorAll(".run").forEach((run) => gsap.set(run, { attr: place(run, restOf(run)) }));
     const told = beat && beatId === "2.2" ? story(beat, pipeline, 1.6) : 0;
-    if (beatId === "2.1") stopFlow(pipeline);
+    if (beatId.startsWith("2.1")) stopFlow(pipeline);
     else {
       startFlow(pipeline, told);
       flow?.timeScale(beatId === "2.2" ? 1 : 0.6);
     }
     if (!beat) return;
 
-    if (beatId === "2.1") {
-      // The loop nest as written, then the compiler's rewrite, line by line.
+    if (beatId === "2.1a") {
+      // The loop nest as written, line by line.
       const before = scene.querySelector(".dt-code .before")!;
+      beat.from(before.querySelectorAll(".ln"), { opacity: 0, x: -2 * u, duration: 0.5, stagger: 0.12, clearProps: "opacity,transform" }, 0.3);
+    }
+    if (beatId === "2.1b") {
+      // The compiler's rewrite types in beside it, line by line; the stylesheet dims the original.
       const after = scene.querySelector(".dt-code .after")!;
-      beat.set(before, { opacity: 1 }, 0);
-      beat.from(before.querySelectorAll(".ln"), { opacity: 0, x: -2 * u, duration: 0.5, stagger: 0.12 }, 0.3);
-      beat.to(before.querySelectorAll(".ln"), { opacity: 0, y: -1.2 * u, duration: 0.4, stagger: 0.06, ease: "power1.in" }, 2.2);
-      beat.set(before, { clearProps: "opacity" }, 2.9);
-      beat.from(after, { opacity: 0, duration: 0.4, clearProps: "opacity" }, 2.6);
-      beat.from(after.querySelectorAll(".ln"), { opacity: 0, x: 2 * u, duration: 0.55, stagger: 0.1, clearProps: "opacity,transform" }, 2.7);
-      beat.set(before.querySelectorAll(".ln"), { clearProps: "opacity,transform" }, 3.4);
+      beat.from(after, { opacity: 0, x: 2 * u, duration: 0.5, ease: "power2.out", clearProps: "opacity,transform" }, 0.2);
+      beat.from(after.querySelectorAll(".ln"), { opacity: 0, x: 2 * u, duration: 0.55, stagger: 0.1, clearProps: "opacity,transform" }, 0.5);
     }
     if (beatId === "2.2") {
       // The wire draws itself and the stages light up along it; then the story (above) sets off.

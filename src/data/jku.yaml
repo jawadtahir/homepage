@@ -98,10 +98,11 @@ scenes:
     title: Daisytuner
     header: "At Daisytuner: performance numbers you can trust"
     threads: [ds, bench, cloud, ai]
-    beats: [{ id: "2.1" }, { id: "2.2" }, { id: "2.3" }, { id: "2.4" }, { id: "2.5" }, { id: "2.6" }, { id: "2.7" }]
+    # 2.1a the loop nest as written; 2.1b the compiler's rewrite beside it.
+    beats: [{ id: "2.1a" }, { id: "2.1b" }, { id: "2.2" }, { id: "2.3" }, { id: "2.4" }, { id: "2.5" }, { id: "2.6" }, { id: "2.7" }]
     content:
       headings:
-        - { beat: "2.1", text: A compiler that makes code faster }
+        - { beat: "2.1a", text: A compiler that makes code faster }
         - { beat: "2.2", text: Did the transformation help? }
         - { beat: "2.3", text: "Same code, many runs" }
         - { beat: "2.7", text: "Old and new, clearly apart" }

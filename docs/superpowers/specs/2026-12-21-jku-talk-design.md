@@ -124,8 +124,9 @@ BS in Computer Engineering, UET (no thread). 1.7 Whole route glows: "13 years ·
 "9 papers at venues like VLDB, Middleware, DataEd and DEBS" (publications.yaml without the thesis);
 all four threads. The "120th most cited" claim is **not** shown.
 
-### 2 · Daisytuner (7 beats)
-2.1 "A compiler that makes code faster": a loop nest rewrites itself (tiled, vectorised). 2.2 "Did the
+### 2 · Daisytuner (8 beats)
+2.1a "A compiler that makes code faster": the loop nest as written types in. 2.1b The compiler's
+rewrite (tiled, vectorised) types in beside it, and the original dims; both stay in view. 2.2 "Did the
 transformation help?": the pipeline Code → GitHub Actions → message queue → build pool → object store →
 benchmark pool → statistical analysis (the deck's slide 8 pipeline) draws in. Each box has its label on
 top and a lane along its bottom, joined by the wire; what travels rides the lane, so it shows inside every
