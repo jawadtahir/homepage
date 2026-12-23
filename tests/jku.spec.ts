@@ -714,9 +714,138 @@ test("the callback shows the lab's paper, then Config 2.0's loop", async ({ page
   await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds ai");
 });
 
+test("5.2a: one benchmark run plays its calls under the old platform, and each result lands in PostgreSQL", async ({ page }) => {
+  test.setTimeout(30_000);
+  await openAt(page, "5.1");
+  await page.waitForTimeout(2500);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2a");
+  type Frame = { dots: { x: number; y: number }[]; rows: number; call: string; overLabel: number };
+  const frames = await page.evaluate(
+    () =>
+      new Promise<Frame[]>((resolve) => {
+        const out: Frame[] = [];
+        const until = performance.now() + 9000;
+        const shown = (el: Element) => getComputedStyle(el).visibility !== "hidden" && Number(getComputedStyle(el).opacity) > 0.5;
+        const tick = () => {
+          const arch = document.querySelector(".ch-arch")!;
+          const dots = [...arch.querySelectorAll(".call")].filter(shown).map((d) => {
+            const r = d.getBoundingClientRect();
+            return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+          });
+          const rows = [...arch.querySelectorAll(".db-row")].filter(shown).length;
+          const call = [...arch.querySelectorAll(".call-name")].filter(shown).map((t) => t.textContent).join(",");
+          // How many visible dots overlap a label (a part, a slot name or Challenger's).
+          const labels = [...arch.querySelectorAll(".part, .slot-name, .core-label")].filter(shown).map((t) => t.getBoundingClientRect());
+          const overLabel = [...arch.querySelectorAll(".call")].filter(shown).filter((d) => {
+            const r = d.getBoundingClientRect();
+            return labels.some((l) => r.left < l.right && l.left < r.right && r.top < l.bottom && l.top < r.bottom);
+          }).length;
+          out.push({ dots, rows, call, overLabel });
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  // The calls ride both ways, under the boxes: never over a label.
+  const moving = frames.filter((f) => f.dots.length > 0);
+  expect(moving.length, "call dots ride").toBeGreaterThan(20);
+  expect(Math.max(...frames.map((f) => f.overLabel)), "dots over a label").toBe(0);
+  const xs = moving.map((f) => f.dots[0].x);
+  const steps = xs.slice(1).map((x, i) => x - xs[i]);
+  expect(steps.some((d) => d < -2), "toward Challenger").toBe(true);
+  expect(steps.some((d) => d > 2), "back to the solution").toBe(true);
+  // The calls are named as they go, in the paper's sequence.
+  const names = [...new Set(frames.map((f) => f.call).filter(Boolean))];
+  for (const name of ["create", "start", "next-batch", "result", "end"]) expect(names, name).toContain(name);
+  // Each result lands in PostgreSQL: none at first, three at the end.
+  expect(frames[0].rows).toBe(0);
+  expect(frames.at(-1)!.rows).toBe(3);
+});
+
+test("5.2b: each part of the old platform acts out its pain, and the tags land under their own parts", async ({ page }) => {
+  test.setTimeout(30_000);
+  await openAt(page, "5.2a");
+  await page.waitForTimeout(500);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2b");
+  const scene = page.locator('.scene[data-scene="5"]');
+  await expect(scene.locator("h2:visible")).toHaveText(["The old platform"]);
+  // The setup checklists tick while the beat plays: the count of done steps changes.
+  const ticks = await page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const out: number[] = [];
+        const until = performance.now() + 12000;
+        const tick = () => {
+          out.push([...document.querySelectorAll(".ch-arch .tick")].filter((t) => Number(getComputedStyle(t).opacity) > 0.9).length);
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  expect(new Set(ticks).size, "the checklists tick").toBeGreaterThan(3);
+  const box = async (sel: string) => (await scene.locator(sel).boundingBox())!;
+  // The tags, each under its own part.
+  const tags: [string, string, string][] = [
+    ["api", "> 50 % don't know gRPC", ".slot-old[data-slot=\"api\"]"],
+    ["store", "schema changes yearly", ".slot-old[data-slot=\"store\"]"],
+    ["runtime", "VMs cap the teams", ".slot-old[data-slot=\"runtime\"]"],
+    ["runtime", "manual setup", ".slot-old[data-slot=\"runtime\"]"],
+  ];
+  const boxes: { x: number; y: number; width: number; height: number }[] = [];
+  for (const [slot, text, under] of tags) {
+    const tag = scene.locator(`.pain[data-slot="${slot}"]`).filter({ hasText: text });
+    await expect(tag, text).toBeVisible();
+    const t = (await tag.boundingBox())!;
+    const s = await box(under);
+    expect(t.y, `${text}: under its part`).toBeGreaterThan(s.y + s.height);
+    expect(t.x, `${text}: within its part`).toBeGreaterThanOrEqual(s.x - 1);
+    expect(t.x + t.width, `${text}: within its part`).toBeLessThanOrEqual(s.x + s.width + 1);
+    boxes.push(t);
+  }
+  const untested = scene.locator(".untested");
+  await expect(untested).toContainText("never tested");
+  boxes.push((await untested.boundingBox())!);
+  const meets = (a: (typeof boxes)[0], b: (typeof boxes)[0]) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) expect(meets(boxes[a], boxes[b]), `tags ${a} and ${b} overlap`).toBe(false);
+  // RPC: six of ten developers turn away; four stay.
+  const devs = scene.locator(".dev");
+  await expect(devs).toHaveCount(10);
+  await expect.poll(() => devs.evaluateAll((els) => els.filter((el) => Number(getComputedStyle(el).opacity) > 0.5).length)).toBe(4);
+  // PostgreSQL: this year's new field and the migration scripts.
+  await expect(scene.locator(".schema-col.new")).toBeVisible();
+  await expect(scene.locator(".script")).toHaveCount(3);
+  // VMs: 50 GB in five 10 GB VMs, each with its OS; five teams in, two wait outside.
+  await expect(scene.locator(".vm-block")).toHaveCount(5);
+  await expect(scene.locator(".vm-block .os")).toHaveCount(5);
+  const bar = await box(".storage-bar");
+  for (const team of await scene.locator(".vm-team").all()) {
+    const t = (await team.boundingBox())!;
+    expect(t.x >= bar.x && t.x + t.width <= bar.x + bar.width, "a team sits in a VM").toBe(true);
+  }
+  for (const team of await scene.locator(".waiting").all()) {
+    const t = (await team.boundingBox())!;
+    expect(t.x >= bar.x + bar.width || t.x + t.width <= bar.x, "a waiting team is outside").toBe(true);
+  }
+  await expect(scene.locator(".vm-team")).toHaveCount(5);
+  await expect(scene.locator(".waiting")).toHaveCount(2);
+  // One checklist stalls.
+  await expect(scene.locator(".tick.stalled")).toHaveCount(1);
+});
+
+test("5.4 names the fault injector: Chaos Mesh", async ({ page }) => {
+  await openAt(page, "5.4");
+  const fault = page.locator('.scene[data-scene="5"] .ch-fault');
+  await expect(fault).toContainText("fault injection");
+  await expect(fault.locator(".fault-tool")).toHaveText("Chaos Mesh");
+});
+
 test("Challenger's old platform morphs into the new one, then the finish times", async ({ page }) => {
   const scene = page.locator('.scene[data-scene="5"]');
-  await openAt(page, "5.2");
+  await openAt(page, "5.2a");
   await expect(scene.getByText("PostgreSQL")).toBeVisible();
   await openAt(page, "5.3");
   for (const old of await scene.locator(".ch-old").all()) await expect(old).toHaveAttribute("data-state", "off");

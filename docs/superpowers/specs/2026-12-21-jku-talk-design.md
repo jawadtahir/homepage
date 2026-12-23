@@ -179,12 +179,21 @@ Middleware Doctoral Symposium '21, my proposal at the start of the PhD: tune not
 the cost of failures (snapshot interval: short recovery vs fewer writes; RocksDB; disk); RL agent observe →
 configure → reward. Presenter line: maybe an avenue we could explore together.
 
-### 5 · Challenger 2.0 (6 beats)
+### 5 · Challenger 2.0 (7 beats)
 Source: Tahir, Baili, Svaral et al., DEBS '24. 5.1 ACM DEBS Grand Challenge: teams worldwide build stream
-solutions; Challenger benchmarks them. 5.2 Old architecture: RPC, PostgreSQL, participants' own VMs;
-pain points flash (uneven hardware, manual setup). 5.3 Morphs into: REST, MongoDB, containers on
+solutions; Challenger benchmarks them. 5.2a Old architecture: RPC, PostgreSQL, participants' own VMs, built in data
+order; then one benchmark run plays the paper's call sequence (Fig. 2): create, start, then next-batch
+⇄ batch and result three times, end. The calls ride a dashed lane under the boxes (never over a label),
+named under it as they go, and each result adds a row in PostgreSQL. 5.2b Each part acts out its pain
+from the paper (§4), with a red tag under it: RPC, ten developers come down and six turn away ("> 50 %
+don't know gRPC"); PostgreSQL, a table grows this year's column and three migration scripts pile up
+("schema changes yearly"); VMs, 50 GB of storage carved into five VMs, each with its OS, five teams in
+and two waiting outside, each VM's ssh / install / configure ticking at its own pace and one stalling
+("VMs cap the teams", "manual setup"); and a dashed "fault tolerance / never tested" under Challenger.
+(The paper's VMs were all alike, for fairness, so "uneven hardware" is not a pain.) On 5.3 the pains
+clear together before the slots morph. 5.3 Morphs into: REST, MongoDB, containers on
 Kubernetes; a job YAML is submitted and deployed automatically (reuse/extend `figures/PlatformChallenger.astro`).
-5.4 Fault-injection service hits the deployed solutions. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
+5.4 Fault-injection service (Chaos Mesh, named under the label) hits the deployed solutions. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
 68→49, 47→31, 32→27, 26→24 s (deck slide 6). 5.6 Better resource utilisation; more participants
 (no URL). 5.5 and 5.6 build one screen under one heading, "Finish time and what it
 brought": the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.

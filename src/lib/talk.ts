@@ -84,9 +84,21 @@ export interface ChallengerContent {
   intro: string;
   /** What each slot of the platform is: the API, the store, where solutions run. */
   slots: string[];
-  old: { parts: string[]; pains: string[] };
+  old: {
+    parts: string[];
+    /** 5.2a: the calls of one benchmark run, in order. */
+    calls: string[];
+    /** 5.2b: each part's pain; `untested` is what the platform lacked. */
+    pains: { api: string; store: string; runtime: string[]; untested: string[] };
+    /** 5.2b: the VMs' cap: how many fit in the storage, and how many teams wait. */
+    capacity: { storage: string; vms: number; waiting: number };
+    /** 5.2b: each VM's manual setup steps. */
+    setup: string[];
+  };
   new: { parts: string[]; yaml: string };
   fault: string;
+  /** 5.4: the tool that injects the faults. */
+  faultTool: string;
   finish: { cores: number; vm: number; container: number }[];
   outcomes: string[];
 }

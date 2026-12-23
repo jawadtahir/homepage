@@ -236,12 +236,13 @@ scenes:
     title: Challenger 2.0
     header: "DEBS Grand Challenge: benchmarking Distributed streaming solutions, fairly"
     threads: [ds, bench, cloud]
-    beats: [{ id: "5.1" }, { id: "5.2" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
+    # 5.2a the old platform runs one benchmark; 5.2b each of its parts acts out its pain.
+    beats: [{ id: "5.1" }, { id: "5.2a" }, { id: "5.2b" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
     # Source: Tahir, Baili, Svaral et al., DEBS '24; finish times from the intro deck, slide 6.
     content:
       headings:
         - { beat: "5.1", text: ACM DEBS Grand Challenge }
-        - { beat: "5.2", text: "The old platform" }
+        - { beat: "5.2a", text: "The old platform" }
         - { beat: "5.3", text: Challenger 2.0 }
         # 5.5 and 5.6 build one screen: the finish times, then what it brought below them.
         - { beat: "5.5", text: Finish time and what it brought }
@@ -249,7 +250,19 @@ scenes:
       slots: [API, store, solutions run on]
       old:
         parts: [RPC, PostgreSQL, "participants' own VMs"]
-        pains: [uneven hardware, manual setup]
+        # 5.2a: one benchmark run, the paper's call sequence (Fig. 2): next-batch, its batch back,
+        # then the result, three times.
+        calls: [create, start, next-batch, result, end]
+        # 5.2b: the paper's limitations (section 4), each acted out by its part. The VMs were all
+        # alike (that was the point), so the pain is the cap on teams, not uneven hardware.
+        pains:
+          api: "> 50 % don't know gRPC"
+          store: schema changes yearly
+          runtime: [VMs cap the teams, manual setup]
+          untested: [fault tolerance, never tested]
+        # The paper's example: 50 GB of storage at 10 GB a VM leaves room for five teams.
+        capacity: { storage: 50 GB storage, vms: 5, waiting: 2 }
+        setup: [ssh, install, configure]
       new:
         parts: [REST, MongoDB, containers on Kubernetes]
         yaml: |
@@ -257,6 +270,7 @@ scenes:
           image: <team>/solution
           resources: { cpu: <cores> }
       fault: fault injection
+      faultTool: Chaos Mesh
       finish:
         - { cores: 1, vm: 68, container: 49 }
         - { cores: 2, vm: 47, container: 31 }

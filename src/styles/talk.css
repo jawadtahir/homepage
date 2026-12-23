@@ -1233,6 +1233,116 @@ h2[data-now],
   font: 19px var(--t-mono);
   text-anchor: middle;
 }
+/* 5.2a: one benchmark run. The calls show only while they ride (the scene's hook). */
+.ch-arch .lane {
+  fill: none;
+  stroke: var(--t-line);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+.ch-arch .call,
+.ch-arch .call-name {
+  opacity: 0;
+}
+.ch-arch .call.out {
+  fill: var(--t-bench);
+  filter: drop-shadow(0 0 6px var(--t-bench));
+}
+.ch-arch .call.back {
+  fill: var(--t-cloud);
+  filter: drop-shadow(0 0 6px var(--t-cloud));
+}
+.ch-arch .call-name {
+  fill: var(--t-ink);
+  font: 22px var(--t-mono);
+  text-anchor: middle;
+}
+.ch-arch .db-row {
+  fill: var(--t-bench);
+  opacity: 0.8;
+}
+/* 5.2b: the pains. */
+.ch-arch .dev {
+  fill: var(--t-bench);
+}
+.ch-arch .dev.away {
+  opacity: 0;
+}
+.ch-arch .schema-cell {
+  fill: var(--t-panel);
+  stroke: var(--t-muted);
+  stroke-width: 1.5;
+}
+.ch-arch .schema-cell.head {
+  fill: var(--t-line);
+}
+.ch-arch .schema-col.new .schema-cell {
+  stroke: var(--t-stream);
+  stroke-width: 2;
+}
+.ch-arch .script rect {
+  fill: var(--t-panel);
+  stroke: var(--t-stream);
+  stroke-width: 1.5;
+}
+.ch-arch .script path {
+  stroke: var(--t-stream);
+  stroke-width: 2;
+}
+.ch-arch .storage-label {
+  fill: var(--t-muted);
+  font: 18px var(--t-mono);
+}
+.ch-arch .storage-bar {
+  fill: none;
+  stroke: var(--t-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.ch-arch .vm {
+  fill: var(--t-panel);
+  stroke: var(--t-muted);
+  stroke-width: 2;
+}
+.ch-arch .os {
+  fill: var(--t-line);
+}
+.ch-arch .os-label {
+  fill: var(--t-muted);
+  font: 12px var(--t-mono);
+  text-anchor: middle;
+}
+.ch-arch .vm-team {
+  fill: var(--t-bench);
+}
+.ch-arch .waiting {
+  fill: none;
+  stroke: var(--t-muted);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.ch-arch .tick {
+  fill: var(--t-cloud);
+}
+/* The VM whose setup stalls: its last step blinks, never done. */
+.ch-arch .tick.stalled {
+  fill: var(--t-stream);
+  animation: stall 1s steps(2) infinite;
+}
+@keyframes stall {
+  50% { opacity: 0.2; }
+}
+.ch-arch .untested rect {
+  fill: none;
+  stroke: var(--t-stream);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+.ch-arch .untested text {
+  fill: var(--t-stream);
+  font: 20px var(--t-mono);
+  text-anchor: middle;
+}
 .ch-fault .bolt {
   fill: var(--t-stream);
   filter: drop-shadow(0 0 8px var(--t-stream));
@@ -1240,6 +1350,10 @@ h2[data-now],
 .ch-fault text {
   fill: var(--t-stream);
   font: 24px var(--t-mono);
+}
+.ch-fault .fault-tool {
+  fill: var(--t-muted);
+  font-size: 20px;
 }
 .ch-fault .hit {
   fill: none;
