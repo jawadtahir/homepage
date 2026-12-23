@@ -98,7 +98,8 @@ distributed systems + benchmarking + cloud-native; Config 2.0 = distributed syst
 Challenger = distributed systems + benchmarking + cloud-native; AIRel = all four; Close = all four.
 
 ### 0 · Title (2 beats)
-0.1 "Dr. Jawad Tahir" types in behind a blinking cursor that moves with the letters; once the name is
+0.1 "Dr. Jawad Tahir" types in quickly (40 ms a letter, after 0.25 s) behind a blinking cursor that
+moves with the letters; once the name is
 typed, the subtitle "Researcher / Engineer" rises. 0.2 The four threads draw in one after another on
 the same beat, each like a live metric line in its colour. On → to 1.1, each line flies up and shrinks
 into its bar of the thread strip, and the labels fade in, so the audience learns what the colours mean.

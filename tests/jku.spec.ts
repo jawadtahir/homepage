@@ -198,12 +198,39 @@ test("the title types the name and subtitle, then four threads", async ({ page }
 
 test("the cursor moves with the name as it types, and the subtitle follows the name", async ({ page }) => {
   await page.goto(TALK);
-  const cursor = await sample(page, 900, `document.querySelector(".title-name .cursor").getBoundingClientRect().x`);
+  const cursor = await sample(page, 600, `document.querySelector(".title-name .cursor").getBoundingClientRect().x`);
   expect(new Set(cursor.map(Math.round)).size, `cursor x: ${cursor.join(" ")}`).toBeGreaterThan(5);
-  expect(cursor.at(-1)!).toBeGreaterThan(cursor[0] + 100);
+  expect(cursor.at(-1)!).toBeGreaterThan(cursor[0] + 60);
   // While the name is still typing, the subtitle is not there yet.
   expect(Number(await page.evaluate(`getComputedStyle(document.querySelector(".title-sub")).opacity`))).toBeLessThan(0.1);
   await expect.poll(() => page.evaluate(`Number(getComputedStyle(document.querySelector(".title-sub")).opacity)`), { timeout: 4000 }).toBe(1);
+});
+
+test("the name types quickly: about 40 ms a letter, first letter to last", async ({ page }) => {
+  await page.goto(TALK);
+  // Per frame: the time and how many letters are typed.
+  const frames = await page.evaluate(
+    () =>
+      new Promise<[number, number][]>((resolve) => {
+        const out: [number, number][] = [];
+        const until = performance.now() + 2500;
+        const tick = () => {
+          out.push([performance.now(), document.querySelectorAll(".title-name .tw:not(.is-hidden)").length]);
+          if (performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  const total = await page.locator(".title-name .tw").count();
+  const first = frames.find(([, n]) => n >= 1)!;
+  const last = frames.find(([, n]) => n === total)!;
+  expect(first, "typing starts").toBeDefined();
+  expect(last, "typing ends").toBeDefined();
+  const ms = last[0] - first[0];
+  // 14 gaps at 40 ms is 560 ms; still visibly typed, not shown at once.
+  expect(ms).toBeLessThan(700);
+  expect(ms).toBeGreaterThan(350);
 });
 
 test("leaving the title, the four threads fly up into the strip", async ({ page }) => {
