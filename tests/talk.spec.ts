@@ -184,9 +184,9 @@ test("AIRel's benchmark numbers are the draft's", () => {
 test("the close links to GitHub, Scholar and the homepage, and the talk names no e-mail", () => {
   const content = sceneContent<CloseContent>("7");
   expect(content.links).toEqual([
-    { label: "GitHub", url: "https://github.com/jawadtahir" },
-    { label: "Google Scholar", url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" },
     { label: "Homepage", url: "https://jawadtahir.de" },
+    { label: "Google Scholar", url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" },
+    { label: "GitHub", url: "https://github.com/jawadtahir" },
   ]);
   expect(content.joined).toBe("distributed systems · performance benchmarking · cloud-native systems · GenAI / ML");
   expect(JSON.stringify(talk)).not.toMatch(/instagram|@gmail|mailto|120th/i);

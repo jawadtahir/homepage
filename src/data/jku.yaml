@@ -343,6 +343,6 @@ scenes:
       thanks: Thank you.
       # Public pages only: no e-mail, no Instagram.
       links:
-        - { label: GitHub, url: "https://github.com/jawadtahir" }
-        - { label: Google Scholar, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
         - { label: Homepage, url: "https://jawadtahir.de" }
+        - { label: Google Scholar, url: "https://scholar.google.com/citations?user=7bbJS58AAAAJ" }
+        - { label: GitHub, url: "https://github.com/jawadtahir" }

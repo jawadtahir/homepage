@@ -919,9 +919,9 @@ test("the close joins the threads and shows three QR codes, and the page names n
   await expect(scene.getByText("Thank you.")).toBeVisible();
   await expect(scene.locator("svg.qr")).toHaveCount(3);
   expect(await scene.locator("svg.qr").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))).toEqual([
-    "QR code: https://github.com/jawadtahir",
-    "QR code: https://scholar.google.com/citations?user=7bbJS58AAAAJ",
     "QR code: https://jawadtahir.de",
+    "QR code: https://scholar.google.com/citations?user=7bbJS58AAAAJ",
+    "QR code: https://github.com/jawadtahir",
   ]);
   for (const label of ["GitHub", "Google Scholar", "Homepage"]) await expect(scene.getByText(label, { exact: true })).toBeVisible();
   expect(await page.content()).not.toMatch(/mailto:|instagram/i);
