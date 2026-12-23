@@ -1566,263 +1566,171 @@ h2[data-now],
   grid-area: 1 / 1;
   margin: 0;
 }
-.ai-body {
-  position: relative;
-}
-.ai-panel {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-}
-.ai-name {
-  margin: 0 0 calc(2.4 * var(--u));
-  font-size: calc(3.4 * var(--u));
-  font-weight: 600;
-  color: var(--t-cloud);
-}
-.ai-posting {
-  width: calc(40 * var(--u));
-  padding: calc(2 * var(--u));
-  border: 1px solid var(--t-line);
-  border-radius: calc(0.6 * var(--u));
-  background: var(--t-panel);
-}
-.ai-posting h3 {
-  margin: 0 0 calc(1 * var(--u));
-  font-size: calc(1.8 * var(--u));
-}
-.ai-posting ul,
-.ai-row,
-.ai-verdicts,
-.run-order {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ai-posting li {
-  font-size: calc(1.4 * var(--u));
-  color: var(--t-muted);
-}
-.ai-flow {
-  display: grid;
-  align-content: start;
-  gap: calc(2.4 * var(--u));
-}
-.ai-row {
-  display: flex;
-  align-items: center;
-  gap: calc(1 * var(--u));
-}
-.ai-row li {
-  padding: calc(1.1 * var(--u)) calc(1.6 * var(--u));
-  border: 1px solid var(--t-line);
-  border-radius: calc(0.6 * var(--u));
-  background: var(--t-panel);
-  font-size: calc(1.45 * var(--u));
-}
-.ai-row li + li::before {
-  content: "→";
-  margin: 0 calc(1.2 * var(--u)) 0 calc(-2.3 * var(--u));
-  color: var(--t-muted);
-}
-.ai-row li:last-child {
-  border-color: var(--t-cloud);
-}
-.ai-row.match li:first-child {
-  border-color: var(--t-bench);
-}
-.ai-verdicts {
-  display: grid;
-  gap: calc(0.9 * var(--u));
-  width: calc(46 * var(--u));
-}
-.ai-verdicts li {
-  display: flex;
-  justify-content: space-between;
-  font-size: calc(1.5 * var(--u));
-}
-.verdict {
-  padding: calc(0.2 * var(--u)) calc(1 * var(--u));
-  border-radius: calc(1 * var(--u));
-  font-weight: 400;
-  font-size: calc(1.3 * var(--u));
-}
-.verdict.met { color: var(--t-cloud); border: 1px solid var(--t-cloud); }
-.verdict.partial { color: var(--t-bench); border: 1px solid var(--t-bench); }
-.verdict.not-met { color: var(--t-stream); border: 1px solid var(--t-stream); }
-.ai-ground {
-  display: grid;
-  align-content: start;
-  gap: calc(1.8 * var(--u));
-  list-style: none;
-}
-.ai-ground li {
-  display: flex;
-  align-items: baseline;
-  gap: calc(1.6 * var(--u));
-  font-size: calc(2 * var(--u));
-}
-.ai-ground code {
-  font: calc(1.4 * var(--u)) var(--t-mono);
-  color: var(--t-cloud);
-}
-.ai-ground .no-cite {
-  color: var(--t-stream);
-}
-/* The strike: a red line across the unsupported claim, which is dimmed. On the beat the line
-   is drawn by tweening --strike from 0 to 1 (the hook), then the text dims. */
-.ai-ground .struck .line-text {
-  position: relative;
-  display: inline-block;
-  color: var(--t-muted);
-}
-.ai-ground .struck .line-text::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 55%;
-  height: calc(0.22 * var(--u));
-  width: 100%;
-  background: var(--t-stream);
-  transform-origin: left;
-  transform: scaleX(var(--strike, 1));
-}
-.ai-failover {
-  display: flex;
-  align-items: center;
-  gap: calc(2 * var(--u));
-  padding-top: calc(4 * var(--u));
-}
-.tier {
-  padding: calc(2 * var(--u)) calc(2.4 * var(--u));
-  border-radius: calc(0.6 * var(--u));
-  background: var(--t-panel);
-  font-size: calc(2 * var(--u));
-}
-.tier.down {
-  border: 1px solid var(--t-stream);
-  color: var(--t-stream);
-}
-.tier.up {
-  border: 1px solid var(--t-cloud);
-  box-shadow: 0 0 calc(1.4 * var(--u)) rgb(63 185 80 / 0.35);
-}
-.tier.up span {
-  color: var(--t-cloud);
-}
-.failover-arrow {
-  width: calc(12 * var(--u));
-}
-.failover-arrow path {
-  fill: none;
-  stroke: var(--t-ink);
-  stroke-width: 3;
-}
-.bench-label {
-  margin: 0 0 calc(1.4 * var(--u));
-  font-size: calc(1.4 * var(--u));
-  color: var(--t-muted);
-}
-.run-order {
-  display: flex;
-  gap: calc(0.8 * var(--u));
-  margin-bottom: calc(2.4 * var(--u));
-}
-.run-box {
-  display: grid;
-  place-items: center;
-  width: calc(4 * var(--u));
-  height: calc(4 * var(--u));
-  border: 1px solid var(--t-bench);
-  border-radius: calc(0.5 * var(--u));
-  font-size: calc(1.8 * var(--u));
-  /* End state: lit. On the beat they light one by one, in run order (the hook). */
-  background: var(--t-bench);
-  color: var(--t-bg);
-}
-.bench-rows {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(4 * var(--u));
-}
-.bench-row > p {
-  margin: 0 0 calc(0.8 * var(--u));
-  font-size: calc(1.4 * var(--u));
-  color: var(--t-muted);
-}
-.bench-row > .saved {
-  margin-top: calc(0.8 * var(--u));
-  color: var(--t-cloud);
-}
-.bench-bar {
-  display: flex;
-  align-items: center;
-  gap: calc(1 * var(--u));
-  height: calc(2.6 * var(--u));
-  font-size: calc(1.4 * var(--u));
-}
-.bar {
+.ai-fig {
   display: block;
-  height: calc(1.8 * var(--u));
-  width: calc(var(--w, 0%) * 0.7);
-  border-radius: calc(0.3 * var(--u));
-}
-.bar.total { background: var(--t-cloud); }
-.bar.wait { background: var(--t-stream); }
-.bench-note {
-  margin: calc(1.6 * var(--u)) 0 0;
-  font-size: calc(1.1 * var(--u));
-  color: var(--t-muted);
-}
-.ai-cluster svg {
-  width: 80%;
+  width: 100%;
+  max-width: calc(88 * var(--u));
+  margin-top: calc(0.4 * var(--u));
   overflow: visible;
 }
-.ai-cluster rect {
+.ai-fig text {
+  fill: var(--t-ink);
+  font-family: var(--t-mono);
+  font-size: 20px;
+}
+.ai-fig .wire {
+  fill: none;
+  stroke: var(--t-muted);
+  stroke-width: 2.5;
+}
+.ai-frame,
+.zoom {
+  fill: rgb(210 168 255 / 0.03);
+  stroke: var(--t-ai);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px rgb(210 168 255 / 0.35));
+}
+.ai-fig .ai-label {
+  fill: var(--t-ai);
+  font-size: 24px;
+}
+.ai-fig .ai-where {
+  fill: var(--t-muted);
+  font-size: 20px;
+}
+.ai-fig .q-piece {
+  font-size: 64px;
+  font-weight: 600;
+  fill: var(--t-muted);
+}
+.ai-fig .q-key {
+  fill: var(--t-ai);
+}
+.ai-box {
+  fill: var(--t-panel);
+  stroke: var(--t-muted);
+  stroke-width: 2;
+}
+.ai-fig .ai-title {
+  font-size: 26px;
+}
+.ai-fig .ai-slot {
+  fill: var(--t-muted);
+  font-size: 18px;
+}
+.ai-fig .end {
+  text-anchor: end;
+}
+.ai-fig .ai-note {
+  fill: var(--t-muted);
+  font-size: 17px;
+}
+.ai-posting .ai-box {
+  stroke: var(--t-bench);
+}
+/* 6.2: the documents, their chunks, and each requirement's evidence and verdict. */
+.doc-in rect {
+  fill: var(--t-bg);
+  stroke: var(--t-muted);
+  stroke-width: 2;
+}
+.ai-fig .doc-in text {
+  font-size: 18px;
+  text-anchor: middle;
+}
+.chunk {
+  fill: rgb(210 168 255 / 0.4);
+}
+.evidence,
+.slot-at-once {
+  fill: var(--t-ai);
+}
+.verdict rect {
+  fill: none;
+  stroke-width: 2;
+}
+.ai-fig .verdict text {
+  font-size: 18px;
+  text-anchor: middle;
+}
+.verdict.met rect { stroke: var(--t-cloud); }
+.ai-fig .verdict.met text { fill: var(--t-cloud); }
+.verdict.partial rect { stroke: var(--t-bench); }
+.ai-fig .verdict.partial text { fill: var(--t-bench); }
+.verdict.not-met rect { stroke: var(--t-stream); }
+.ai-fig .verdict.not-met text { fill: var(--t-stream); }
+/* 6.3: the CV, its sources, and the tier that writes it. */
+.ai-fig .cite {
+  fill: var(--t-cloud);
+  text-anchor: end;
+}
+.ai-fig .struck .cite {
+  fill: var(--t-stream);
+}
+.ai-fig .struck .line-text {
+  fill: var(--t-muted);
+}
+.strike {
+  stroke: var(--t-stream);
+  stroke-width: 3;
+}
+.dead-wire,
+.live-wire {
+  fill: none;
+  stroke-width: 3;
+}
+.dead-wire {
+  stroke: var(--t-stream);
+  stroke-dasharray: 6 8;
+  opacity: 0.6;
+}
+.live-wire {
+  stroke: var(--t-ai);
+}
+.token {
+  fill: var(--t-ai);
+  filter: drop-shadow(0 0 6px var(--t-ai));
+}
+.tier rect {
   fill: var(--t-panel);
   stroke-width: 3;
 }
-.ai-cluster .edge { stroke: var(--t-bench); }
-.ai-cluster .home { stroke: var(--t-cloud); }
-.ai-cluster text {
-  fill: var(--t-ink);
-  font: 30px var(--t-mono);
-  text-anchor: middle;
+.tier.down rect { stroke: var(--t-stream); }
+.ai-fig .tier.down text { fill: var(--t-stream); }
+.tier.up rect {
+  stroke: var(--t-ai);
+  filter: drop-shadow(0 0 8px rgb(210 168 255 / 0.45));
 }
-.ai-cluster .tunnel {
-  stroke: var(--t-line);
-  stroke-width: 3;
-  stroke-dasharray: 10 8;
+.ai-fig .tier-state {
+  font-size: 18px;
 }
-.ai-cluster .packet {
-  fill: var(--t-cloud);
+.ai-fig .tier.up .tier-state {
+  fill: var(--t-ai);
 }
-.ai-cluster .packet.back {
-  fill: var(--t-bench);
+/* 6.4: the race. The clock shows only while it runs (the scene's hook). */
+.slot-at-once {
+  animation: work 1.2s ease-in-out infinite alternate;
 }
-/* 6.7: the cluster's public sites in a row, each a small label over its hostname. */
-.ai-sites {
-  display: flex;
-  gap: calc(5 * var(--u));
-  margin: calc(1 * var(--u)) 0 0;
-  padding: 0;
-  list-style: none;
+@keyframes work {
+  100% { opacity: 0.45; }
 }
-.ai-sites li {
-  display: grid;
-  gap: calc(0.3 * var(--u));
+.lane-bar.total { fill: var(--t-cloud); }
+.lane-bar.wait { fill: var(--t-stream); }
+.ai-fig .lane-value {
+  font-size: 22px;
+  font-weight: 600;
 }
-.site-label {
-  font-size: calc(1.1 * var(--u));
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--t-muted);
+.clock {
+  opacity: 0;
+  stroke: var(--t-ink);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
 }
-.site-host {
-  font-size: calc(2 * var(--u));
-  color: var(--t-cloud);
+.ai-fig .race-result {
+  font-size: 26px;
 }
+.ai-fig .race-result.good { fill: var(--t-cloud); }
+.ai-fig .race-result.cost { fill: var(--t-stream); }
 
 /* ---- scene 7: close --------------------------------------------------------------------- */
 

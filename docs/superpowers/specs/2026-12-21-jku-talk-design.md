@@ -201,22 +201,24 @@ red tag turns green. 5.4 Chaos Mesh fills the socket ("fault tolerance, tested")
 (no URL). 5.5 and 5.6 build one screen under one heading, "Finish time and what it
 brought": the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.
 
-### 6 · AIRel (7 beats)
-Introduced as where the owner is heading: GenAI (a Dynatrace research area). 6.1 "[A]m [I] [Rel]evant?" A
-job posting drops in. 6.2 Ingestion: CV and papers → chunks → embeddings → Qdrant. 6.3 Posting → hybrid
-search (dense + BM25) → rerank → LLM matcher; each requirement met / partial / not met. 6.4 Grounding: every
-line cites facts; an unsupported line is struck out. 6.5 Failover: Gemini outage → Ollama on own GPU.
-6.6 **GPU benchmark** (from the draft "Every Megabyte Counts"; say "the GPU behind AIRel's local tier",
-the workload was summarising 68 code files): run order 1-2-3-4-4-3-2-1 lights box by box (drift hits every
-setting equally); total time 17.6 → 15.4 → 14.9 → 14.0 min (−21 %), median wait per file 11 → 18 → 25 →
-31 s; two runs per setting, ≤ 43 s apart; the throughput-vs-latency trade-off. 6.7 Self-hosted Kubernetes:
-cloud edge ↔ home GPU workers; under it, the public sites it serves in a row, each a small label over
-its hostname: homepage jawadtahir.de, blog blog.jawadtahir.de, AIRel airel.jawadtahir.de (staging is
-VPN-only, left out). Static only: plain text, no links, no switch to the live site.
+### 6 · AIRel (4 beats)
+One posting's way through one machine (owner, 2026-12-23; until then seven separate screens). Introduced as
+where the owner is heading: GenAI (a Dynatrace research area). 6.1 "[A]m [I] [Rel]evant?" is asked and a job
+posting drops in. 6.2 The question's bracketed letters fold into "AIRel · on my own Kubernetes cluster", the
+label of the frame that draws (all that is left of the cluster slide; no site list). The CV and papers break
+into chunks (Qdrant); each requirement crosses over, pulls its evidence (hybrid search → rerank → LLM) and
+turns met, partial or not met. Stream processing and benchmarking are met; the others stay generic, so the
+slide points at no gap in a real application. 6.3 The CV writes itself, each line citing its source; Gemini
+(outside the frame: it is Google's) fails halfway through a line, the wire swings to the owner's GPU in the cluster (Ollama) and the line goes on; the line
+without a source is struck. 6.4 Zoom into that GPU, its **benchmark** as a race (from the draft "Every Megabyte
+Counts"; say "the GPU behind AIRel's local tier"; the workload was summarising 68 code files): 1 to 4 requests at
+once start together and finish in proportion to their real times, 17.6 → 15.4 → 14.9 → 14.0 min (−21 %), while the
+median wait per file grows 11 → 18 → 25 → 31 s; run order 1-2-3-4-4-3-2-1 (drift hits every setting equally), two
+runs per setting, ≤ 43 s apart. Static only: no links, no switch to the live site.
 
 ### 7 · Close (1 beat)
 7.1 The four threads join into one line: distributed systems · performance benchmarking ·
-cloud-native systems · GenAI / ML. On the forward step from 6.7 this mirrors the 0→1 fly-up: the
+cloud-native systems · GenAI / ML. On the forward step from 6.4 this mirrors the 0→1 fly-up: the
 strip's labels fade, each bar flies down (0.1 s apart, 1.2 s) onto the flat start of its join
 line (the first 100 units of x); as it lands the line takes over in the same frame, already drawn
 as far as the bar reached (hidden until then, so no cap dots show), the bar goes, and the line
@@ -258,7 +260,7 @@ it on this scene), so no bar flashes back at the top. The joined line never wrap
   2. Journey; 3. Daisytuner; 4. PGVal;
   5. Config 2.0 callback; 6. Challenger; 7. AIRel; 8. Close.
   Items 1–4 are the must-haves. If time runs short, simplify before cutting: Journey's camera side trips
-  become plain arcs; AIRel drops 6.6 or the whole scene; the slide deck covers anything not built.
+  become plain arcs; AIRel drops its benchmark or the whole scene; the slide deck covers anything not built.
 - **Review happens live on `main`:** each finished scene is pushed to `main` (which deploys), and the
   `/jku` route is added to self-hosting early so the owner reviews on the real URL. Applying the route to
   the cluster is still confirmed with the owner at that step.

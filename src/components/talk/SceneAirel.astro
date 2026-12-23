@@ -1,176 +1,303 @@
 ---
 /**
- * Scene 6, AIRel, where the owner is heading (GenAI): a job posting drops in (6.1); ingestion
- * (6.2); matching, each requirement met / partial / not met (6.3); grounding strikes an
- * unsupported line (6.4); failover to the own GPU (6.5); the benchmark of that GPU, run in the
- * order 1-2-3-4-4-3-2-1 (6.6); the self-hosted cluster and the public sites it serves (6.7). Static: nothing links to the live site.
+ * Scene 6, AIRel, where the owner is heading (GenAI), as one posting's way through one machine:
+ * "[A]m [I] [Rel]evant?" and the posting (6.1); the question folds into the name of the frame, the
+ * CV and papers break into chunks, and each requirement of the posting pulls its evidence and gets
+ * its verdict (6.2); the CV writes itself, Gemini fails halfway, the own GPU takes over, and the
+ * line without a source is struck (6.3); then the zoom into that GPU, its benchmark as a race of
+ * 1 to 4 requests at once (6.4). The self-hosted cluster is the frame's label. Static: nothing
+ * links to the live site.
  */
 import { type AirelContent, sceneContent } from "../../lib/talk";
 
 const c = sceneContent<AirelContent>("6");
 const nextHeading = (i: number) => c.headings[i + 1]?.beat;
-const maxTotal = Math.max(...c.bench.total_min);
-const maxWait = Math.max(...c.bench.wait_s);
-const settings = c.bench.total_min.map((total, i) => ({ n: i + 1, total, wait: c.bench.wait_s[i] }));
+
+const VIEW = { w: 1400, h: 660 };
+const POSTING = { x: 0, y: 60, w: 280, h: 260 };
+const FRAME = { x: 330, y: 8, w: 1070, h: 644 };
+const STORE = { x: 360, y: 60, w: 410, h: 260 };
+const MATCH = { x: 810, y: 60, w: 560, h: 260 };
+const CV = { x: 720, y: 356, w: 650, h: 270 };
+// Gemini is Google's, so it stands outside the cluster's frame; the own GPU is inside it.
+const TIER = { w: 280, h: 96 };
+const tiers = [
+  { x: 0, y: 364 },
+  { x: 360, y: 510 },
+].map((tier, i) => ({ ...tier, ...c.failover[i] }));
+const [gemini, gpu] = tiers;
+
+// 6.1: the question, letter by letter in its place (monospace), so that A, I and Rel can fly
+// together into the frame's label.
+const Q = { size: 64, x: 0, y: 220 };
+const ADVANCE = 0.6;
+Q.x = FRAME.x + FRAME.w / 2 - (c.name.length * ADVANCE * Q.size) / 2;
+const LABEL = { size: 24, x: FRAME.x + 30, y: 42 };
+let char = 0;
+let kept = 0;
+const question = c.name.split(/(?<=\[)|(?=\])/).map((text) => {
+  const key = char > 0 && c.name[char - 1] === "[";
+  const piece = { text, key, x: Q.x + char * ADVANCE * Q.size, toX: LABEL.x + kept * ADVANCE * LABEL.size };
+  char += text.length;
+  if (key) kept += text.length;
+  return piece;
+});
+
+// The posting's requirements, and the row each is judged in.
+const reqs = c.requirements.map((req, i) => ({
+  ...req,
+  from: { x: POSTING.x + 24, y: POSTING.y + 122 + i * 34 },
+  y: MATCH.y + 88 + i * 46,
+}));
+
+// The CV and the papers, broken into chunks in the store.
+const CHUNK = 26;
+const chunks = Array.from({ length: 24 }, (_, k) => ({ x: STORE.x + 132 + (k % 6) * 42, y: STORE.y + 58 + Math.floor(k / 6) * 44, doc: k % 6 < 3 ? 0 : 1 }));
+const docs = c.sources.map((name, i) => ({ name, x: STORE.x + 22, y: STORE.y + 56 + i * 86 }));
+
+const lines = c.grounding.map((line, i) => ({ ...line, y: CV.y + 92 + i * 58 }));
+const CITE_X = CV.x + CV.w - 24;
+/** The written line's width at 20px, for the strike. */
+const written = (text: string) => text.length * 12;
+const wireTo = (tier: { x: number; y: number }) => {
+  const [x, y] = [tier.x + TIER.w, tier.y + TIER.h / 2];
+  return `M${CV.x} 440 C${CV.x - 45} 440 ${x + 45} ${y} ${x} ${y}`;
+};
+
+// 6.4: bar lengths are the runs' times and waits, on scales that start at zero.
+const RACE = { x: 250, w: 620, waitX: 1070, waitW: 200, y: 150, step: 92, h: 44 };
+const longest = Math.max(...c.bench.total_min);
+const longestWait = Math.max(...c.bench.wait_s);
+const lanes = c.bench.total_min.map((total, i) => ({
+  n: i + 1,
+  total,
+  wait: c.bench.wait_s[i],
+  y: RACE.y + i * RACE.step,
+  w: (total / longest) * RACE.w,
+  waitW: (c.bench.wait_s[i] / longestWait) * RACE.waitW,
+}));
+const raceEnd = RACE.y + 3 * RACE.step + RACE.h;
 ---
 <section class="scene ai-scene" data-scene="6" aria-label="AIRel">
   <div class="ai-heads">
     {c.headings.map((heading, i) => <h2 data-on={heading.beat} data-off={nextHeading(i)}>{heading.text}</h2>)}
   </div>
 
-  <div class="ai-body">
-    <div class="ai-panel ai-intro" data-on="6.1" data-off="6.2">
-      <p class="ai-name">{c.name}</p>
-      <article class="ai-posting">
-        <h3>{c.posting.title}</h3>
-        <ul>{c.posting.lines.map((line) => <li>{line}</li>)}</ul>
-      </article>
-    </div>
+  <svg class="ai-fig" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={`AIRel: a job posting is matched against ${c.sources.join(" and ")}, and a CV is written whose every line cites its source. The benchmark of its own GPU: ${lanes.map((lane) => `${lane.n} at once, ${lane.total.toFixed(1)} min, ${lane.wait} s wait`).join("; ")}.`}>
+    <g class="ai-story" data-on="6.1" data-off="6.4">
+      <g data-on="6.2">
+        <rect class="ai-frame" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} rx="18" />
+        <text class="ai-label" x={LABEL.x} y={LABEL.y}><tspan class="ai-word">AIRel</tspan><tspan class="ai-where"> · {c.where}</tspan></text>
+        <path class="wire posting-wire" d={`M${POSTING.x + POSTING.w} 190 H${FRAME.x}`} />
+        <path class="wire" d={`M${STORE.x + STORE.w} 190 H${MATCH.x}`} />
+      </g>
 
-    <div class="ai-panel ai-flow" data-on="6.2" data-off="6.4">
-      <ol class="ai-row" aria-label="Ingestion">
-        {c.ingest.map((step) => <li>{step}</li>)}
-      </ol>
-      <ol class="ai-row match" data-on="6.3" aria-label="Matching">
-        {c.match.map((step) => <li>{step}</li>)}
-      </ol>
-      <ul class="ai-verdicts" data-on="6.3">
-        {c.requirements.map((req) => (
-          <li><span>{req.name}</span><b class={`verdict ${req.verdict.replace(" ", "-")}`}>{req.verdict}</b></li>
-        ))}
-      </ul>
-    </div>
-
-    <ul class="ai-panel ai-ground" data-on="6.4" data-off="6.5">
-      {c.grounding.map((line) => (
-        <li class={line.supported ? "cited" : "struck"}>
-          <span class="line-text">{line.text}</span>
-          {line.cites ? <code>{line.cites}</code> : <code class="no-cite">no source → dropped</code>}
-        </li>
+      {question.map((piece) => (
+        <text class:list={["q-piece", piece.key ? "q-key" : "q-rest"]} data-on="6.1" data-off="6.2" x={piece.x} y={Q.y} data-dx={piece.toX - piece.x} data-dy={LABEL.y - Q.y} data-scale={LABEL.size / Q.size}>{piece.text}</text>
       ))}
-    </ul>
 
-    <div class="ai-panel ai-failover" data-on="6.5" data-off="6.6">
-      <div class="tier down"><span aria-hidden="true">✕</span> {c.failover[0]}</div>
-      <svg class="failover-arrow" viewBox="0 0 200 40" aria-hidden="true"><path d="M0 20 H180 M166 8 L184 20 L166 32" /></svg>
-      <div class="tier up"><span aria-hidden="true">●</span> {c.failover[1]}</div>
-    </div>
+      <g class="ai-posting">
+        <rect class="ai-box" x={POSTING.x} y={POSTING.y} width={POSTING.w} height={POSTING.h} rx="12" />
+        <text class="ai-slot" x={POSTING.x + 24} y={POSTING.y + 36}>{c.posting.label}</text>
+        <text class="ai-title" x={POSTING.x + 24} y={POSTING.y + 72}>{c.posting.title}</text>
+        {reqs.map((req) => <text class="posting-line" x={req.from.x} y={req.from.y}>{req.name}</text>)}
+      </g>
 
-    <div class="ai-panel ai-bench" data-on="6.6" data-off="6.7">
-      <p class="bench-label">{c.bench.label} · {c.bench.setting}, 1 to 4</p>
-      <ol class="run-order" aria-label={`Run order ${c.bench.order.join("-")}`}>
-        {c.bench.order.map((n) => <li class="run-box">{n}</li>)}
-      </ol>
-      <div class="bench-rows">
-        <div class="bench-row">
-          <p>whole repository</p>
-          {settings.map((s) => (
-            <div class="bench-bar"><span class="bar total" data-n={s.n} data-width={Math.round((s.total / maxTotal) * 100)}></span><b>{s.total.toFixed(1)} min</b></div>
-          ))}
-          <p class="saved">{c.bench.saved} at 4</p>
-        </div>
-        <div class="bench-row">
-          <p>median wait per file</p>
-          {settings.map((s) => (
-            <div class="bench-bar"><span class="bar wait" data-n={s.n} data-width={Math.round((s.wait / maxWait) * 100)}></span><b>{s.wait} s</b></div>
-          ))}
-          <p class="saved">{c.bench.tradeoff}</p>
-        </div>
-      </div>
-      <p class="bench-note">{c.bench.note}</p>
-    </div>
-
-    <div class="ai-panel ai-cluster" data-on="6.7">
-      <svg viewBox="0 0 1200 300" role="img" aria-label={`${c.cluster[0]} ↔ ${c.cluster[1]}`}>
-        <rect class="edge" x="40" y="80" width="360" height="130" rx="14" />
-        <text x="220" y="155">{c.cluster[0]}</text>
-        <rect class="home" x="800" y="80" width="360" height="130" rx="14" />
-        <text x="980" y="155">{c.cluster[1]}</text>
-        <path class="tunnel" d="M400 145 H800" />
-        <circle class="packet" r="8"><animateMotion dur="2.2s" repeatCount="indefinite" path="M400 145 H800" /></circle>
-        <circle class="packet back" r="8"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M800 145 H400" /></circle>
-      </svg>
-      <ul class="ai-sites">
-        {c.sites.map((site) => (
-          <li><span class="site-label">{site.label}</span><span class="site-host">{site.host}</span></li>
+      <g class="ai-store" data-on="6.2">
+        <rect class="ai-box" x={STORE.x} y={STORE.y} width={STORE.w} height={STORE.h} rx="12" />
+        <text class="ai-title" x={STORE.x + 20} y={STORE.y + 35}>{c.store.title}</text>
+        <text class="ai-slot end" x={STORE.x + STORE.w - 20} y={STORE.y + 34}>{c.store.tool}</text>
+        {docs.map((doc) => (
+          <g class="doc-in">
+            <rect x={doc.x} y={doc.y} width="84" height="76" rx="6" />
+            <text x={doc.x + 42} y={doc.y + 46}>{doc.name}</text>
+          </g>
         ))}
-      </ul>
-    </div>
-  </div>
+        {chunks.map((chunk) => <rect class="chunk" x={chunk.x} y={chunk.y} width={CHUNK} height={CHUNK} rx="5" data-from-x={docs[chunk.doc].x + 29} data-from-y={docs[chunk.doc].y + 27} />)}
+        <text class="ai-note" x={STORE.x + 20} y={STORE.y + 246}>{c.store.note}</text>
+      </g>
+
+      <g class="ai-match" data-on="6.2">
+        <rect class="ai-box" x={MATCH.x} y={MATCH.y} width={MATCH.w} height={MATCH.h} rx="12" />
+        <text class="ai-title" x={MATCH.x + 20} y={MATCH.y + 35}>{c.match.title}</text>
+        <text class="ai-slot end" x={MATCH.x + MATCH.w - 20} y={MATCH.y + 34}>{c.match.steps}</text>
+        {reqs.map((req) => (
+          <g class="req">
+            {Array.from({ length: req.evidence }, (_, k) => <rect class="evidence" x={MATCH.x + 262 + k * 36} y={req.y - 20} width={CHUNK} height={CHUNK} rx="5" data-from-x={chunks[(k * 7 + req.evidence * 4) % 24].x} data-from-y={chunks[(k * 7 + req.evidence * 4) % 24].y} />)}
+            <text class="req-name" x={MATCH.x + 20} y={req.y} data-dx={req.from.x - MATCH.x - 20} data-dy={req.from.y - req.y}>{req.name}</text>
+            <g class={`verdict ${req.verdict.replace(" ", "-")}`}>
+              <rect x={MATCH.x + MATCH.w - 144} y={req.y - 23} width="124" height="32" rx="16" />
+              <text x={MATCH.x + MATCH.w - 82} y={req.y}>{req.verdict}</text>
+            </g>
+          </g>
+        ))}
+      </g>
+
+      <g class="ai-cv" data-on="6.3">
+        <path class="wire" d={`M${MATCH.x + 80} ${MATCH.y + MATCH.h} V${CV.y}`} />
+        <rect class="ai-box" x={CV.x} y={CV.y} width={CV.w} height={CV.h} rx="12" />
+        <text class="ai-title" x={CV.x + 20} y={CV.y + 35}>{c.writer.title}</text>
+        <text class="ai-slot end" x={CV.x + CV.w - 20} y={CV.y + 34}>{c.writer.rule}</text>
+        {lines.map((line) => (
+          <g class:list={["cv-line", { struck: !line.supported }]}>
+            <text class="line-text" x={CV.x + 24} y={line.y}>{line.text}</text>
+            {!line.supported && <path class="strike" d={`M${CV.x + 20} ${line.y - 6} h${written(line.text) + 8}`} />}
+            <text class="cite" x={CITE_X} y={line.y}>{line.cites ?? c.writer.dropped}</text>
+          </g>
+        ))}
+        <path class="dead-wire" d={wireTo(gemini)} />
+        <path class="live-wire" d={wireTo(gpu)} data-first={wireTo(gemini)} />
+        <circle class="token" r="6"><animateMotion dur="1.1s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path={wireTo(gpu)} /></circle>
+        {tiers.map((tier, i) => (
+          <g class:list={["tier", i === 0 ? "down" : "up"]}>
+            <rect x={tier.x} y={tier.y} width={TIER.w} height={TIER.h} rx="12" />
+            <text class="ai-title" x={tier.x + 24} y={tier.y + 42}>{tier.name}</text>
+            <text class="tier-state" x={tier.x + 24} y={tier.y + 74}>{tier.state}</text>
+          </g>
+        ))}
+      </g>
+    </g>
+
+    <g class="ai-race" data-on="6.4">
+      <rect class="zoom" x={FRAME.x - 330} y={FRAME.y} width={VIEW.w} height={FRAME.h} rx="18" data-from={[gpu.x, gpu.y, TIER.w, TIER.h].join(" ")} />
+      <g class="race-body">
+        <text class="ai-label race-label" x="40" y="52">{c.bench.label}</text>
+        <text class="ai-slot" x="40" y="116">{c.bench.setting}</text>
+        <text class="ai-slot" x={RACE.x} y="116">{c.bench.total_label}</text>
+        <text class="ai-slot" x={RACE.waitX} y="116">{c.bench.wait_label}</text>
+        {lanes.map((lane) => (
+          <g class="race-lane" data-total={lane.total}>
+            {Array.from({ length: lane.n }, (_, k) => <rect class="slot-at-once" x={40 + k * 36} y={lane.y + 9} width={CHUNK} height={CHUNK} rx="5" />)}
+            <rect class="lane-bar total" x={RACE.x} y={lane.y} width={lane.w} height={RACE.h} rx="6" />
+            <text class="lane-value total" x={RACE.x + lane.w + 14} y={lane.y + 30}>{lane.total.toFixed(1)} min</text>
+            <rect class="lane-bar wait" x={RACE.waitX} y={lane.y} width={lane.waitW} height={RACE.h} rx="6" />
+            <text class="lane-value wait" x={RACE.waitX + lane.waitW + 14} y={lane.y + 30}>{lane.wait} s</text>
+          </g>
+        ))}
+        <path class="clock" d={`M${RACE.x} ${RACE.y - 12} V${raceEnd + 12}`} data-w={RACE.w} />
+        <text class="race-result good" x={RACE.x} y={raceEnd + 62}>{c.bench.saved}</text>
+        <text class="race-result cost" x={RACE.waitX} y={raceEnd + 62}>{c.bench.cost}</text>
+        <text class="ai-note" x="40" y="626">{c.bench.note}</text>
+      </g>
+    </g>
+  </svg>
 </section>
 
 <script>
-  import { moves, colour } from "../../scripts/talk/moves";
+  import { moves } from "../../scripts/talk/moves";
   import { registerHook, unit } from "../../scripts/talk/presenter";
 
-  // Bar lengths are percentages in data-width, set through the CSSOM (the CSP forbids style="").
-  let sized = false;
   registerHook("6", (scene, beatId, beat) => {
-    if (!sized) {
-      for (const bar of scene.querySelectorAll<HTMLElement>(".bar")) bar.style.setProperty("--w", `${bar.dataset.width}%`);
-      sized = true;
-    }
     if (!beat) return;
     const m = moves(beat, unit(scene.closest(".stage")!));
-    const q = (selector: string) => scene.querySelectorAll(selector);
+    const q = (selector: string) => scene.querySelectorAll<SVGElement>(selector);
+    const num = (el: Element, name: string) => Number(el.getAttribute(name));
+    /** A square flies from where it came from (data-from-x/y) to its own place. */
+    const fly = (el: Element, at: number, duration = 0.6) => {
+      beat.from(el, { attr: { x: num(el, "data-from-x"), y: num(el, "data-from-y") }, duration, ease: "power2.inOut" }, at);
+      beat.from(el, { opacity: 0, duration: 0.12, clearProps: "opacity" }, at);
+    };
     switch (beatId) {
       case "6.1":
-        m.rise(q(".ai-name"), 0.2);
-        m.slide(q(".ai-posting"), 0.5, 4);
-        m.rise(q(".ai-posting li"), 1.0, 0.12);
+        // The posting drops in, and the question is asked piece by piece.
+        beat.from(q(".ai-posting"), { y: -240, opacity: 0, duration: 0.8, ease: "bounce.out", clearProps: "opacity,transform" }, 0.2);
+        m.fade(q(".posting-line"), 0.9, 0.4);
+        m.enter(q(".q-piece"), 0.9, 1.2, 0.09);
         break;
-      case "6.2":
-        // Ingestion, step by step from the left, like the pipeline it is.
-        m.slide(q(".ai-row:not(.match) li"), 0.3, -2, 0.18);
+      case "6.2": {
+        // [A]m [I] [Rel]evant? folds into AIRel, the label of the frame that draws around it.
+        beat.fromTo(q(".q-rest"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, clearProps: "opacity,visibility" }, 0);
+        for (const piece of q(".q-key")) {
+          beat.set(piece, { autoAlpha: 1 }, 0);
+          beat.to(piece, { x: num(piece, "data-dx"), y: num(piece, "data-dy"), scale: num(piece, "data-scale"), svgOrigin: `${piece.getAttribute("x")} ${piece.getAttribute("y")}`, duration: 0.8, ease: "power3.inOut" }, 0.15);
+          beat.set(piece, { clearProps: "opacity,visibility,transform" }, 0.96);
+        }
+        m.fade(q(".ai-word"), 0.94, 0.02);
+        m.fade(q(".ai-where"), 1.0, 0.4);
+        m.draw(q(".ai-frame"), 0.4, 0.9);
+        // The CV and the papers break into chunks.
+        m.pop(q(".ai-store > .ai-box, .ai-match > .ai-box"), 0.9, 0.12, 0.9);
+        m.fade(q(".ai-store > text, .ai-match > text"), 1.1, 0.4);
+        m.draw(q(".ai-story .posting-wire, .posting-wire + .wire"), 1.1, 0.4);
+        m.pop(q(".doc-in"), 1.2, 0.12, 0.5);
+        q(".chunk").forEach((chunk, k) => fly(chunk, 1.7 + k * 0.03));
+        // Each requirement crosses over, pulls its evidence and gets its verdict.
+        q(".req").forEach((req, i) => {
+          const at = 3.0 + i * 0.55;
+          const name = req.querySelector(".req-name")!;
+          beat.from(name, { x: num(name, "data-dx"), y: num(name, "data-dy"), duration: 0.6, ease: "power2.inOut", clearProps: "transform" }, at);
+          beat.from(name, { opacity: 0, duration: 0.12, clearProps: "opacity" }, at);
+          req.querySelectorAll(".evidence").forEach((piece, k) => fly(piece, at + 0.5 + k * 0.1, 0.5));
+          m.pop(req.querySelector(".verdict"), at + 1.05, 0, 0.5);
+        });
         break;
-      case "6.3":
-        m.slide(q(".ai-row.match li"), 0.1, -2, 0.18);
-        m.rise(q(".ai-verdicts li"), 0.8, 0.15);
-        m.pop(q(".ai-verdicts .verdict"), 1.3, 0.15, 0.5);
+      }
+      case "6.3": {
+        m.draw(q(".ai-cv > .wire"), 0.1, 0.3);
+        m.pop(q(".ai-cv > .ai-box, .tier"), 0.2, 0.1, 0.9);
+        m.fade(q(".ai-cv > text"), 0.5, 0.4);
+        m.fade(q(".dead-wire"), 2.0, 0.1);
+        const live = q(".live-wire")[0];
+        const [first, second, third] = q(".line-text");
+        const cites = q(".cite");
+        if (!live || !third) break;
+        /** The line is written from its share `from` to `to`. */
+        const write = (line: Element, from: number, to: number, at: number, duration: number) => {
+          const clip = (share: number) => `inset(-20% ${(1 - share) * 100}% -20% 0%)`;
+          beat.fromTo(line, { clipPath: clip(from) }, { clipPath: clip(to), duration, ease: "none", immediateRender: from === 0, ...(to === 1 ? { clearProps: "clipPath" } : {}) }, at);
+        };
+        // Gemini writes the first line and half of the second.
+        const rest = live.getAttribute("d")!;
+        beat.set(live, { attr: { d: live.dataset.first ?? rest } }, 0);
+        m.fade(live, 0.7, 0.3);
+        write(first, 0, 1, 1.0, 0.7);
+        m.pop(cites[0], 1.65, 0, 0.5);
+        write(second, 0, 0.5, 1.8, 0.4);
+        // It fails; the wire swings to the own GPU, and the writing goes on where it stopped.
+        const [down, up] = [q(".tier.down"), q(".tier.up")];
+        beat.from(q(".tier.down rect"), { stroke: "#d2a8ff", duration: 0.15, clearProps: "stroke" }, 2.2);
+        beat.from(q(".tier.down text"), { fill: "#e6edf3", duration: 0.15, clearProps: "fill" }, 2.2);
+        m.fade(q(".tier.down .tier-state"), 2.2, 0.15);
+        beat.from(down, { x: 14, duration: 0.6, ease: "elastic.out(1.4, 0.15)", immediateRender: false, clearProps: "transform" }, 2.2);
+        beat.to(live, { attr: { d: rest }, duration: 0.6, ease: "back.inOut(1.4)" }, 2.7);
+        beat.from(q(".tier.up rect"), { stroke: "#8b949e", duration: 0.3, clearProps: "stroke" }, 3.25);
+        m.fade(q(".tier.up .tier-state"), 3.25, 0.3);
+        beat.from(up, { scale: 1.06, transformOrigin: "50% 50%", duration: 0.4, immediateRender: false, clearProps: "transform" }, 3.25);
+        m.fade(q(".token"), 3.4, 0.3);
+        write(second, 0.5, 1, 3.5, 0.4);
+        m.pop(cites[1], 3.85, 0, 0.5);
+        write(third, 0, 1, 4.0, 0.6);
+        // The check finds no source for the last line: it is struck and sinks back.
+        m.pop(cites[2], 4.7, 0, 0.5);
+        m.draw(q(".strike"), 4.9, 0.5);
+        beat.from(third, { fill: "#e6edf3", duration: 0.4, clearProps: "fill" }, 5.3);
         break;
+      }
       case "6.4": {
-        // Each line with its source; the unsupported one is struck through, then dims.
-        m.rise(q(".ai-ground li"), 0.2, 0.15);
-        const struck = scene.querySelector(".ai-ground .struck .line-text");
-        if (struck) {
-          beat.fromTo(struck, { "--strike": 0 }, { "--strike": 1, duration: 0.9, ease: "power2.inOut", clearProps: "--strike" }, 1.1);
-          beat.from(struck, { color: colour("--t-ink"), duration: 0.6, clearProps: "color" }, 2.0);
+        // Zoom into the own GPU: its box grows into the whole figure.
+        const zoom = q(".zoom")[0];
+        const clock = q(".clock")[0];
+        if (!zoom || !clock) break;
+        const [x, y, width, height] = zoom.dataset.from!.split(" ").map(Number);
+        m.leave(q(".ai-story"), 0);
+        beat.from(zoom, { attr: { x, y, width, height }, duration: 0.8, ease: "power3.inOut" }, 0.1);
+        m.fade(q(".race-body > text:not(.race-result, .ai-note)"), 0.8, 0.4);
+        m.pop(q(".slot-at-once"), 0.9, 0.04, 0.4);
+        // The race: all lanes start together, a quarter second for each minute the run took.
+        const START = 1.6;
+        const seconds = (minutes: number) => minutes * 0.25;
+        const longest = Math.max(...[...q(".race-lane")].map((lane) => num(lane, "data-total")));
+        beat.fromTo(clock, { x: 0, opacity: 1 }, { x: Number(clock.dataset.w), duration: seconds(longest), ease: "none", immediateRender: false }, START);
+        beat.to(clock, { opacity: 0, duration: 0.3, clearProps: "opacity,transform" }, START + seconds(longest));
+        for (const lane of q(".race-lane")) {
+          const duration = seconds(num(lane, "data-total"));
+          beat.from(lane.querySelectorAll(".lane-bar"), { scaleX: 0, transformOrigin: "0% 50%", duration, ease: "none", clearProps: "transform" }, START);
+          m.pop(lane.querySelectorAll(".lane-value"), START + duration, 0, 0.5);
         }
+        m.enter(q(".race-result"), START + seconds(longest) + 0.4, 1, 0.25);
+        m.fade(q(".race-body > .ai-note"), START + seconds(longest) + 0.9);
         break;
       }
-      case "6.5": {
-        // The primary tier fails (a shake), the arrow draws, the fallback takes over.
-        const down = scene.querySelector(".tier.down");
-        m.rise(down, 0.1);
-        if (down) {
-          beat.fromTo(down, { x: -8 }, { x: 8, duration: 0.08, repeat: 5, yoyo: true, ease: "sine.inOut" }, 0.8);
-          beat.set(down, { clearProps: "transform,translate,rotate,scale" }, 1.3);
-        }
-        m.draw(q(".failover-arrow path"), 1.3, 0.7);
-        m.pop(q(".tier.up"), 1.8, 0, 0.7);
-        break;
-      }
-      case "6.6": {
-        // The runs light in their order, then the bars grow and their numbers count up.
-        m.rise(q(".bench-label"), 0.1);
-        const boxes = q(".run-box");
-        if (boxes.length)
-          beat.fromTo(boxes, { backgroundColor: "rgba(0, 0, 0, 0)", color: colour("--t-bench") }, { backgroundColor: colour("--t-bench"), color: colour("--t-bg"), duration: 0.4, stagger: 0.22, ease: "power1.out", clearProps: "backgroundColor,color" }, 0.4);
-        const start = 0.4 + boxes.length * 0.22;
-        // The rows show with their bars, so no number sits at zero while the runs light.
-        m.fade(q(".bench-row > p:not(.saved), .bench-bar"), start - 0.3, 0.4);
-        beat.from(q(".bar"), { width: 0, duration: 1.0, stagger: 0.12, ease: "power3.out", clearProps: "width" }, start);
-        m.count(q(".bench-bar b"), start, 1.0, 0.12);
-        m.rise(q(".bench-row > .saved, .bench-note"), start + 1.0, 0.2);
-        break;
-      }
-      case "6.7":
-        m.pop(q(".ai-cluster rect"), 0.2, 0.3, 0.7);
-        m.fade(q(".ai-cluster text"), 0.5);
-        m.draw(q(".ai-cluster .tunnel"), 0.8, 0.8);
-        m.fade(q(".ai-cluster .packet"), 1.5);
-        m.rise(q(".ai-sites li"), 1.3, 0.15);
-        break;
     }
   });
 </script>

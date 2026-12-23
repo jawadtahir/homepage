@@ -120,18 +120,22 @@ export interface ChallengerContent {
 /** Scene 6: AIRel. The benchmark is from the draft post "Every Megabyte Counts" (2 runs per setting). */
 export interface AirelContent {
   headings: { beat: string; text: string }[];
+  /** 6.1: the question; its bracketed letters fold into the frame's label. */
   name: string;
-  posting: { title: string; lines: string[] };
-  ingest: string[];
-  match: string[];
-  requirements: { name: string; verdict: "met" | "partial" | "not met" }[];
-  verdicts: string[];
+  /** Where AIRel runs, after its name on the frame. */
+  where: string;
+  posting: { label: string; title: string };
+  /** The posting's requirements, each with how many pieces of evidence it finds. */
+  requirements: { name: string; verdict: "met" | "partial" | "not met"; evidence: number }[];
+  /** The two documents that are broken into chunks. */
+  sources: [string, string];
+  store: { title: string; tool: string; note: string };
+  match: { title: string; steps: string };
+  writer: { title: string; rule: string; dropped: string };
   grounding: { text: string; cites?: string; supported: boolean }[];
-  failover: [string, string];
-  bench: { label: string; setting: string; order: number[]; total_min: number[]; saved: string; wait_s: number[]; note: string; tradeoff: string };
-  cluster: string[];
-  /** 6.7: the cluster's public sites, each a small label and its hostname (shown, not linked). */
-  sites: { label: string; host: string }[];
+  /** 6.3: the tier that fails, then the one that takes over. */
+  failover: { name: string; state: string }[];
+  bench: { label: string; setting: string; total_label: string; wait_label: string; total_min: number[]; saved: string; wait_s: number[]; cost: string; note: string };
 }
 
 /** Scene 7: the close. The four threads join; QR codes to the owner's public pages. No e-mail. */

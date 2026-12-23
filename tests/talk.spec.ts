@@ -40,7 +40,7 @@ test("litThreads uses the beat's threads, else the scene's", () => {
 
 test("the real talk has the agreed scenes and beats", () => {
   expect(talk.scenes.map((s) => s.id)).toEqual(["0", "1", "2", "3", "4", "5", "6", "7"]);
-  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 8, 10, 5, 11, 7, 1]);
+  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 8, 10, 5, 11, 4, 1]);
   expect(beatIds(talk.scenes)).toContain("3.5b");
   expect(talk.threads.map((t) => t.label)).toEqual(["distributed systems", "performance benchmarking", "cloud-native systems", "GenAI / ML"]);
 });
@@ -48,7 +48,7 @@ test("the real talk has the agreed scenes and beats", () => {
 test("each scene lights the threads the owner chose", () => {
   const all = ["ds", "bench", "cloud", "ai"];
   const lit = (id: string) => litThreads(talk.scenes, id);
-  expect(["1.1", "1.7", "2.1a", "6.1", "6.6", "7.1"].map(lit)).toEqual(Array(6).fill(all));
+  expect(["1.1", "1.7", "2.1a", "6.1", "6.4", "7.1"].map(lit)).toEqual(Array(6).fill(all));
   for (const id of ["1.2", "1.3", "3.1", "5.1"]) expect(lit(id), id).toEqual(["ds", "bench", "cloud"]);
   expect(lit("1.4")).toEqual(["ds", "bench"]);
   expect(lit("1.5")).toEqual(["ds", "ai"]);
@@ -170,20 +170,14 @@ test("Challenger numbers are the deck's", () => {
 
 test("AIRel's benchmark numbers are the draft's", () => {
   const content = sceneContent<AirelContent>("6");
-  expect(content.bench.order).toEqual([1, 2, 3, 4, 4, 3, 2, 1]);
   expect(content.bench.total_min).toEqual([17.6, 15.4, 14.9, 14.0]);
   expect(content.bench.wait_s).toEqual([11, 18, 25, 31]);
-  expect(content.bench.saved).toBe("−21 %");
+  expect(content.bench.saved).toBe("−21 % total time");
+  expect(content.bench.note).toContain("run order 1-2-3-4-4-3-2-1");
   expect(content.bench.note).toContain("two runs per setting, ≤ 43 s apart");
   expect(content.bench.label).toBe("the GPU behind AIRel's local tier");
-  expect(content.verdicts).toEqual(["met", "partial", "not met"]);
+  expect(content.requirements.map((r) => r.verdict)).toEqual(["met", "met", "partial", "not met"]);
   expect(content.grounding.filter((line) => !line.supported)).toHaveLength(1);
-  // 6.7: the cluster's public sites (public only; staging is behind the VPN).
-  expect(content.sites).toEqual([
-    { label: "homepage", host: "jawadtahir.de" },
-    { label: "blog", host: "blog.jawadtahir.de" },
-    { label: "AIRel", host: "airel.jawadtahir.de" },
-  ]);
 });
 
 test("the close links to GitHub, Scholar and the homepage, and the talk names no e-mail", () => {

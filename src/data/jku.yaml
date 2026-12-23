@@ -298,51 +298,46 @@ scenes:
       - { id: "6.2" }
       - { id: "6.3" }
       - { id: "6.4" }
-      - { id: "6.5" }
-      - { id: "6.6" }
-      - { id: "6.7" }
-    # Where I am heading: GenAI. Static only, no switch to the live site. The benchmark (6.6) is
+    # Where I am heading: GenAI. Static only, no switch to the live site. The benchmark (6.4) is
     # from drafts/local-llm-benchmark-post.md: summarising 68 code files, two runs per setting.
     content:
       headings:
         - { beat: "6.1", text: "Where I'm heading: GenAI" }
-        - { beat: "6.2", text: Ingestion }
-        - { beat: "6.3", text: Matching }
-        - { beat: "6.4", text: Grounding }
-        - { beat: "6.5", text: Failover }
-        - { beat: "6.6", text: Benchmarking the local tier }
-        - { beat: "6.7", text: Self-hosted Kubernetes }
+        - { beat: "6.2", text: "Matching: every verdict has its evidence" }
+        - { beat: "6.3", text: "Writing: every line has its source" }
+        - { beat: "6.4", text: Benchmarking my own GPU }
       name: "[A]m [I] [Rel]evant?"
-      posting:
-        title: Postdoc, stream processing
-        lines: [requirement A, requirement B, requirement C]
-      ingest: [CV and papers, chunks, embeddings, Qdrant]
-      match: [posting, hybrid search (dense + BM25), rerank, LLM matcher]
+      # The frame's label, after "AIRel": self-hosting in half a line.
+      where: on my own Kubernetes cluster
+      posting: { label: job posting, title: Postdoc }
+      # The last two stay generic: the slide does not point at gaps in a real application.
       requirements:
-        - { name: requirement A, verdict: met }
-        - { name: requirement B, verdict: partial }
-        - { name: requirement C, verdict: not met }
-      verdicts: [met, partial, not met]
+        - { name: stream processing, verdict: met, evidence: 3 }
+        - { name: benchmarking, verdict: met, evidence: 2 }
+        - { name: requirement C, verdict: partial, evidence: 1 }
+        - { name: requirement D, verdict: not met, evidence: 0 }
+      sources: [CV, papers]
+      store: { title: what I have done, tool: Qdrant, note: "chunks + embeddings" }
+      match: { title: match, steps: "hybrid search → rerank → LLM" }
+      writer: { title: the CV it writes, rule: every line cited, dropped: no source }
       grounding:
         - { text: Built a benchmark for stream processors, cites: "[E2]", supported: true }
         - { text: "Co-chaired the ACM DEBS Grand Challenge", cites: "[P4]", supported: true }
         - { text: "Led the company's ML platform", supported: false }
-      failover: [Gemini outage, Ollama on own GPU]
+      # The tier that fails, then the one that takes over.
+      failover:
+        - { name: Gemini, state: outage }
+        - { name: my own GPU, state: "Ollama takes over" }
       bench:
         label: "the GPU behind AIRel's local tier"
         setting: requests at once
-        order: [1, 2, 3, 4, 4, 3, 2, 1]
+        total_label: 68 code files summarised
+        wait_label: median wait per file
         total_min: [17.6, 15.4, 14.9, 14.0]
-        saved: "−21 %"
+        saved: "−21 % total time"
         wait_s: [11, 18, 25, 31]
+        cost: but a longer wait
         note: "run order 1-2-3-4-4-3-2-1, so drift hits every setting alike; two runs per setting, ≤ 43 s apart"
-        tradeoff: throughput vs latency
-      cluster: [cloud edge, home GPU workers]
-      # 6.7: the public sites this cluster serves (staging is VPN-only, so it is left out).
-      sites:
-        - { label: homepage, host: jawadtahir.de }
-        - { label: blog, host: blog.jawadtahir.de }
-        - { label: AIRel, host: airel.jawadtahir.de }
 
   - id: "7"
     title: Thank you
