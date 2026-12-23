@@ -56,7 +56,7 @@ test("each scene lights the threads the owner chose", () => {
 });
 
 test("the title's subtitle and threads", () => {
-  expect(sceneContent<{ subtitle: string }>("0").subtitle).toBe("Researcher / Engineer");
+  expect(sceneContent<{ subtitle: string }>("0").subtitle).toBe("Researcher & Software Engineer");
 });
 
 test("journey data is latest first and makes no ranking claim", () => {

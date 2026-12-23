@@ -188,7 +188,7 @@ test("every beat lands in a built scene of its own", async ({ page }) => {
 test("the title types the name and subtitle, then four threads", async ({ page }) => {
   await openAt(page, "0.1");
   await expect(page.locator(".scene[data-active] h1")).toHaveText("Dr. Jawad Tahir");
-  await expect(page.locator(".scene[data-active]").getByText("Researcher / Engineer")).toBeVisible();
+  await expect(page.locator(".scene[data-active]").getByText("Researcher & Software Engineer")).toBeVisible();
   await expect(page.locator(".strip")).toBeHidden();
   await openAt(page, "0.2");
   for (const label of ["distributed systems", "performance benchmarking", "cloud-native systems", "GenAI / ML"]) {

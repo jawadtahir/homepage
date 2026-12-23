@@ -19,7 +19,7 @@ scenes:
     beats: [{ id: "0.1" }, { id: "0.2" }]
     content:
       name: Dr. Jawad Tahir
-      subtitle: Researcher / Engineer
+      subtitle: "Researcher & Software Engineer"
 
   - id: "1"
     title: Journey
