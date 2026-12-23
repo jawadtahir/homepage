@@ -247,6 +247,10 @@ scenes:
         # 5.5 and 5.6 build one screen: the finish times, then what it brought below them.
         - { beat: "5.5", text: Finish time and what it brought }
       intro: "Teams worldwide build stream processing solutions; Challenger benchmarks them."
+      # 5.1: Challenger in Munich. The teams' places only illustrate "worldwide": they are not a
+      # list of real teams, so the slide does not name them.
+      hub: { name: Challenger, at: [48.14, 11.58] }
+      teams: [[47, -120], [40, -84], [20, -101], [-15, -48], [62, 26], [-1, 37], [-29, 25], [22, 78], [35, 104], [36, 138], [15, 101], [-33, 148]]
       slots: [API, storage, solutions run here]
       participants: participants
       old:

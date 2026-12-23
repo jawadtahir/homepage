@@ -88,6 +88,10 @@ export interface Pain {
 export interface ChallengerContent {
   headings: { beat: string; text: string }[];
   intro: string;
+  /** 5.1: where Challenger is on the world map, as [lat, lon]. */
+  hub: { name: string; at: [number, number] };
+  /** 5.1: places of teams, as [lat, lon]; an illustration, never named on the slide. */
+  teams: [number, number][];
   /** What each part of the platform is: the API, the storage, where solutions run. */
   slots: string[];
   /** The label of the people outside the platform. */

@@ -1,16 +1,21 @@
 /**
- * The Journey's flight map: the dotted land (src/data/flight-map.json, made by
- * scripts/make-flight-map.mjs) and the projection the cities and legs are placed with.
+ * The site's dotted maps (made by scripts/make-flight-map.mjs) and the projections places are put
+ * on them with: the Journey's flight map (src/data/flight-map.json) and the whole world
+ * (src/data/world-map.json, the talk's 5.1).
  */
 import map from "../data/flight-map.json";
+import worldMap from "../data/world-map.json";
+
+/** A place's position on a map, in SVG units (equirectangular, the same frame as the dots). */
+const projection =
+  ({ frame, scale }: Pick<typeof map, "frame" | "scale">) =>
+  (lat: number, lon: number): [number, number] => [(lon - frame.west) * scale, (frame.north - lat) * scale];
 
 export const mapSize = { width: map.width, height: map.height };
 export const land = map.land;
+export const project = projection(map);
 
-/** A place's position on the map, in SVG units (equirectangular, the same frame as the dots). */
-export function project(lat: number, lon: number): [number, number] {
-  return [(lon - map.frame.west) * map.scale, (map.frame.north - lat) * map.scale];
-}
+export const world = { ...worldMap, project: projection(worldMap) };
 
 /** A flight leg: a curve from a to b that rises with its length, like a route on an airline map. */
 export function arc([x1, y1]: [number, number], [x2, y2]: [number, number]): string {

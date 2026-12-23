@@ -1175,33 +1175,55 @@ h2[data-now],
   stroke: var(--t-line);
   stroke-width: 2.5;
 }
-.ch-scene .core {
-  fill: var(--t-panel);
-  stroke: var(--t-bench);
-  stroke-width: 3;
-  filter: drop-shadow(0 0 8px rgb(88 166 255 / 0.5));
-}
-.ch-scene .core-label,
-.ch-scene .part {
-  fill: var(--t-ink);
-  font: 26px var(--t-mono);
-  text-anchor: middle;
-}
 .ch-intro p {
   margin: 0 0 calc(1.6 * var(--u));
   font-size: calc(2 * var(--u));
   max-width: calc(70 * var(--u));
 }
-.ch-intro svg {
-  width: 62%;
+/* 5.1: the world, its teams and Challenger in Munich. */
+.world-map .land {
+  fill: none;
+  stroke: #263041;
+  stroke-width: 6;
+  stroke-linecap: round;
 }
-.ch-intro .team circle:not(.packet) {
-  fill: var(--t-panel);
+.world-arc {
+  fill: none;
   stroke: var(--t-stream);
-  stroke-width: 2.5;
+  stroke-width: 2;
+  stroke-opacity: 0.45;
 }
-.ch-intro .packet {
+.world-team,
+.world-map .packet {
   fill: var(--t-stream);
+}
+.world-team {
+  stroke: var(--t-bg);
+  stroke-width: 3;
+}
+.hub {
+  fill: var(--t-bench);
+  stroke: var(--t-bg);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 10px var(--t-bench));
+}
+.hub-ping {
+  fill: none;
+  stroke: var(--t-bench);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 1.8s ease-out infinite;
+}
+.hub-label {
+  fill: var(--t-ink);
+  font: 600 32px var(--t-mono);
+  text-anchor: middle;
+  /* Keeps the name readable over the land and the arcs. */
+  paint-order: stroke;
+  stroke: var(--t-bg);
+  stroke-width: 8;
+  stroke-linejoin: round;
 }
 .ch-arch svg {
   margin-top: calc(0.4 * var(--u));

@@ -721,6 +721,47 @@ const within = (inner: Box, outer: Box) =>
   inner.x >= outer.x - 1 && inner.y >= outer.y - 1 && inner.x + inner.width <= outer.x + outer.width + 1 && inner.y + inner.height <= outer.y + outer.height + 1;
 const meet = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+for (const [width, height] of [[1280, 720], [1920, 1080]]) {
+  test(`5.1: teams around the world send to Challenger in Munich, at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openAt(page, "5.1");
+    const map = challenger(page).locator(".world-map");
+    const frame = (await map.boundingBox())!;
+    expect(within(frame, { x: 0, y: 0, width, height }), "the map fits the screen").toBe(true);
+    await expect(map.locator(".hub-label")).toHaveText("Challenger");
+    // Where the dots sit on the map's equirectangular frame, read back as degrees.
+    const [west, north, scale] = (await map.getAttribute("data-frame"))!.split(" ").map(Number);
+    const place = (el: Element) => [Number(el.getAttribute("cx")), Number(el.getAttribute("cy"))];
+    const degrees = ([x, y]: number[]) => ({ lat: north - y / scale, lon: west + x / scale });
+    const hub = degrees(await map.locator(".hub").evaluate(place));
+    expect(hub.lat).toBeCloseTo(48.1, 0);
+    expect(hub.lon).toBeCloseTo(11.6, 0);
+    const teams = (await Promise.all((await map.locator(".world-team").all()).map((team) => team.evaluate(place)))).map(degrees);
+    expect(teams).toHaveLength(12);
+    const parts: Record<string, (t: { lat: number; lon: number }) => boolean> = {
+      "North America": (t) => t.lon < -50 && t.lat > 15,
+      "South America": (t) => t.lon < -30 && t.lat < 12,
+      Africa: (t) => t.lon > -20 && t.lon < 52 && t.lat < 35,
+      Asia: (t) => t.lon > 60 && t.lat > 0,
+      Australia: (t) => t.lon > 110 && t.lat < -10,
+    };
+    for (const [part, holds] of Object.entries(parts)) expect(teams.some(holds), part).toBe(true);
+    // Every team's arc ends at Challenger; no team is named.
+    await expect(map.locator(".world-arc")).toHaveCount(12);
+    const [hx, hy] = await map.locator(".hub").evaluate(place);
+    for (const arc of await map.locator(".world-arc").all()) {
+      const end = await arc.evaluate((path: SVGPathElement) => {
+        const { x, y } = path.getPointAtLength(path.getTotalLength());
+        return { x, y };
+      });
+      expect(Math.hypot(end.x - hx, end.y - hy)).toBeLessThan(1);
+    }
+    await expect(map.locator("text")).toHaveCount(1);
+    const label = (await map.locator(".hub-label").boundingBox())!;
+    for (const team of await map.locator(".world-team").all()) expect(meet((await team.boundingBox())!, label), "a team under the label").toBe(false);
+  });
+}
+
 test("5.2a: Challenger is the frame around its API, storage and our infrastructure, where we create the VMs", async ({ page }) => {
   await openAt(page, "5.2a");
   const scene = challenger(page);

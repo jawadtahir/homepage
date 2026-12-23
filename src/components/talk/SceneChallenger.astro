@@ -1,6 +1,7 @@
 ---
 /**
- * Scene 5, Challenger 2.0 (DEBS '24): the Grand Challenge (5.1). Challenger is one frame around its
+ * Scene 5, Challenger 2.0 (DEBS '24): the Grand Challenge, teams around the world sending to
+ * Challenger in Munich (5.1). Challenger is one frame around its
  * API, its storage and our infrastructure, where we create a VM per team; a team's solution calls
  * the API and each result lands in storage (5.2a). Then one part breaks per press, the others
  * dimmed, each leaving a red tag: developers bounce off gRPC (5.2b), a new field does not fit the
@@ -9,6 +10,7 @@
  * and Chaos Mesh fills the socket and strikes a running solution (5.4). Finish times, VM vs
  * container (5.5), with what it brought rising in a row under them (5.6), one screen.
  */
+import { arc, world } from "../../lib/flight-map";
 import { type ChallengerContent, sceneContent } from "../../lib/talk";
 
 const c = sceneContent<ChallengerContent>("5");
@@ -84,8 +86,12 @@ const CHART = { base: 330, top: 40, groupW: 300, barW: 100 };
 const maxTime = Math.max(...c.finish.flatMap((f) => [f.vm, f.container]));
 const barH = (seconds: number) => (seconds / maxTime) * (CHART.base - CHART.top);
 
-// 5.1: teams around the world, all sending to Challenger.
-const teams = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 2) * 70, y: 40 + i * 52 }));
+// 5.1: teams around the world (an illustration), all sending to Challenger in Munich.
+const hub = world.project(...c.hub.at);
+const teams = c.teams.map((at, i) => {
+  const xy = world.project(...at);
+  return { xy, path: arc(xy, hub), ride: 2.6 + (i % 5) * 0.35 };
+});
 ---
 <section class="scene ch-scene" data-scene="5" aria-label="Challenger 2.0">
   <div class="ch-heads">
@@ -95,16 +101,16 @@ const teams = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 2) * 70, y: 40
   <div class="ch-body">
     <div class="ch-panel ch-intro" data-on="5.1" data-off="5.2a">
       <p>{c.intro}</p>
-      <svg viewBox="0 0 900 400" role="img" aria-label="Teams send their solutions' results to Challenger">
+      <svg class="world-map" viewBox={`0 0 ${world.width} ${world.height}`} data-frame={`${world.frame.west} ${world.frame.north} ${world.scale}`} role="img" aria-label={`World map: teams on every continent send their solutions' results to ${c.hub.name} in Munich`}>
+        <path class="land" d={world.land} />
+        {teams.map((team) => <path class="world-arc" d={team.path} />)}
         {teams.map((team) => (
-          <g class="team">
-            <path class="wire" d={`M${team.x} ${team.y} C 400 ${team.y} 450 200 640 200`} />
-            <circle cx={team.x} cy={team.y} r="12" />
-            <circle class="packet" r="6"><animateMotion dur={`${2.4 + (team.y % 5) * 0.3}s`} repeatCount="indefinite" path={`M${team.x} ${team.y} C 400 ${team.y} 450 200 640 200`} /></circle>
-          </g>
+          <circle class="packet" r="6"><animateMotion dur={`${team.ride}s`} repeatCount="indefinite" path={team.path} /></circle>
         ))}
-        <rect class="core" x="640" y="150" width="240" height="100" rx="12" />
-        <text class="core-label" x="760" y="208">Challenger</text>
+        {teams.map((team) => <circle class="world-team" cx={team.xy[0]} cy={team.xy[1]} r="10" />)}
+        <circle class="hub-ping" cx={hub[0]} cy={hub[1]} r="30" />
+        <circle class="hub" cx={hub[0]} cy={hub[1]} r="13" />
+        <text class="hub-label" x={hub[0]} y={hub[1] + 48}>{c.hub.name}</text>
       </svg>
     </div>
 
@@ -288,12 +294,15 @@ const teams = Array.from({ length: 7 }, (_, i) => ({ x: 60 + (i % 2) * 70, y: 40
     const q = (selector: string) => scene.querySelectorAll(selector);
     switch (beatId) {
       case "5.1":
-        // Teams appear and their results stream in to Challenger.
+        // The world, then Challenger in Munich; teams appear around it, west to east, and their
+        // arcs draw in to Munich, where the packets then keep landing.
         m.rise(q(".ch-intro p"), 0.2);
-        m.pop(q(".ch-intro .team circle:not(.packet)"), 0.5, 0.08, 0.3);
-        m.draw(q(".ch-intro .wire"), 0.7, 1.0, 0.08);
-        m.pop(q(".ch-intro .core"), 1.2, 0, 0.7);
-        m.fade(q(".ch-intro .core-label, .ch-intro .packet"), 1.5);
+        m.fade(q(".world-map .land"), 0.3, 0.9);
+        m.pop(q(".world-map .hub"), 0.9, 0, 0.2);
+        m.fade(q(".world-map .hub-label, .world-map .hub-ping"), 1.2);
+        m.pop(q(".world-team"), 1.5, 0.08, 0.2);
+        m.draw(q(".world-arc"), 1.9, 1.0, 0.08);
+        m.fade(q(".world-map .packet"), 3.6);
         break;
       case "5.2a": {
         // The frame draws, then its parts build inside it.

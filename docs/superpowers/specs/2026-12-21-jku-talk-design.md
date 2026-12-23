@@ -181,7 +181,9 @@ configure → reward. Presenter line: maybe an avenue we could explore together.
 
 ### 5 · Challenger 2.0 (10 beats)
 Source: Tahir, Baili, Svaral et al., DEBS '24. 5.1 ACM DEBS Grand Challenge: teams worldwide build stream
-solutions; Challenger benchmarks them. 5.2a–5.4 are one figure (owner, 2026-12-23; details in
+solutions; Challenger benchmarks them: a dotted map of the whole world (`src/data/world-map.json`), Challenger
+a pulsing pin on Munich, twelve teams on every inhabited continent, their arcs carrying packets to it (owner,
+2026-12-23). The team dots illustrate "worldwide"; they are not real teams, so no place is named. 5.2a–5.4 are one figure (owner, 2026-12-23; details in
 `2026-12-23-jku-challenger-pains-design.md`): Challenger is the frame around its API, its storage and our
 infrastructure; participants stand outside. 5.2a "Challenger": we create one VM per team, each team's
 solution moves into its VM, and one benchmark run plays the paper's call sequence (Fig. 2) between a VM and
