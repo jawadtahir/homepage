@@ -236,35 +236,40 @@ scenes:
     title: Challenger 2.0
     header: "DEBS Grand Challenge: benchmarking Distributed streaming solutions, fairly"
     threads: [ds, bench, cloud]
-    # 5.2a the old platform runs one benchmark; 5.2b each of its parts acts out its pain.
-    beats: [{ id: "5.1" }, { id: "5.2a" }, { id: "5.2b" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
+    # 5.2a the first Challenger runs one benchmark; 5.2b-5.2e one part breaks per press; 5.3 fixes them.
+    beats: [{ id: "5.1" }, { id: "5.2a" }, { id: "5.2b" }, { id: "5.2c" }, { id: "5.2d" }, { id: "5.2e" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
     # Source: Tahir, Baili, Svaral et al., DEBS '24; finish times from the intro deck, slide 6.
     content:
       headings:
         - { beat: "5.1", text: ACM DEBS Grand Challenge }
-        - { beat: "5.2a", text: "The old platform" }
+        - { beat: "5.2a", text: Challenger }
         - { beat: "5.3", text: Challenger 2.0 }
         # 5.5 and 5.6 build one screen: the finish times, then what it brought below them.
         - { beat: "5.5", text: Finish time and what it brought }
       intro: "Teams worldwide build stream processing solutions; Challenger benchmarks them."
-      slots: [API, store, solutions run on]
+      slots: [API, storage, solutions run here]
+      participants: participants
       old:
-        parts: [RPC, PostgreSQL, "participants' own VMs"]
+        # We created the VMs, one per team, all alike; the teams set up their solutions in them.
+        parts: [gRPC, PostgreSQL, "our infrastructure: one VM per team"]
         # 5.2a: one benchmark run, the paper's call sequence (Fig. 2): next-batch, its batch back,
         # then the result, three times.
         calls: [create, start, next-batch, result, end]
-        # 5.2b: the paper's limitations (section 4), each acted out by its part. The VMs were all
-        # alike (that was the point), so the pain is the cap on teams, not uneven hardware.
+        # The paper's limitations (section 4): the red tag on 5.2b-5.2e, and the green one that
+        # replaces it on 5.3 (on 5.4 for fault tolerance).
         pains:
-          api: "> 50 % don't know gRPC"
-          store: schema changes yearly
-          runtime: [VMs cap the teams, manual setup]
-          untested: [fault tolerance, never tested]
+          api: { red: "> 50 % don't know gRPC", green: any HTTP client works }
+          store: { red: schema changes yearly, green: no migrations }
+          runtime:
+            - { red: VMs cap the teams, green: more teams fit }
+            - { red: manual setup, green: deployed from a YAML }
+          faults: { untested: [fault tolerance, never tested], tested: "fault tolerance, tested" }
+        migrations: migrations
         # The paper's example: 50 GB of storage at 10 GB a VM leaves room for five teams.
         capacity: { storage: 50 GB storage, vms: 5, waiting: 2 }
         setup: [ssh, install, configure]
       new:
-        parts: [REST, MongoDB, containers on Kubernetes]
+        parts: [REST, MongoDB, "our infrastructure: containers on Kubernetes"]
         yaml: |
           kind: Job
           image: <team>/solution

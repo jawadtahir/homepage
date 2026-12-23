@@ -714,144 +714,195 @@ test("the callback shows the lab's paper, then Config 2.0's loop", async ({ page
   await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds ai");
 });
 
-test("5.2a: one benchmark run plays its calls under the old platform, and each result lands in PostgreSQL", async ({ page }) => {
-  test.setTimeout(30_000);
+/** Scene 5's old platform and its successor share one figure (5.2a–5.4). */
+const challenger = (page: Page) => page.locator('.scene[data-scene="5"]');
+type Box = { x: number; y: number; width: number; height: number };
+const within = (inner: Box, outer: Box) =>
+  inner.x >= outer.x - 1 && inner.y >= outer.y - 1 && inner.x + inner.width <= outer.x + outer.width + 1 && inner.y + inner.height <= outer.y + outer.height + 1;
+const meet = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+test("5.2a: Challenger is the frame around its API, storage and our infrastructure, where we create the VMs", async ({ page }) => {
+  await openAt(page, "5.2a");
+  const scene = challenger(page);
+  await expect(scene.locator("h2:visible")).toHaveText(["Challenger"]);
+  await expect(scene.locator(".ch-arch .core")).toHaveCount(0);
+  const frame = (await scene.locator(".ch-frame").boundingBox())!;
+  for (const part of ["api", "store", "runtime"]) {
+    expect(within((await scene.locator(`.ch-part[data-part="${part}"] .part-box`).boundingBox())!, frame), part).toBe(true);
+  }
+  await expect(scene.getByText("our infrastructure: one VM per team")).toBeVisible();
+  await expect(scene.getByText(/own VMs/)).toHaveCount(0);
+  // One VM per team, inside our infrastructure, with the team's solution in it.
+  const runtime = (await scene.locator('.ch-part[data-part="runtime"] .part-box').boundingBox())!;
+  await expect(scene.locator(".vm-block")).toHaveCount(5);
+  await expect(scene.locator(".vm-team")).toHaveCount(5);
+  for (const vm of await scene.locator(".ch-arch .vm").all()) expect(within((await vm.boundingBox())!, runtime)).toBe(true);
+});
+
+test("5.2a: one benchmark run plays its calls between a VM and the API, and each result lands in storage", async ({ page }) => {
+  test.setTimeout(40_000);
   await openAt(page, "5.1");
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(500);
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2a");
-  type Frame = { dots: { x: number; y: number }[]; rows: number; call: string; overLabel: number };
+  type Frame = { ys: number[]; rows: number; call: string; overLabel: number };
   const frames = await page.evaluate(
     () =>
       new Promise<Frame[]>((resolve) => {
         const out: Frame[] = [];
-        const until = performance.now() + 9000;
+        const until = performance.now() + 14000;
         const shown = (el: Element) => getComputedStyle(el).visibility !== "hidden" && Number(getComputedStyle(el).opacity) > 0.5;
         const tick = () => {
           const arch = document.querySelector(".ch-arch")!;
-          const dots = [...arch.querySelectorAll(".call")].filter(shown).map((d) => {
-            const r = d.getBoundingClientRect();
-            return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+          const dots = [...arch.querySelectorAll(".call")].filter(shown).map((d) => d.getBoundingClientRect());
+          const labels = [...arch.querySelectorAll(".part, .slot-name, .frame-label, .call-name")].filter(shown).map((t) => t.getBoundingClientRect());
+          out.push({
+            ys: dots.map((r) => r.y + r.height / 2),
+            rows: [...arch.querySelectorAll(".db-row")].filter(shown).length,
+            call: [...arch.querySelectorAll(".call-name")].filter(shown).map((t) => t.textContent).join(","),
+            overLabel: dots.filter((r) => labels.some((l) => r.left < l.right && l.left < r.right && r.top < l.bottom && l.top < r.bottom)).length,
           });
-          const rows = [...arch.querySelectorAll(".db-row")].filter(shown).length;
-          const call = [...arch.querySelectorAll(".call-name")].filter(shown).map((t) => t.textContent).join(",");
-          // How many visible dots overlap a label (a part, a slot name or Challenger's).
-          const labels = [...arch.querySelectorAll(".part, .slot-name, .core-label")].filter(shown).map((t) => t.getBoundingClientRect());
-          const overLabel = [...arch.querySelectorAll(".call")].filter(shown).filter((d) => {
-            const r = d.getBoundingClientRect();
-            return labels.some((l) => r.left < l.right && l.left < r.right && r.top < l.bottom && l.top < r.bottom);
-          }).length;
-          out.push({ dots, rows, call, overLabel });
-          if (performance.now() < until) requestAnimationFrame(tick);
+          // Done once the last call has ridden, or after the limit.
+          const ended = out.some((f) => f.call === "end") && dots.length === 0;
+          if (!ended && performance.now() < until) requestAnimationFrame(tick);
           else resolve(out);
         };
         requestAnimationFrame(tick);
       }),
   );
-  // The calls ride both ways, under the boxes: never over a label.
-  const moving = frames.filter((f) => f.dots.length > 0);
+  const moving = frames.filter((f) => f.ys.length > 0);
   expect(moving.length, "call dots ride").toBeGreaterThan(20);
   expect(Math.max(...frames.map((f) => f.overLabel)), "dots over a label").toBe(0);
-  const xs = moving.map((f) => f.dots[0].x);
-  const steps = xs.slice(1).map((x, i) => x - xs[i]);
-  expect(steps.some((d) => d < -2), "toward Challenger").toBe(true);
-  expect(steps.some((d) => d > 2), "back to the solution").toBe(true);
-  // The calls are named as they go, in the paper's sequence.
+  const steps = moving.slice(1).map((f, i) => f.ys[0] - moving[i].ys[0]);
+  expect(steps.some((d) => d < -1), "up to the API").toBe(true);
+  expect(steps.some((d) => d > 1), "back down to the VM").toBe(true);
   const names = [...new Set(frames.map((f) => f.call).filter(Boolean))];
-  for (const name of ["create", "start", "next-batch", "result", "end"]) expect(names, name).toContain(name);
-  // Each result lands in PostgreSQL: none at first, three at the end.
+  for (const name of ["create", "start", "next-batch", "batch", "result", "end"]) expect(names, name).toContain(name);
   expect(frames[0].rows).toBe(0);
   expect(frames.at(-1)!.rows).toBe(3);
 });
 
-test("5.2b: each part of the old platform acts out its pain, and the tags land under their own parts", async ({ page }) => {
-  test.setTimeout(30_000);
-  await openAt(page, "5.2a");
-  await page.waitForTimeout(500);
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2b");
-  const scene = page.locator('.scene[data-scene="5"]');
-  await expect(scene.locator("h2:visible")).toHaveText(["The old platform"]);
-  // The setup checklists tick while the beat plays: the count of done steps changes.
-  const ticks = await page.evaluate(
-    () =>
-      new Promise<number[]>((resolve) => {
-        const out: number[] = [];
-        const until = performance.now() + 12000;
-        const tick = () => {
-          out.push([...document.querySelectorAll(".ch-arch .tick")].filter((t) => Number(getComputedStyle(t).opacity) > 0.9).length);
-          if (performance.now() < until) requestAnimationFrame(tick);
-          else resolve(out);
-        };
-        requestAnimationFrame(tick);
-      }),
-  );
-  expect(new Set(ticks).size, "the checklists tick").toBeGreaterThan(3);
-  const box = async (sel: string) => (await scene.locator(sel).boundingBox())!;
-  // The tags, each under its own part.
-  const tags: [string, string, string][] = [
-    ["api", "> 50 % don't know gRPC", ".slot-old[data-slot=\"api\"]"],
-    ["store", "schema changes yearly", ".slot-old[data-slot=\"store\"]"],
-    ["runtime", "VMs cap the teams", ".slot-old[data-slot=\"runtime\"]"],
-    ["runtime", "manual setup", ".slot-old[data-slot=\"runtime\"]"],
-  ];
-  const boxes: { x: number; y: number; width: number; height: number }[] = [];
-  for (const [slot, text, under] of tags) {
-    const tag = scene.locator(`.pain[data-slot="${slot}"]`).filter({ hasText: text });
-    await expect(tag, text).toBeVisible();
-    const t = (await tag.boundingBox())!;
-    const s = await box(under);
-    expect(t.y, `${text}: under its part`).toBeGreaterThan(s.y + s.height);
-    expect(t.x, `${text}: within its part`).toBeGreaterThanOrEqual(s.x - 1);
-    expect(t.x + t.width, `${text}: within its part`).toBeLessThanOrEqual(s.x + s.width + 1);
-    boxes.push(t);
+const PAINS = [
+  { beat: "5.2b", part: "api", tags: ["> 50 % don't know gRPC"] },
+  { beat: "5.2c", part: "store", tags: ["schema changes yearly"] },
+  { beat: "5.2d", part: "runtime", tags: ["VMs cap the teams", "manual setup"] },
+  { beat: "5.2e", part: "runtime", tags: [] },
+];
+
+test("5.2b–5.2e: each press breaks one part; its red tag lands in that part and stays, the other parts dim", async ({ page }) => {
+  const scene = challenger(page);
+  for (const [i, { beat, part }] of PAINS.entries()) {
+    await openAt(page, beat);
+    await expect(scene.locator("h2:visible")).toHaveText(["Challenger"]);
+    await expect(scene.locator(".pain:visible")).toHaveText(PAINS.slice(0, i + 1).flatMap((p) => p.tags));
+    for (const { part: tagged, tags } of PAINS.slice(0, i + 1)) {
+      const box = (await scene.locator(`.ch-part[data-part="${tagged}"] .part-box`).boundingBox())!;
+      for (const text of tags) expect(within((await scene.locator(".pain").filter({ hasText: text }).boundingBox())!, box), text).toBe(true);
+    }
+    for (const other of ["api", "store", "runtime"]) {
+      const opacity = await scene.locator(`.ch-part[data-part="${other}"]`).evaluate((el) => Number(getComputedStyle(el).opacity));
+      if (other === part) expect(opacity, `${beat}: ${other}`).toBe(1);
+      else expect(opacity, `${beat}: ${other}`).toBeLessThan(0.6);
+    }
+    if (beat === "5.2e") await expect(scene.locator(".untested")).toContainText("never tested");
+    else await expect(scene.locator(".untested")).toBeHidden();
   }
-  const untested = scene.locator(".untested");
-  await expect(untested).toContainText("never tested");
-  boxes.push((await untested.boundingBox())!);
-  const meets = (a: (typeof boxes)[0], b: (typeof boxes)[0]) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-  for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) expect(meets(boxes[a], boxes[b]), `tags ${a} and ${b} overlap`).toBe(false);
-  // RPC: six of ten developers turn away; four stay.
-  const devs = scene.locator(".dev");
-  await expect(devs).toHaveCount(10);
-  await expect.poll(() => devs.evaluateAll((els) => els.filter((el) => Number(getComputedStyle(el).opacity) > 0.5).length)).toBe(4);
-  // PostgreSQL: this year's new field and the migration scripts.
-  await expect(scene.locator(".schema-col.new")).toBeVisible();
-  await expect(scene.locator(".script")).toHaveCount(3);
-  // VMs: 50 GB in five 10 GB VMs, each with its OS; five teams in, two wait outside.
-  await expect(scene.locator(".vm-block")).toHaveCount(5);
-  await expect(scene.locator(".vm-block .os")).toHaveCount(5);
-  const bar = await box(".storage-bar");
-  for (const team of await scene.locator(".vm-team").all()) {
-    const t = (await team.boundingBox())!;
-    expect(t.x >= bar.x && t.x + t.width <= bar.x + bar.width, "a team sits in a VM").toBe(true);
-  }
-  for (const team of await scene.locator(".waiting").all()) {
-    const t = (await team.boundingBox())!;
-    expect(t.x >= bar.x + bar.width || t.x + t.width <= bar.x, "a waiting team is outside").toBe(true);
-  }
-  await expect(scene.locator(".vm-team")).toHaveCount(5);
-  await expect(scene.locator(".waiting")).toHaveCount(2);
-  // One checklist stalls.
-  await expect(scene.locator(".tick.stalled")).toHaveCount(1);
 });
 
-test("5.4 names the fault injector: Chaos Mesh", async ({ page }) => {
+test("5.2b: six of ten developers stay outside the API", async ({ page }) => {
+  await openAt(page, "5.2b");
+  const scene = challenger(page);
+  const api = (await scene.locator('.ch-part[data-part="api"] .part-box').boundingBox())!;
+  const frame = (await scene.locator(".ch-frame").boundingBox())!;
+  const devs = await Promise.all((await scene.locator(".dev").all()).map(async (dev) => (await dev.boundingBox())!));
+  expect(devs).toHaveLength(10);
+  expect(devs.filter((dev) => within(dev, api))).toHaveLength(4);
+  expect(devs.filter((dev) => dev.x + dev.width < frame.x)).toHaveLength(6);
+});
+
+test("5.2c–5.2d: the new field sticks out of the table; the VMs are full, one setup stalls, two teams wait outside", async ({ page }) => {
+  const scene = challenger(page);
+  await openAt(page, "5.2c");
+  const table = (await scene.locator(".db-table").boundingBox())!;
+  const field = (await scene.locator(".record .new-field").boundingBox())!;
+  expect(field.x).toBeGreaterThanOrEqual(table.x + table.width - 1);
+  await expect(scene.locator(".script")).toHaveCount(3);
+  await openAt(page, "5.2d");
+  await expect(scene.getByText("50 GB storage")).toBeVisible();
+  await expect(scene.locator(".tick.stalled")).toHaveCount(1);
+  const frame = (await scene.locator(".ch-frame").boundingBox())!;
+  await expect(scene.locator(".waiting")).toHaveCount(2);
+  for (const team of await scene.locator(".waiting").all()) {
+    const t = (await team.boundingBox())!;
+    expect(t.x + t.width).toBeLessThan(frame.x);
+  }
+});
+
+const FIXES = ["any HTTP client works", "no migrations", "more teams fit", "deployed from a YAML"];
+
+test("5.3: every part is fixed in place and its tag turns green; fault testing is fixed on 5.4", async ({ page }) => {
+  const scene = challenger(page);
+  await openAt(page, "5.3");
+  await expect(scene.locator("h2:visible")).toHaveText(["Challenger 2.0"]);
+  for (const text of ["REST", "MongoDB", "our infrastructure: containers on Kubernetes"]) await expect(scene.getByText(text, { exact: true })).toBeVisible();
+  await expect(scene.locator(".pain:visible")).toHaveCount(0);
+  await expect(scene.locator(".fixed:visible")).toHaveText(FIXES);
+  await expect(scene.locator(".untested")).toBeVisible();
+  // All ten developers are in, and all seven teams have a container.
+  const api = (await scene.locator('.ch-part[data-part="api"] .part-box').boundingBox())!;
+  const devs = await Promise.all((await scene.locator(".dev-in").all()).map(async (dev) => (await dev.boundingBox())!));
+  expect(devs.filter((dev) => within(dev, api))).toHaveLength(10);
+  await expect(scene.locator(".container-team")).toHaveCount(7);
+  await expect(scene.locator(".waiting").first()).toBeHidden();
+
   await openAt(page, "5.4");
-  const fault = page.locator('.scene[data-scene="5"] .ch-fault');
+  await expect(scene.locator(".untested")).toBeHidden();
+  await expect(scene.locator(".fixed:visible")).toHaveText([...FIXES, "fault tolerance, tested"]);
+  const fault = scene.locator(".ch-fault");
   await expect(fault).toContainText("fault injection");
   await expect(fault.locator(".fault-tool")).toHaveText("Chaos Mesh");
 });
 
-test("Challenger's old platform morphs into the new one, then the finish times", async ({ page }) => {
-  const scene = page.locator('.scene[data-scene="5"]');
+test("5.2–5.4: pressing on mid-animation, and going back, land on the beat's own state", async ({ page }) => {
+  test.setTimeout(40_000);
+  const scene = challenger(page);
   await openAt(page, "5.2a");
-  await expect(scene.getByText("PostgreSQL")).toBeVisible();
-  await openAt(page, "5.3");
-  for (const old of await scene.locator(".ch-old").all()) await expect(old).toHaveAttribute("data-state", "off");
-  for (const part of ["REST", "MongoDB", "containers on Kubernetes"]) await expect(scene.getByText(part, { exact: true })).toBeVisible();
+  await page.waitForTimeout(300);
+  for (const beat of ["5.2b", "5.2c", "5.2d", "5.2e", "5.3"]) {
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".stage")).toHaveAttribute("data-beat", beat);
+    await page.waitForTimeout(250);
+  }
+  // 5.3 plays out: the reds go, the greens come.
+  await expect(scene.locator(".fixed:visible")).toHaveText(FIXES);
+  await expect(scene.locator(".pain:visible")).toHaveCount(0, { timeout: 15_000 });
+  await page.waitForTimeout(3000);
+  const left = await scene.locator(".ch-arch svg *").evaluateAll((els) => els.filter((el) => /opacity|visibility|transform:|stroke/.test(el.getAttribute("style") ?? "")).length);
+  expect(left, "inline styles left over").toBe(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2e");
+  await expect(scene.locator(".fixed:visible")).toHaveCount(0);
+  await expect(scene.locator(".pain:visible")).toHaveCount(4);
+});
+
+for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768]]) {
+  test(`5.2a–5.4 fit at ${width}×${height}, and no two labels overlap`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const beat of ["5.2a", "5.2b", "5.2c", "5.2d", "5.2e", "5.3", "5.4"]) {
+      await openAt(page, beat);
+      const frame = (await challenger(page).locator(".ch-frame").boundingBox())!;
+      expect(within(frame, { x: 0, y: 0, width, height }), beat).toBe(true);
+      const labels = await challenger(page).locator(".ch-arch text:visible").all();
+      const boxes = await Promise.all(labels.map(async (label) => ({ text: await label.textContent(), box: (await label.boundingBox())!, seen: await label.evaluate((el) => Number(getComputedStyle(el).opacity) > 0) })));
+      const seen = boxes.filter((b) => b.seen);
+      for (let a = 0; a < seen.length; a++) for (let b = a + 1; b < seen.length; b++) expect(meet(seen[a].box, seen[b].box), `${beat}: "${seen[a].text}" and "${seen[b].text}"`).toBe(false);
+    }
+  });
+}
+
+test("5.5 follows with the finish times, the 1-core VM slowest", async ({ page }) => {
   await openAt(page, "5.5");
-  const bars = scene.locator(".finish-bar");
+  const bars = challenger(page).locator(".finish-bar");
   await expect(bars).toHaveCount(8);
   const heights = await bars.evaluateAll((els) => els.map((el) => ({ id: `${el.getAttribute("data-kind")}-${el.getAttribute("data-cores")}`, h: el.getBoundingClientRect().height })));
   const tallest = heights.reduce((a, b) => (b.h > a.h ? b : a));

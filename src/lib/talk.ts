@@ -78,21 +78,31 @@ export interface ConfigContent {
   proposal: { venue: string; lines: string[]; agent: string; loop: string[] };
 }
 
+/** A limitation of the first Challenger (the red tag) and what Challenger 2.0 made of it (the green one). */
+export interface Pain {
+  red: string;
+  green: string;
+}
+
 /** Scene 5: Challenger 2.0 (DEBS '24). Finish times from the deck (slide 6), in seconds. */
 export interface ChallengerContent {
   headings: { beat: string; text: string }[];
   intro: string;
-  /** What each slot of the platform is: the API, the store, where solutions run. */
+  /** What each part of the platform is: the API, the storage, where solutions run. */
   slots: string[];
+  /** The label of the people outside the platform. */
+  participants: string;
   old: {
     parts: string[];
     /** 5.2a: the calls of one benchmark run, in order. */
     calls: string[];
-    /** 5.2b: each part's pain; `untested` is what the platform lacked. */
-    pains: { api: string; store: string; runtime: string[]; untested: string[] };
-    /** 5.2b: the VMs' cap: how many fit in the storage, and how many teams wait. */
+    /** 5.2b–5.2e: each part's pain; `faults` is what the platform lacked (fixed on 5.4). */
+    pains: { api: Pain; store: Pain; runtime: Pain[]; faults: { untested: string[]; tested: string } };
+    /** 5.2c: the label of the migration scripts. */
+    migrations: string;
+    /** 5.2d: the VMs' cap: how many fit in the storage, and how many teams wait. */
     capacity: { storage: string; vms: number; waiting: number };
-    /** 5.2b: each VM's manual setup steps. */
+    /** 5.2d: each VM's manual setup steps. */
     setup: string[];
   };
   new: { parts: string[]; yaml: string };

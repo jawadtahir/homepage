@@ -1204,47 +1204,90 @@ h2[data-now],
   fill: var(--t-stream);
 }
 .ch-arch svg {
-  margin-top: calc(1 * var(--u));
+  margin-top: calc(0.4 * var(--u));
 }
-.slot-name {
+.ch-arch text {
+  font-family: var(--t-mono);
+}
+/* Challenger is the frame; its API, storage and infrastructure are the parts inside it. */
+.ch-frame {
+  fill: rgb(88 166 255 / 0.03);
+  stroke: var(--t-bench);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px rgb(88 166 255 / 0.4));
+}
+.frame-label {
+  fill: var(--t-bench);
+  font-size: 24px;
+}
+.outside-label {
   fill: var(--t-muted);
-  font: 22px var(--t-mono);
+  font-size: 18px;
   text-anchor: middle;
 }
-.slot-old {
+.ch-part {
+  transition: opacity var(--t-dur) var(--t-ease);
+}
+/* A pain's part stays bright; the others step back. */
+.stage[data-beat="5.2b"] .ch-part:not([data-part="api"]),
+.stage[data-beat="5.2c"] .ch-part:not([data-part="store"]),
+.stage:is([data-beat="5.2d"], [data-beat="5.2e"]) .ch-part:not([data-part="runtime"]) {
+  opacity: 0.35;
+}
+.part-box {
   fill: var(--t-panel);
   stroke: var(--t-muted);
   stroke-width: 2;
-  stroke-dasharray: 8 6;
 }
-.slot-new {
-  fill: var(--t-panel);
+.part-new {
+  fill: none;
   stroke: var(--t-cloud);
   stroke-width: 3;
   filter: drop-shadow(0 0 8px rgb(63 185 80 / 0.45));
 }
+.ch-arch .part {
+  text-anchor: start;
+}
+.slot-name {
+  fill: var(--t-muted);
+  font-size: 20px;
+  text-anchor: end;
+}
+.tag text {
+  font-size: 19px;
+  text-anchor: middle;
+}
+.tag rect {
+  stroke-width: 2;
+}
 .pain rect {
   fill: rgb(255 123 114 / 0.12);
   stroke: var(--t-stream);
-  stroke-width: 2;
 }
 .pain text {
   fill: var(--t-stream);
-  font: 19px var(--t-mono);
-  text-anchor: middle;
+}
+.fixed rect {
+  fill: rgb(63 185 80 / 0.14);
+  stroke: var(--t-cloud);
+}
+.fixed text {
+  fill: var(--t-cloud);
 }
 /* 5.2a: one benchmark run. The calls show only while they ride (the scene's hook). */
+.ch-arch .wire {
+  stroke: var(--t-muted);
+}
 .ch-arch .lane {
   fill: none;
-  stroke: var(--t-line);
-  stroke-width: 2;
+  stroke: var(--t-muted);
+  stroke-width: 2.5;
   stroke-dasharray: 6 6;
 }
-.ch-arch .call,
-.ch-arch .call-name {
+.ch-arch :is(.call, .call-name, .store-dot, .extra-vm) {
   opacity: 0;
 }
-.ch-arch .call.out {
+.ch-arch :is(.call.out, .store-dot) {
   fill: var(--t-bench);
   filter: drop-shadow(0 0 6px var(--t-bench));
 }
@@ -1254,29 +1297,30 @@ h2[data-now],
 }
 .ch-arch .call-name {
   fill: var(--t-ink);
-  font: 22px var(--t-mono);
+  font-size: 20px;
   text-anchor: middle;
 }
-.ch-arch .db-row {
-  fill: var(--t-bench);
-  opacity: 0.8;
-}
-/* 5.2b: the pains. */
-.ch-arch .dev {
+.ch-arch :is(.dev, .dev-in, .vm-team, .container-team) {
   fill: var(--t-bench);
 }
 .ch-arch .dev.away {
-  opacity: 0;
+  fill: var(--t-stream);
 }
-.ch-arch .schema-cell {
-  fill: var(--t-panel);
-  stroke: var(--t-muted);
-  stroke-width: 1.5;
+.ch-arch .waiting {
+  fill: none;
+  stroke: var(--t-stream);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
 }
-.ch-arch .schema-cell.head {
+/* Storage: the table and the record that does not fit it, then the documents. */
+.ch-arch .cell {
+  fill: rgb(88 166 255 / 0.35);
+}
+.ch-arch .cell.head {
   fill: var(--t-line);
 }
-.ch-arch .schema-col.new .schema-cell {
+.ch-arch .cell.new-field {
+  fill: rgb(255 123 114 / 0.25);
   stroke: var(--t-stream);
   stroke-width: 2;
 }
@@ -1289,18 +1333,27 @@ h2[data-now],
   stroke: var(--t-stream);
   stroke-width: 2;
 }
-.ch-arch .storage-label {
-  fill: var(--t-muted);
-  font: 18px var(--t-mono);
+.ch-arch .scripts text {
+  fill: var(--t-stream);
+  font-size: 17px;
+  text-anchor: middle;
 }
-.ch-arch .storage-bar {
-  fill: none;
+.ch-arch .doc rect {
+  fill: rgb(63 185 80 / 0.06);
+  stroke: var(--t-cloud);
+  stroke-width: 2;
+}
+.ch-arch .doc path {
   stroke: var(--t-muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
+  stroke-width: 5;
+  stroke-linecap: round;
 }
+.ch-arch .doc .new-line {
+  stroke: var(--t-cloud);
+}
+/* Infrastructure: VMs, then containers. */
 .ch-arch .vm {
-  fill: var(--t-panel);
+  fill: var(--t-bg);
   stroke: var(--t-muted);
   stroke-width: 2;
 }
@@ -1308,18 +1361,29 @@ h2[data-now],
   fill: var(--t-line);
 }
 .ch-arch .os-label {
-  fill: var(--t-muted);
-  font: 12px var(--t-mono);
+  fill: var(--t-ink);
+  font-size: 15px;
   text-anchor: middle;
 }
-.ch-arch .vm-team {
-  fill: var(--t-bench);
-}
-.ch-arch .waiting {
+.ch-arch .storage-bar {
   fill: none;
-  stroke: var(--t-muted);
+  stroke: var(--t-stream);
+  stroke-width: 2.5;
+}
+.ch-arch .storage-label {
+  fill: var(--t-stream);
+  font-size: 19px;
+  text-anchor: end;
+}
+.ch-arch .extra-vm {
+  fill: rgb(255 123 114 / 0.1);
+  stroke: var(--t-stream);
   stroke-width: 2;
-  stroke-dasharray: 3 3;
+  stroke-dasharray: 6 4;
+}
+.ch-arch .step text {
+  fill: var(--t-muted);
+  font-size: 15px;
 }
 .ch-arch .tick {
   fill: var(--t-cloud);
@@ -1332,6 +1396,26 @@ h2[data-now],
 @keyframes stall {
   50% { opacity: 0.2; }
 }
+.ch-arch .container {
+  fill: rgb(63 185 80 / 0.1);
+  stroke: var(--t-cloud);
+  stroke-width: 2;
+}
+.ch-arch .container.free {
+  fill: none;
+  stroke-dasharray: 5 5;
+  stroke-opacity: 0.6;
+}
+.ch-arch .job rect {
+  fill: var(--t-bg);
+  stroke: var(--t-cloud);
+  stroke-width: 1.5;
+}
+.ch-arch .job text {
+  fill: var(--t-ink);
+  font-size: 19px;
+}
+/* Fault tolerance: the empty socket, then Chaos Mesh in it. */
 .ch-arch .untested rect {
   fill: none;
   stroke: var(--t-stream);
@@ -1340,20 +1424,26 @@ h2[data-now],
 }
 .ch-arch .untested text {
   fill: var(--t-stream);
-  font: 20px var(--t-mono);
+  font-size: 20px;
   text-anchor: middle;
+}
+.ch-fault .plug rect {
+  fill: rgb(63 185 80 / 0.1);
+  stroke: var(--t-cloud);
+  stroke-width: 3;
+}
+.ch-fault text {
+  fill: var(--t-ink);
+  font-size: 22px;
+  text-anchor: middle;
+}
+.ch-arch .ch-fault .fault-tool {
+  fill: var(--t-muted);
+  font-size: 19px;
 }
 .ch-fault .bolt {
   fill: var(--t-stream);
-  filter: drop-shadow(0 0 8px var(--t-stream));
-}
-.ch-fault text {
-  fill: var(--t-stream);
-  font: 24px var(--t-mono);
-}
-.ch-fault .fault-tool {
-  fill: var(--t-muted);
-  font-size: 20px;
+  filter: drop-shadow(0 0 6px var(--t-stream));
 }
 .ch-fault .hit {
   fill: none;
@@ -1367,19 +1457,7 @@ h2[data-now],
 }
 @keyframes hit {
   0% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.08); }
-}
-.ch-yaml {
-  position: absolute;
-  right: 0;
-  bottom: calc(2 * var(--u));
-  margin: 0;
-  padding: calc(1.4 * var(--u)) calc(1.8 * var(--u));
-  border: 1px solid var(--t-cloud);
-  border-radius: calc(0.6 * var(--u));
-  background: var(--t-panel);
-  font: calc(1.4 * var(--u))/1.5 var(--t-mono);
-  color: var(--t-ink);
+  100% { opacity: 0; transform: scale(1.2); }
 }
 /* 5.5–5.6, one screen: the outcomes' row right under the chart, which shrinks only if the
    screen is too short for both. */
