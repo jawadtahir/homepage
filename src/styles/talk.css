@@ -984,12 +984,12 @@ h2[data-now],
   white-space: nowrap;
 }
 
-/* ---- scene 4: config 2.0 callback ---------------------------------------------------- */
+/* ---- scene 4: config 2.0 callback, on one tuning landscape ------------------------------- */
 
 .cfg-scene {
   display: grid;
-  grid-template-rows: auto 1fr;
-  gap: calc(1.6 * var(--u));
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: calc(1.2 * var(--u));
 }
 .cfg-heads {
   display: grid;
@@ -999,140 +999,158 @@ h2[data-now],
   margin: 0;
 }
 .cfg-body {
-  position: relative;
   display: grid;
-  grid-template-columns: 0.9fr 1.3fr;
+  /* The map keeps its size on a wider screen, where its height would not fit; the text spreads. */
+  grid-template-columns: minmax(0, 1fr) calc(48 * var(--u));
   gap: calc(3 * var(--u));
+  min-height: 0;
+}
+/* The conversation, the paper and the proposal take turns in one column. */
+.cfg-text {
+  display: grid;
   align-items: start;
 }
+.cfg-text > * {
+  grid-area: 1 / 1;
+}
 .cfg-talk {
-  position: absolute;
-  inset: 0;
   display: grid;
-  align-content: start;
-  gap: calc(2 * var(--u));
+  gap: calc(1.5 * var(--u));
 }
 .cfg-line {
   margin: 0;
-  max-width: calc(62 * var(--u));
-  font-size: calc(2 * var(--u));
+  padding-left: calc(1.4 * var(--u));
+  border-left: calc(0.3 * var(--u)) solid var(--t-muted);
+  font-size: calc(1.55 * var(--u));
   line-height: 1.4;
 }
 .cfg-line.you {
-  padding-left: calc(1.6 * var(--u));
-  border-left: calc(0.3 * var(--u)) solid var(--t-muted);
   color: var(--t-muted);
 }
-.cfg-line.me {
-  padding-left: calc(1.6 * var(--u));
-  border-left: calc(0.3 * var(--u)) solid var(--t-stream);
+.cfg-line.you[data-now] {
+  color: var(--t-ink);
 }
-.cfg-line.me p {
-  margin: 0 0 calc(1.4 * var(--u));
+.cfg-line.me {
+  border-color: var(--t-bench);
+}
+.cfg-line p {
+  margin: 0;
 }
 .knobs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: calc(1.4 * var(--u));
-  margin: 0;
+  gap: calc(0.55 * var(--u));
+  margin: calc(1.1 * var(--u)) 0 0;
   padding: 0;
   list-style: none;
-  max-width: calc(86 * var(--u));
 }
 .knobs li {
   display: grid;
-  gap: calc(0.6 * var(--u));
-}
-.knob-name {
-  font-size: calc(0.95 * var(--u));
+  grid-template-columns: calc(17 * var(--u)) 1fr;
+  align-items: center;
+  font-size: calc(1.05 * var(--u));
   color: var(--t-muted);
 }
 .knob-track {
   position: relative;
-  height: calc(0.4 * var(--u));
+  height: calc(0.35 * var(--u));
+  margin-right: calc(1.2 * var(--u));
   border-radius: calc(1 * var(--u));
   background: var(--t-line);
 }
+/* --at (0 to 1) is set by the scene's script, together with the probe on the map. */
 .knob-thumb {
   position: absolute;
-  top: calc(-0.5 * var(--u));
-  left: 0;
-  width: calc(1.4 * var(--u));
-  height: calc(1.4 * var(--u));
+  top: 50%;
+  left: calc(var(--at, 0.5) * 100%);
+  width: calc(1.2 * var(--u));
+  height: calc(1.2 * var(--u));
+  margin: calc(-0.6 * var(--u));
   border-radius: 50%;
-  background: var(--t-stream);
-  box-shadow: 0 0 calc(0.8 * var(--u)) var(--t-stream);
-  animation: knob 3.2s ease-in-out infinite alternate;
+  background: var(--t-bench);
+  box-shadow: 0 0 calc(0.7 * var(--u)) var(--t-bench);
 }
-.knobs li:nth-child(2) .knob-thumb { animation-duration: 2.3s; animation-delay: -1s; }
-.knobs li:nth-child(3) .knob-thumb { animation-duration: 4.1s; animation-delay: -2s; }
-.knobs li:nth-child(4) .knob-thumb { animation-duration: 2.8s; animation-delay: -0.4s; }
-.knobs li:nth-child(5) .knob-thumb { animation-duration: 3.6s; animation-delay: -2.6s; }
-@keyframes knob {
-  from { left: 0; }
-  to { left: calc(100% - 1.4 * var(--u)); }
-}
-.cfg-paper,
-.cfg-proposal {
-  padding: calc(2 * var(--u));
-  border: 1px solid var(--t-line);
-  border-radius: calc(0.6 * var(--u));
-  background: var(--t-panel);
-}
-.cfg-paper {
-  border-color: var(--t-stream);
-}
+
 .cfg-venue {
   margin: 0 0 calc(0.8 * var(--u));
   font-size: calc(1.2 * var(--u));
-  color: var(--t-stream);
+  color: var(--t-bench);
 }
 .cfg-paper h3 {
   margin: 0 0 calc(0.8 * var(--u));
-  font-size: calc(2 * var(--u));
+  font-size: calc(1.9 * var(--u));
   line-height: 1.3;
 }
 .cfg-authors {
-  margin: 0 0 calc(1.6 * var(--u));
-  font-size: calc(1.3 * var(--u));
+  margin: 0 0 calc(2 * var(--u));
+  font-size: calc(1.25 * var(--u));
   color: var(--t-muted);
 }
-.cfg-paper ul,
-.cfg-ideas {
+.cfg-paper ol {
   display: grid;
-  gap: calc(0.9 * var(--u));
+  gap: calc(1.3 * var(--u));
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: calc(1.5 * var(--u));
 }
-.cfg-paper li::before,
-.cfg-ideas li::before {
-  content: "› ";
-  color: var(--t-stream);
+.cfg-paper li {
+  padding-left: calc(1.4 * var(--u));
+  border-left: calc(0.3 * var(--u)) solid var(--t-line);
+  font-size: calc(1.45 * var(--u));
 }
-.cfg-proposal {
-  display: grid;
-  grid-template-columns: 1fr calc(22 * var(--u));
-  gap: calc(1.6 * var(--u));
-  align-items: center;
+.cfg-paper li span {
+  display: block;
+  font-size: calc(1.2 * var(--u));
+  color: var(--t-muted);
 }
+.cfg-gain {
+  margin: calc(2.2 * var(--u)) 0 0;
+  font-size: calc(1.3 * var(--u));
+}
+.cfg-gain b {
+  display: block;
+  font-size: calc(4 * var(--u));
+  line-height: 1.15;
+  color: var(--t-bench);
+}
+
 .cfg-proposal .cfg-venue {
-  grid-column: 1 / -1;
+  color: var(--t-ai);
+}
+.cfg-proposal > p:not(.cfg-venue) {
+  margin: 0;
+  font-size: calc(1.7 * var(--u));
+  line-height: 1.35;
+}
+.cfg-tradeoff {
+  margin: calc(1.8 * var(--u)) 0 calc(1.2 * var(--u));
+  font-size: calc(1.2 * var(--u));
+}
+.cfg-tradeoff .knob-track {
+  margin: calc(1.1 * var(--u)) 0;
+}
+.cfg-tradeoff .knob-thumb {
+  background: var(--t-ai);
+  box-shadow: 0 0 calc(0.7 * var(--u)) var(--t-ai);
+}
+.cfg-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--t-muted);
 }
 .cfg-loop {
-  width: 100%;
+  display: block;
+  width: calc(20 * var(--u));
+  margin: 0 auto;
   overflow: visible;
 }
 .cfg-loop .ring {
   fill: none;
   stroke: var(--t-line);
   stroke-width: 3;
-  stroke-dasharray: 10 8;
 }
 .cfg-loop rect {
   fill: var(--t-bg);
-  stroke: var(--t-stream);
+  stroke: var(--t-ai);
   stroke-width: 2;
 }
 .cfg-loop text {
@@ -1141,12 +1159,116 @@ h2[data-now],
   text-anchor: middle;
 }
 .cfg-loop .agent {
-  fill: var(--t-muted);
-  font-size: 20px;
+  fill: var(--t-ai);
 }
 .cfg-loop .token {
-  fill: var(--t-stream);
-  filter: drop-shadow(0 0 5px var(--t-stream));
+  fill: var(--t-ai);
+  filter: drop-shadow(0 0 5px var(--t-ai));
+}
+
+.cfg-figure {
+  display: grid;
+  align-content: start;
+  gap: calc(0.7 * var(--u));
+  margin: 0;
+}
+.cfg-map {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--t-line);
+  border-radius: calc(0.6 * var(--u));
+  background: rgb(5 7 10 / 0.55);
+}
+.cfg-map text {
+  font: 17px var(--t-mono);
+  fill: var(--t-ink);
+  paint-order: stroke;
+  stroke: var(--t-bg);
+  stroke-width: 5px;
+}
+.cfg-map .sample {
+  fill: var(--t-bg);
+  stroke: var(--t-ink);
+  stroke-width: 2.5;
+}
+.cfg-map .sample.stopped {
+  stroke: var(--t-muted);
+  stroke-opacity: 0.45;
+}
+.stage[data-beat="4.3"] .cfg-map .sample.stopped {
+  stroke: var(--t-ink);
+  stroke-opacity: 1;
+}
+.cfg-map .anneal {
+  fill: none;
+  stroke: var(--t-ink);
+  stroke-width: 1.8;
+  stroke-opacity: 0.5;
+  stroke-linejoin: round;
+}
+.cfg-map .anneal.winner {
+  stroke-width: 3;
+  stroke-opacity: 1;
+}
+.cfg-map .climb {
+  fill: none;
+  stroke: var(--t-ink);
+  stroke-width: 2;
+}
+.cfg-map .best circle {
+  fill: none;
+  stroke: var(--t-ink);
+  stroke-width: 3;
+}
+.cfg-map .best circle:first-child {
+  fill: var(--t-ink);
+}
+.cfg-map .probe {
+  fill: var(--t-ink);
+  filter: drop-shadow(0 0 6px var(--t-ink));
+}
+.cfg-map .crash path {
+  fill: none;
+  stroke: var(--t-ds);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.cfg-map .shock {
+  fill: none;
+  stroke: var(--t-ds);
+  stroke-width: 3;
+  opacity: 0;
+}
+.cfg-map .agent-walk {
+  fill: none;
+  stroke: var(--t-ai);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.cfg-map .agent-dot {
+  fill: var(--t-ai);
+  filter: drop-shadow(0 0 7px var(--t-ai));
+}
+.cfg-legend {
+  display: flex;
+  gap: calc(2 * var(--u));
+  font-size: calc(1.05 * var(--u));
+  color: var(--t-muted);
+}
+.cfg-legend .note {
+  margin-left: auto;
+}
+.cfg-legend .key::before {
+  content: "";
+  display: inline-block;
+  width: calc(0.8 * var(--u));
+  height: calc(0.8 * var(--u));
+  margin-right: calc(0.6 * var(--u));
+  border-radius: 50%;
+  background: var(--t-bench);
+}
+.cfg-legend .key.failure::before {
+  background: var(--t-ds);
 }
 
 /* ---- scene 5: challenger 2.0 ----------------------------------------------------------- */

@@ -749,16 +749,86 @@ test("the PGVal failure-cost bars scale with the seconds", async ({ page }) => {
   await expect(page.locator('.scene[data-scene="3"]').getByText("440 s")).toBeVisible();
 });
 
-test("the callback shows the lab's paper, then Config 2.0's loop", async ({ page }) => {
-  const scene = page.locator('.scene[data-scene="4"]');
-  await openAt(page, "4.3");
-  await expect(scene.getByText("You told me your students were already working on it.")).toBeVisible();
+/** Scene 4: one map of the configuration space carries all five beats. */
+const config = (page: Page) => page.locator('.scene[data-scene="4"]');
+
+test("4.1–4.5 share one map, beside the text and marked as an illustration", async ({ page }) => {
+  for (const beat of ["4.1", "4.2", "4.3", "4.4", "4.5"]) {
+    await openAt(page, beat);
+    await expect(config(page).locator(".cfg-map"), beat).toBeVisible();
+    await expect(config(page).getByText("illustration, not measured data"), beat).toBeVisible();
+    const map = (await config(page).locator(".cfg-map").boundingBox())!;
+    for (const text of await config(page).locator('.cfg-text > [data-state="on"]').all()) {
+      const box = (await text.boundingBox())!;
+      expect(box.x + box.width, beat).toBeLessThanOrEqual(map.x);
+    }
+  }
+});
+
+test("4.2 has five sliders and the peak moves with the workload; 4.3 brings the first samples", async ({ page }) => {
+  await openAt(page, "4.1");
+  await expect(config(page).locator(".sample:visible")).toHaveCount(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(config(page).locator(".knobs li")).toHaveCount(5);
+  await expect(config(page).locator(".cfg-map")).toHaveAttribute("data-workload", "a");
+  await expect(config(page).locator(".cfg-map")).toHaveAttribute("data-workload", "b", { timeout: 8000 });
+  await page.keyboard.press("ArrowRight");
+  await expect(config(page).getByText("You told me your students were already working on it.")).toBeVisible();
+  await expect(config(page).locator(".sample:visible")).toHaveCount(5);
+});
+
+test("4.4 plays the lab's search: 30 samples, 18 stopped, annealing reaches the best", async ({ page }) => {
+  const scene = config(page);
   await openAt(page, "4.4");
   await expect(scene.locator(".cfg-paper")).toBeVisible();
   await expect(scene.getByText("Chen, Henning, Matteussi, Rabiser")).toBeVisible();
+  await expect(scene.locator(".sample:visible")).toHaveCount(30);
+  await expect(scene.locator(".sample.stopped")).toHaveCount(18);
+  await expect(scene.locator(".anneal")).toHaveCount(6);
+  await expect(scene.locator(".best")).toBeVisible();
+  await expect(scene.locator(".cfg-gain")).toContainText("+23 %");
+  await openAt(page, "4.5");
+  await expect(scene.locator(".sample:visible")).toHaveCount(0);
+  await expect(scene.locator(".cfg-paper")).toBeHidden();
+});
+
+test("4.5 adds failure cost and an agent that weighs both", async ({ page }) => {
+  const scene = config(page);
   await openAt(page, "4.5");
   for (const label of ["observe", "configure", "reward"]) await expect(scene.locator(".cfg-loop").getByText(label)).toBeVisible();
+  for (const end of ["short recovery", "fewer writes"]) await expect(scene.getByText(end)).toBeVisible();
+  await expect(scene.locator(".cfg-map")).toHaveAttribute("data-failure", "on");
   await expect(page.locator(".strip")).toHaveAttribute("data-lit", "ds ai");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(scene.locator(".cfg-map")).toHaveAttribute("data-failure", "off");
+  await expect(scene.locator(".sample:visible")).toHaveCount(5);
+});
+
+test("scene 4 played fast ends as a jump does", async ({ page }) => {
+  const dots = () => config(page).locator(".cfg-map .cell").evaluateAll((cells) => cells.map((c) => `${c.getAttribute("r")} ${c.getAttribute("fill")} ${c.getAttribute("opacity")}`));
+  await openAt(page, "4.5");
+  const jumped = await dots();
+  expect(jumped).toHaveLength(736);
+  await openAt(page, "4.1");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(beatInUrl("4.5"));
+  await expect.poll(dots, { timeout: 10_000 }).toEqual(jumped);
+});
+
+test("scene 4 fits its stage at both screen sizes", async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    for (const beat of ["4.1", "4.2", "4.3", "4.4", "4.5"]) {
+      await openAt(page, beat);
+      await expect(config(page).locator(".cfg-figure")).toBeVisible();
+      for (const el of await config(page).locator('.cfg-text > [data-state="on"], .cfg-figure').all()) {
+        const box = (await el.boundingBox())!;
+        expect(box.y + box.height, `${beat} at ${height}`).toBeLessThanOrEqual(height * 0.955);
+        expect(box.x + box.width, `${beat} at ${width}`).toBeLessThanOrEqual(width * 0.945);
+      }
+    }
+  }
 });
 
 /** Scene 5's old platform and its successor share one figure (5.2a–5.4). */

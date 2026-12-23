@@ -213,27 +213,32 @@ scenes:
     # could explore together".
     content:
       headings:
-        - { beat: "4.1", text: An open problem }
+        - { beat: "4.1", text: "Which setting is best?" }
         - { beat: "4.4", text: Experiment-driven tuning }
         - { beat: "4.5", text: "Config 2.0: tune for failures, too" }
       asked: Last year, after my talk, you asked me which problems in stream processing frameworks are still open.
       answer: "My answer: configuration. Many settings, they interact, and the best setting depends on the workload."
-      knobs: [num.stream.threads, commit.interval.ms, cache.max.bytes.buffering, max.poll.records, processing.guarantee]
+      # All five are among the nine parameters of the lab's paper, under the names it uses.
+      knobs: [commit.interval.ms, cache.max.bytes.buffering, max.poll.records, linger.ms, batch.size]
+      workloads: [workload A, workload B]
       students: You told me your students were already working on it.
+      # Numbers from the paper, arXiv 2603.04027, section 4.2.
       paper:
         authors: Chen, Henning, Matteussi, Rabiser
         venue: HotCloudPerf @ ICPE '26
-        topic: experiment-driven configuration tuning for Kafka Streams
-        facts: [9 parameters, LHS → simulated annealing → hill climbing, up to +23 % throughput over default]
+        topic: 9 Kafka Streams parameters, tuned by experiment
+        steps:
+          - { name: Latin Hypercube Sampling, result: "30 samples, 18 stopped early" }
+          - { name: simulated annealing, result: finds the best region }
+          - { name: hill climbing, result: fine-tuning }
+        gain: up to +23 % throughput over default
       proposal:
         venue: Middleware Doctoral Symposium '21
-        lines:
-          - "Tune not only for speed, but to cut the cost of failures"
-          - "snapshot interval: short recovery vs fewer writes"
-          - RocksDB
-          - disk
+        line: "Tune not only for speed, but to cut the cost of failures"
+        tradeoff: { setting: snapshot interval, ends: [short recovery, fewer writes] }
         agent: RL agent
         loop: [observe, configure, reward]
+      legend: { throughput: throughput, failure: failure cost, note: "illustration, not measured data" }
 
   - id: "5"
     title: Challenger 2.0

@@ -74,11 +74,14 @@ export interface ConfigContent {
   headings: { beat: string; text: string }[];
   asked: string;
   answer: string;
-  /** Kafka Streams setting names, shown as sliders that never settle. */
+  /** Kafka Streams setting names, all among the paper's nine; their sliders drive the probe on the map. */
   knobs: string[];
+  workloads: [string, string];
   students: string;
-  paper: { authors: string; venue: string; topic: string; facts: string[] };
-  proposal: { venue: string; lines: string[]; agent: string; loop: string[] };
+  /** The search's three phases with what each brought, and the overall gain. */
+  paper: { authors: string; venue: string; topic: string; steps: { name: string; result: string }[]; gain: string };
+  proposal: { venue: string; line: string; tradeoff: { setting: string; ends: [string, string] }; agent: string; loop: string[] };
+  legend: { throughput: string; failure: string; note: string };
 }
 
 /** A limitation of the first Challenger (the red tag) and what Challenger 2.0 made of it (the green one). */

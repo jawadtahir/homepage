@@ -1,19 +1,30 @@
 ---
 /**
- * Scene 4, the Config 2.0 callback: last year's question (4.1), the answer, configuration, with
- * settings that slide and never settle (4.2), that the lab was already on it (4.3), their paper
- * (4.4), and the owner's own proposal from the start of the PhD, an RL loop (4.5). Paraphrased:
- * no quote marks; the presenter's spoken lines stay off screen (see jku.yaml).
+ * Scene 4, the Config 2.0 callback, on one map of the configuration space (brighter means higher
+ * throughput). Last year's question over a dark map (4.1); the answer, configuration: sliders move
+ * a probe, then the workload changes and the peak moves away from it (4.2); the lab was already on
+ * it (4.3); their paper's search plays on the map (4.4); the owner's own proposal adds a second
+ * goal, the cost of failures, and an RL agent that weighs both (4.5). Paraphrased: no quote marks;
+ * the presenter's spoken lines stay off screen (see jku.yaml).
  */
+import { AGENT, annealing, CRASH, grid, HEIGHT, PEAK, place, type Point, samples, WIDTH } from "../../lib/config-map";
 import { type ConfigContent, sceneContent } from "../../lib/talk";
 
 const c = sceneContent<ConfigContent>("4");
 const nextHeading = (i: number) => c.headings[i + 1]?.beat;
+const line = (points: Point[]) => "M" + points.map(place).map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" L");
+
+const drawn = samples();
+const walks = annealing(drawn);
+const peak = place(PEAK);
+const crash = place(CRASH);
+const chosen = place(AGENT.at(-1)!);
+const [amount, ...rest] = c.paper.gain.split(/(?<=%) /);
 
 // The RL loop: three stations on a circle, a token riding it.
-const R = 130;
+const R = 110;
 const CX = 200;
-const CY = 175;
+const CY = 140;
 const stations = c.proposal.loop.map((label, i) => {
   const angle = (-90 + i * 120) * (Math.PI / 180);
   return { label, x: CX + R * Math.cos(angle), y: CY + R * Math.sin(angle) };
@@ -26,79 +37,221 @@ const ring = `M${CX} ${CY - R} A${R} ${R} 0 1 1 ${CX - 0.1} ${CY - R} Z`;
   </div>
 
   <div class="cfg-body">
-    <div class="cfg-talk" data-on="4.1" data-off="4.4">
-      <p class="cfg-line you" data-on="4.1">{c.asked}</p>
-      <div class="cfg-line me" data-on="4.2">
-        <p>{c.answer}</p>
-        <ul class="knobs" aria-label="Kafka Streams settings">
-          {c.knobs.map((knob) => (
-            <li><span class="knob-name">{knob}</span><span class="knob-track" aria-hidden="true"><span class="knob-thumb"></span></span></li>
-          ))}
-        </ul>
+    <div class="cfg-text">
+      <div class="cfg-talk" data-on="4.1" data-off="4.4">
+        <p class="cfg-line you" data-on="4.1">{c.asked}</p>
+        <div class="cfg-line me" data-on="4.2">
+          <p>{c.answer}</p>
+          <ul class="knobs" aria-label="Kafka Streams settings">
+            {c.knobs.map((knob) => (
+              <li><span>{knob}</span><span class="knob-track" aria-hidden="true"><span class="knob-thumb"></span></span></li>
+            ))}
+          </ul>
+        </div>
+        <p class="cfg-line you" data-on="4.3">{c.students}</p>
       </div>
-      <p class="cfg-line you" data-on="4.3">{c.students}</p>
+
+      <article class="cfg-paper" data-on="4.4" data-off="4.5">
+        <p class="cfg-venue">{c.paper.venue}</p>
+        <h3>{c.paper.topic}</h3>
+        <p class="cfg-authors">{c.paper.authors}</p>
+        <ol>{c.paper.steps.map((step) => <li>{step.name}<span>{step.result}</span></li>)}</ol>
+        <p class="cfg-gain"><b>{amount}</b>{rest.join(" ")}</p>
+      </article>
+
+      <div class="cfg-proposal" data-on="4.5">
+        <p class="cfg-venue">{c.proposal.venue}</p>
+        <p>{c.proposal.line}</p>
+        <div class="cfg-tradeoff">
+          <span>{c.proposal.tradeoff.setting}</span>
+          <div class="knob-track" aria-hidden="true"><span class="knob-thumb"></span></div>
+          <div class="cfg-ends">{c.proposal.tradeoff.ends.map((end) => <span>{end}</span>)}</div>
+        </div>
+        <svg class="cfg-loop" viewBox="0 0 400 230" role="img" aria-label={`${c.proposal.agent}: ${c.proposal.loop.join(" → ")}`}>
+          <path class="ring" d={ring} />
+          <text class="agent" x={CX} y={CY + 8}>{c.proposal.agent}</text>
+          {/* Under the stations, so it passes behind their labels. */}
+          <circle class="token" r="8">
+            <animateMotion dur="4s" repeatCount="indefinite" path={ring} />
+          </circle>
+          {stations.map((station) => (
+            <g class="station">
+              <rect x={station.x - 72} y={station.y - 24} width="144" height="48" rx="24" />
+              <text x={station.x} y={station.y + 7}>{station.label}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
     </div>
 
-    <article class="cfg-paper" data-on="4.4">
-      <p class="cfg-venue">{c.paper.venue}</p>
-      <h3>{c.paper.topic}</h3>
-      <p class="cfg-authors">{c.paper.authors}</p>
-      <ul>{c.paper.facts.map((fact) => <li>{fact}</li>)}</ul>
-    </article>
-
-    <div class="cfg-proposal" data-on="4.5">
-      <p class="cfg-venue">{c.proposal.venue}</p>
-      <ul class="cfg-ideas">{c.proposal.lines.map((line) => <li>{line}</li>)}</ul>
-      <svg class="cfg-loop" viewBox="0 0 400 350" role="img" aria-label={`${c.proposal.agent}: ${c.proposal.loop.join(" → ")}`}>
-        <path class="ring" d={ring} />
-        <text class="agent" x={CX} y={CY + 8}>{c.proposal.agent}</text>
-        {/* Under the stations, so it passes behind their labels. */}
-        <circle class="token" r="8">
-          <animateMotion dur="4s" repeatCount="indefinite" path={ring} />
-        </circle>
-        {stations.map((station) => (
-          <g class="station">
-            <rect x={station.x - 72} y={station.y - 24} width="144" height="48" rx="24" />
-            <text x={station.x} y={station.y + 7}>{station.label}</text>
-          </g>
-        ))}
+    <figure class="cfg-figure">
+      <svg class="cfg-map" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="A map of configurations: brighter means higher throughput">
+        {/* Radius, colour and opacity are painted by the script, from src/lib/config-map.ts. */}
+        <g>{grid.map(place).map((p) => <circle class="cell" cx={p.x} cy={p.y} r="1.5" opacity="0" />)}</g>
+        <g data-on="4.2" data-off="4.4">
+          <text class="workload" x={WIDTH - 20} y={HEIGHT - 20} text-anchor="end" data-a={c.workloads[0]} data-b={c.workloads[1]}>{c.workloads[0]}</text>
+          <circle class="probe" r="9" />
+        </g>
+        <g class="walks" data-on="4.4" data-off="4.5">
+          {walks.map((walk, i) => <path class:list={["anneal", { winner: i === 0 }]} d={line(walk)} />)}
+        </g>
+        {/* The first samples (4.3) are spread over the ranking, so they look like a start, not a result. */}
+        {drawn.map((s, i) => {
+          const at = place(s);
+          return <circle class:list={["sample", { stopped: s.stopped }]} cx={at.x} cy={at.y} r="6.5" data-on={i % 6 === 2 ? "4.3" : "4.4"} data-off="4.5" />;
+        })}
+        <g class="best" data-on="4.4" data-off="4.5">
+          <circle cx={peak.x} cy={peak.y} r="6" />
+          <circle cx={peak.x} cy={peak.y} r="15" />
+        </g>
+        <path class="climb" data-on="4.4" data-off="4.5" d={`M${peak.x} ${peak.y} l7 -5 l-4 -5 l-8 3 l-2 8 l6 4`} />
+        <circle class="shock" cx={crash.x} cy={crash.y} r="10" />
+        <g class="crash" data-on="4.5"><path d={`M${crash.x - 9} ${crash.y - 9} l18 18 M${crash.x + 9} ${crash.y - 9} l-18 18`} /></g>
+        <g data-on="4.5">
+          <path class="agent-walk" d={line(AGENT)} />
+          <circle class="agent-dot" cx={chosen.x} cy={chosen.y} r="11" />
+        </g>
       </svg>
-    </div>
+      <figcaption class="cfg-legend">
+        <span class="key">{c.legend.throughput}</span>
+        <span class="key failure" data-on="4.5">{c.legend.failure}</span>
+        <span class="note">{c.legend.note}</span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
 <script>
-  import { moves } from "../../scripts/talk/moves";
+  import { gsap } from "gsap";
+  import { CRASH, failureCost, grid, place, type Point, PROBE, throughput } from "../../lib/config-map";
+  import { colour, moves } from "../../scripts/talk/moves";
   import { registerHook, unit } from "../../scripts/talk/presenter";
 
+  /** What the map shows: every beat has a resting state, and a played beat tweens towards it. */
+  interface View {
+    /** How far the whole map is lit (0–1). */
+    lit: number;
+    /** The probe's way along PROBE (0–1), which also sets the sliders. */
+    probe: number;
+    /** How much the map is lit around the probe (0–1). */
+    spot: number;
+    /** 0: workload A, 1: workload B. */
+    workload: number;
+    /** How far the failure layer has spread from the crash (0–1). */
+    failure: number;
+  }
+  const REST: Record<string, View> = {
+    "4.1": { lit: 0, probe: 0, spot: 0, workload: 0, failure: 0 },
+    "4.2": { lit: 1, probe: 1, spot: 0, workload: 1, failure: 0 },
+    "4.3": { lit: 1, probe: 1, spot: 0, workload: 1, failure: 0 },
+    "4.4": { lit: 1, probe: 1, spot: 0, workload: 1, failure: 0 },
+    "4.5": { lit: 1, probe: 1, spot: 0, workload: 1, failure: 1 },
+  };
+  const BEFORE: Record<string, string> = { "4.2": "4.1", "4.3": "4.2", "4.4": "4.3", "4.5": "4.4" };
+
+  const cost = grid.map(failureCost);
+  const fromCrash = grid.map((p) => Math.hypot(p.x - CRASH.x, p.y - CRASH.y));
+  const clamp = gsap.utils.clamp(0, 1);
+
+  /** The probe's position `t` (0–1) of the way along its path. */
+  const probeAt = (t: number): Point => {
+    const leg = Math.min(Math.floor(t * (PROBE.length - 1)), PROBE.length - 2);
+    const f = t * (PROBE.length - 1) - leg;
+    const [a, b] = [PROBE[leg], PROBE[leg + 1]];
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+  };
+
+  function paint(scene: HTMLElement, view: View, blue: string, red: string) {
+    const map = scene.querySelector<SVGElement>(".cfg-map")!;
+    const probe = probeAt(view.probe);
+    const mix = gsap.utils.interpolate(blue, red);
+    map.querySelectorAll(".cell").forEach((cell, i) => {
+      const p = grid[i];
+      const near = view.spot * Math.exp(-(((p.x - probe.x) / 0.13) ** 2 + ((p.y - probe.y) / 0.17) ** 2));
+      const speed = throughput(p, view.workload) * Math.max(view.lit, near);
+      // The failure layer's front passes each dot in turn.
+      const fail = cost[i] * clamp((view.failure * 1.6 - fromCrash[i]) / 0.2);
+      const value = Math.max(speed, fail * 0.85);
+      cell.setAttribute("r", (1.5 + 6.5 * value).toFixed(2));
+      cell.setAttribute("opacity", (0.22 + 0.7 * value).toFixed(3));
+      cell.setAttribute("fill", mix(clamp(fail * 1.5)));
+    });
+    const at = place(probe);
+    const dot = map.querySelector(".probe")!;
+    dot.setAttribute("cx", String(at.x));
+    dot.setAttribute("cy", String(at.y));
+    const after = view.workload >= 0.5;
+    map.dataset.workload = after ? "b" : "a";
+    map.dataset.failure = view.failure > 0 ? "on" : "off";
+    const label = map.querySelector<SVGElement>(".workload")!;
+    label.textContent = (after ? label.dataset.b : label.dataset.a) ?? "";
+    scene.querySelectorAll<HTMLElement>(".knobs .knob-thumb").forEach((thumb, i) => {
+      thumb.style.setProperty("--at", (0.5 + 0.42 * Math.sin(i * 1.9 + view.probe * (4 + i))).toFixed(3));
+    });
+  }
+
   registerHook("4", (scene, beatId, beat) => {
-    if (!beat) return;
+    const [blue, red] = [colour("--t-bench"), colour("--t-ds")];
+    const rest = REST[beatId];
+    if (!beat) return paint(scene, rest, blue, red);
+
+    const view = { ...(REST[BEFORE[beatId]] ?? rest) };
+    const show = () => paint(scene, view, blue, red);
+    /** Tween part of the view; its last frame is exactly the target. */
+    const turn = (to: Partial<View>, at: number, duration: number, ease = "power1.inOut") =>
+      beat.to(view, { ...to, duration, ease, onUpdate: show, onComplete: show }, at);
+    show();
+
     const m = moves(beat, unit(scene.closest(".stage")!));
     const q = (selector: string) => scene.querySelectorAll(selector);
     switch (beatId) {
       case "4.1":
         m.slide(q(`.cfg-line.you[data-on="4.1"]`), 0.3, -3);
+        m.fade(q(".cfg-figure"), 0.5, 1.2);
         break;
       case "4.2":
-        // My answer comes in from the other side, then the knobs I tuned, one by one.
-        m.slide(q(`.cfg-line.me`), 0, 3);
-        m.slide(q(".knobs li"), 0.6, 2, 0.1);
+        // The answer and its sliders; they move the probe, which lights the map around it. Then
+        // the whole map shows, the workload changes, and the peak moves away from the probe.
+        m.slide(q(".cfg-line.me"), 0, -3);
+        m.slide(q(".knobs li"), 0.5, -2, 0.1);
+        turn({ spot: 1 }, 0.9, 0.5);
+        turn({ probe: 1 }, 1.3, 3, "none");
+        turn({ lit: 1, spot: 0 }, 4.3, 0.8);
+        turn({ workload: 1 }, 5.5, 1.3);
         break;
       case "4.3":
         m.slide(q(`.cfg-line.you[data-on="4.3"]`), 0, -3);
+        m.pop(q(`.sample[data-on="4.3"]`), 0.7, 0.18);
         break;
-      case "4.4":
-        m.rise(q(".cfg-paper"), 0.3);
-        m.rise(q(".cfg-paper li"), 0.9, 0.15);
-        break;
-      case "4.5": {
-        // The proposal's ideas, then the loop: the ring draws and its stations light in turn.
-        m.slide(q(".cfg-ideas li"), 0.3, -2, 0.15);
-        m.draw(q(".cfg-loop .ring"), 0.6, 1.4);
-        m.pop(q(".cfg-loop .station"), 0.8, 0.3, 0.4);
-        m.fade(q(".cfg-loop .agent, .cfg-loop .token"), 1.6);
+      case "4.4": {
+        // Sampling, stopped runs going out, annealing walks, the best point, then fine-tuning;
+        // each phase's line arrives with its move on the map.
+        const steps = q(".cfg-paper li");
+        m.fade(q(".cfg-paper"), 0.3);
+        m.rise(steps[0], 0.9);
+        m.pop(q(`.sample[data-on="4.4"]`), 1.0, 0.04);
+        beat.from(q(".sample.stopped"), { stroke: colour("--t-ink"), strokeOpacity: 1, duration: 0.6, stagger: 0.03, clearProps: "stroke,strokeOpacity" }, 2.5);
+        m.rise(steps[1], 3.6);
+        m.draw(q(".anneal"), 3.7, 2, 0.12);
+        m.pop(q(".best"), 5.7);
+        m.rise(q(".cfg-gain"), 5.8);
+        m.rise(steps[2], 6.8);
+        m.draw(q(".climb"), 6.9, 0.8);
         break;
       }
+      case "4.5":
+        // The crash, its cost spreading over the map, then the agent's loop and its walk.
+        m.pop(q(".crash"), 0.5);
+        beat.fromTo(q(".shock"), { opacity: 1, attr: { r: 10 } }, { opacity: 0, attr: { r: 260 }, duration: 1.4, ease: "power2.out", clearProps: "opacity" }, 0.6);
+        turn({ failure: 1 }, 0.8, 1.8);
+        m.fade(q(".cfg-legend .failure"), 1.2);
+        m.rise(q(".cfg-tradeoff"), 1.4);
+        m.draw(q(".cfg-loop .ring"), 2.2, 1.2);
+        m.pop(q(".cfg-loop .station"), 2.3, 0.25, 0.4);
+        m.fade(q(".cfg-loop .agent, .cfg-loop .token"), 2.8);
+        m.draw(q(".agent-walk"), 3, 2);
+        m.pop(q(".agent-dot"), 4.8);
+        break;
     }
   });
 </script>

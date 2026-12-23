@@ -171,15 +171,19 @@ the bottom, each a link that opens in a new tab (the Apache bug report, the pape
 github.com/jawadtahir/DSPF-BM.
 
 ### 4 · Config 2.0 callback (5 beats)
-Paraphrased, no quote marks. 4.1 Last year, after my talk, you asked me which problems in stream processing
-frameworks are still open. 4.2 My answer: configuration: many settings, they interact, the best setting
-depends on the workload (settings slide and never settle). 4.3 You told me your students were already
-working on it. 4.4 Their paper, named: Chen, Henning, Matteussi, Rabiser, HotCloudPerf @ ICPE '26,
-experiment-driven configuration tuning for Kafka Streams; 9 parameters; LHS → simulated annealing → hill
-climbing; up to +23 % throughput over default. Presenter line: great to see it published. 4.5 Config 2.0,
-Middleware Doctoral Symposium '21, my proposal at the start of the PhD: tune not only for speed but to cut
-the cost of failures (snapshot interval: short recovery vs fewer writes; RocksDB; disk); RL agent observe →
-configure → reward. Presenter line: maybe an avenue we could explore together.
+Paraphrased, no quote marks. One map of the configuration space (brighter = higher throughput, "illustration, not
+measured data") carries all five beats (owner, 2026-12-23; details in `2026-12-23-jku-config-landscape-design.md`).
+4.1 Last year, after my talk, you asked me which problems in stream processing frameworks are still open; the map is
+dark. 4.2 My answer: configuration: five sliders move a probe that lights the map; then the workload changes and the
+peak moves away from it. 4.3 You told me your students were already working on it; the first samples land. 4.4 Their
+paper, named (Chen, Henning, Matteussi, Rabiser, HotCloudPerf @ ICPE '26, 9 parameters), plays on the map: 30 Latin
+Hypercube samples, 18 stopped early; simulated annealing reaches the best point, up to +23 % throughput over default;
+hill climbing is only "fine-tuning", as the paper found no noticeable gain from it. Presenter line: great to see it
+published. 4.5 Config 2.0, Middleware Doctoral Symposium '21: tune not only for speed but to cut the cost of
+failures. A crash spreads a second layer, failure cost, over the map; an RL agent (observe → configure → reward)
+walks to a point good on both; the trade-off shown is the snapshot interval (short recovery vs fewer writes).
+Presenter lines: your paper says fault tolerance matters too, and that those experiments are hard, that is where my
+work comes in; maybe an avenue we could explore together.
 
 ### 5 · Challenger 2.0 (11 beats)
 Source: Tahir, Baili, Svaral et al., DEBS '24. 5.1 ACM DEBS Grand Challenge: teams worldwide build stream

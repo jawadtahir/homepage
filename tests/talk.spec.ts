@@ -3,6 +3,7 @@
 // 2026-12-21-jku-talk-design.md), so a slip in src/data/jku.yaml fails here.
 import { expect, test } from "@playwright/test";
 import { type AirelContent, type CloseContent, type ChallengerContent, type ConfigContent, beatFromHash, beatIds, isShown, litThreads, sceneContent, step, talk, type DaisytunerContent, type JourneyContent, type PgvalContent, type TalkScene } from "../src/lib/talk";
+import { AGENT, annealing, failureCost, PEAK, samples, throughput } from "../src/lib/config-map";
 
 const scenes = [
   { id: "0", title: "T", threads: [], beats: [{ id: "0.1" }, { id: "0.2" }], content: {} },
@@ -138,7 +139,13 @@ test("the callback paraphrases: no quote marks and no spoken lines", () => {
   }
   expect(content.paper.authors).toBe("Chen, Henning, Matteussi, Rabiser");
   expect(content.paper.venue).toBe("HotCloudPerf @ ICPE '26");
-  expect(content.paper.facts).toEqual(["9 parameters", "LHS → simulated annealing → hill climbing", "up to +23 % throughput over default"]);
+  // From the paper (arXiv 2603.04027, §4.2): hill climbing brought no noticeable gain, so it gets no number.
+  expect(content.paper.steps.map((step) => `${step.name}: ${step.result}`)).toEqual([
+    "Latin Hypercube Sampling: 30 samples, 18 stopped early",
+    "simulated annealing: finds the best region",
+    "hill climbing: fine-tuning",
+  ]);
+  expect(content.paper.gain).toBe("up to +23 % throughput over default");
   expect(content.proposal.venue).toBe("Middleware Doctoral Symposium '21");
   expect(content.proposal.loop).toEqual(["observe", "configure", "reward"]);
 });
@@ -189,4 +196,23 @@ test("the close links to GitHub, Scholar and the homepage, and the talk names no
   ]);
   expect(content.joined).toBe("distributed systems · performance benchmarking · cloud-native systems · GenAI / ML");
   expect(JSON.stringify(talk)).not.toMatch(/instagram|@gmail|mailto|120th/i);
+});
+
+test("scene 4's landscape: a Latin Hypercube, one walk to the peak, an agent good on both goals", () => {
+  const drawn = samples();
+  expect(new Set(drawn.map((p) => p.x)).size).toBe(30);
+  expect(new Set(drawn.map((p) => p.y)).size).toBe(30);
+  expect(drawn.filter((p) => p.stopped)).toHaveLength(18);
+  const walks = annealing(drawn);
+  expect(walks).toHaveLength(6);
+  // The winning walk has a visible way to climb: a fifth of the map or more.
+  expect(Math.hypot(walks[0][0].x - PEAK.x, walks[0][0].y - PEAK.y)).toBeGreaterThan(0.2);
+  const ends = walks.map((walk) => throughput(walk.at(-1)!));
+  expect(ends[0]).toBeCloseTo(throughput(PEAK), 2);
+  expect(Math.max(...ends.slice(1))).toBeLessThan(ends[0]);
+  // Annealing accepts worse steps on the way.
+  expect(walks.some((walk) => walk.some((p, i) => i > 0 && throughput(p) < throughput(walk[i - 1])))).toBe(true);
+  const chosen = AGENT.at(-1)!;
+  expect(throughput(chosen)).toBeGreaterThan(0.75);
+  expect(failureCost(chosen)).toBeLessThan(0.15);
 });
