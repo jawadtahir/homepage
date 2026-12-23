@@ -236,8 +236,8 @@ scenes:
     title: Challenger 2.0
     header: "DEBS Grand Challenge: benchmarking Distributed streaming solutions, fairly"
     threads: [ds, bench, cloud]
-    # 5.2a the first Challenger runs one benchmark; 5.2b-5.2e one part breaks per press; 5.3 fixes them.
-    beats: [{ id: "5.1" }, { id: "5.2a" }, { id: "5.2b" }, { id: "5.2c" }, { id: "5.2d" }, { id: "5.2e" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
+    # 5.2a the first Challenger is set up; 5.2b it runs one benchmark; 5.2c-5.2f one part breaks per press; 5.3 fixes them.
+    beats: [{ id: "5.1" }, { id: "5.2a" }, { id: "5.2b" }, { id: "5.2c" }, { id: "5.2d" }, { id: "5.2e" }, { id: "5.2f" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
     # Source: Tahir, Baili, Svaral et al., DEBS '24; finish times from the intro deck, slide 6.
     content:
       headings:
@@ -256,23 +256,25 @@ scenes:
       old:
         # We created the VMs, one per team, all alike; the teams set up their solutions in them.
         parts: [gRPC, PostgreSQL, "our infrastructure: one VM per team"]
-        # 5.2a: one benchmark run, the paper's call sequence (Fig. 2): next-batch, its batch back,
+        # 5.2b: one benchmark run, the paper's call sequence (Fig. 2): next-batch, its batch back,
         # then the result, three times.
         calls: [create, start, next-batch, result, end]
-        # The paper's limitations (section 4): the red tag on 5.2b-5.2e, and the green one that
+        # The paper's limitations (section 4): the red tag on 5.2c-5.2f, and the green one that
         # replaces it on 5.3 (on 5.4 for fault tolerance).
         pains:
           api: { red: "> 50 % don't know gRPC", green: any HTTP client works }
           store: { red: schema changes yearly, green: no migrations }
           runtime:
-            - { red: VMs cap the teams, green: more teams fit }
+            - { red: VMs cap the number of participants, green: more participants fit }
             - { red: manual setup, green: deployed from a YAML }
           faults: { untested: [fault tolerance, never tested], tested: "fault tolerance, tested" }
         migrations: migrations
-        # The paper's example: 50 GB of storage at 10 GB a VM leaves room for five teams.
-        capacity: { storage: 50 GB storage, vms: 5, waiting: 2 }
-        setup: [ssh, install, configure]
+        # The paper's example, 50 GB at 10 GB a VM, leaves room for five teams; the slide says "fixed resources".
+        capacity: { label: fixed resources, vms: 5, waiting: 2 }
+        setup: [ssh, install, deploy]
       new:
+        # 5.3: under the solution that finished its benchmark and left the cluster.
+        finished: finished
         parts: [REST, MongoDB, "our infrastructure: containers on Kubernetes"]
         yaml: |
           kind: Job

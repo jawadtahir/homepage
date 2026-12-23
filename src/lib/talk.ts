@@ -98,18 +98,18 @@ export interface ChallengerContent {
   participants: string;
   old: {
     parts: string[];
-    /** 5.2a: the calls of one benchmark run, in order. */
+    /** 5.2b: the calls of one benchmark run, in order. */
     calls: string[];
-    /** 5.2b–5.2e: each part's pain; `faults` is what the platform lacked (fixed on 5.4). */
+    /** 5.2c–5.2f: each part's pain; `faults` is what the platform lacked (fixed on 5.4). */
     pains: { api: Pain; store: Pain; runtime: Pain[]; faults: { untested: string[]; tested: string } };
-    /** 5.2c: the label of the migration scripts. */
+    /** 5.2d: the label of the migration scripts. */
     migrations: string;
-    /** 5.2d: the VMs' cap: how many fit in the storage, and how many teams wait. */
-    capacity: { storage: string; vms: number; waiting: number };
-    /** 5.2d: each VM's manual setup steps. */
+    /** 5.2e: the VMs' cap: how many fit in the fixed resources, and how many teams wait. */
+    capacity: { label: string; vms: number; waiting: number };
+    /** 5.2a, and again on 5.2e: each VM's manual setup steps. */
     setup: string[];
   };
-  new: { parts: string[]; yaml: string };
+  new: { parts: string[]; yaml: string; finished: string };
   fault: string;
   /** 5.4: the tool that injects the faults. */
   faultTool: string;

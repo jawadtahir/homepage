@@ -777,15 +777,20 @@ test("5.2a: Challenger is the frame around its API, storage and our infrastructu
   const runtime = (await scene.locator('.ch-part[data-part="runtime"] .part-box').boundingBox())!;
   await expect(scene.locator(".vm-block")).toHaveCount(5);
   await expect(scene.locator(".vm-team")).toHaveCount(5);
+  // Each VM is set up: ssh, install, deploy, all done. Nothing has reached the storage yet.
+  for (const step of ["ssh", "install", "deploy"]) await expect(scene.locator(".step:visible").filter({ hasText: step })).toHaveCount(5);
+  await expect(scene.locator(".step .tick")).toHaveCount(15);
+  for (const tick of await scene.locator(".step .tick").all()) await expect(tick).toHaveCSS("fill", "rgb(63, 185, 80)");
+  await expect(scene.locator(".db-row:visible")).toHaveCount(0);
   for (const vm of await scene.locator(".ch-arch .vm").all()) expect(within((await vm.boundingBox())!, runtime)).toBe(true);
 });
 
-test("5.2a: one benchmark run plays its calls between a VM and the API, and each result lands in storage", async ({ page }) => {
+test("5.2b: one benchmark run plays its calls between a VM and the API, and each result lands in storage", async ({ page }) => {
   test.setTimeout(40_000);
-  await openAt(page, "5.1");
+  await openAt(page, "5.2a");
   await page.waitForTimeout(500);
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2a");
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2b");
   type Frame = { ys: number[]; rows: number; call: string; overLabel: number };
   const frames = await page.evaluate(
     () =>
@@ -824,13 +829,13 @@ test("5.2a: one benchmark run plays its calls between a VM and the API, and each
 });
 
 const PAINS = [
-  { beat: "5.2b", part: "api", tags: ["> 50 % don't know gRPC"] },
-  { beat: "5.2c", part: "store", tags: ["schema changes yearly"] },
-  { beat: "5.2d", part: "runtime", tags: ["VMs cap the teams", "manual setup"] },
-  { beat: "5.2e", part: "runtime", tags: [] },
+  { beat: "5.2c", part: "api", tags: ["> 50 % don't know gRPC"] },
+  { beat: "5.2d", part: "store", tags: ["schema changes yearly"] },
+  { beat: "5.2e", part: "runtime", tags: ["VMs cap the number of participants", "manual setup"] },
+  { beat: "5.2f", part: "runtime", tags: [] },
 ];
 
-test("5.2b–5.2e: each press breaks one part; its red tag lands in that part and stays, the other parts dim", async ({ page }) => {
+test("5.2c–5.2f: each press breaks one part; its red tag lands in that part and stays, the other parts dim", async ({ page }) => {
   const scene = challenger(page);
   for (const [i, { beat, part }] of PAINS.entries()) {
     await openAt(page, beat);
@@ -845,13 +850,13 @@ test("5.2b–5.2e: each press breaks one part; its red tag lands in that part an
       if (other === part) expect(opacity, `${beat}: ${other}`).toBe(1);
       else expect(opacity, `${beat}: ${other}`).toBeLessThan(0.6);
     }
-    if (beat === "5.2e") await expect(scene.locator(".untested")).toContainText("never tested");
+    if (beat === "5.2f") await expect(scene.locator(".untested")).toContainText("never tested");
     else await expect(scene.locator(".untested")).toBeHidden();
   }
 });
 
-test("5.2b: six of ten developers stay outside the API", async ({ page }) => {
-  await openAt(page, "5.2b");
+test("5.2c: six of ten developers stay outside the API", async ({ page }) => {
+  await openAt(page, "5.2c");
   const scene = challenger(page);
   const api = (await scene.locator('.ch-part[data-part="api"] .part-box').boundingBox())!;
   const frame = (await scene.locator(".ch-frame").boundingBox())!;
@@ -861,16 +866,18 @@ test("5.2b: six of ten developers stay outside the API", async ({ page }) => {
   expect(devs.filter((dev) => dev.x + dev.width < frame.x)).toHaveLength(6);
 });
 
-test("5.2c–5.2d: the new field sticks out of the table; the VMs are full, one setup stalls, two teams wait outside", async ({ page }) => {
+test("5.2d–5.2e: the new field sticks out of the table; the VMs are full, one setup stalls, two teams wait outside", async ({ page }) => {
   const scene = challenger(page);
-  await openAt(page, "5.2c");
+  await openAt(page, "5.2d");
   const table = (await scene.locator(".db-table").boundingBox())!;
   const field = (await scene.locator(".record .new-field").boundingBox())!;
   expect(field.x).toBeGreaterThanOrEqual(table.x + table.width - 1);
   await expect(scene.locator(".script")).toHaveCount(3);
-  await openAt(page, "5.2d");
-  await expect(scene.getByText("50 GB storage")).toBeVisible();
+  await openAt(page, "5.2e");
+  await expect(scene.getByText("fixed resources", { exact: true })).toBeVisible();
+  await expect(scene.getByText(/50 GB/)).toHaveCount(0);
   await expect(scene.locator(".tick.stalled")).toHaveCount(1);
+  await expect(scene.locator(".tick.stalled")).toHaveCSS("fill", "rgb(255, 123, 114)");
   const frame = (await scene.locator(".ch-frame").boundingBox())!;
   await expect(scene.locator(".waiting")).toHaveCount(2);
   for (const team of await scene.locator(".waiting").all()) {
@@ -879,7 +886,41 @@ test("5.2c–5.2d: the new field sticks out of the table; the VMs are full, one 
   }
 });
 
-const FIXES = ["any HTTP client works", "no migrations", "more teams fit", "deployed from a YAML"];
+test("5.3: a solution that finished its benchmark leaves the cluster, and a waiting participant takes its place", async ({ page }) => {
+  test.setTimeout(30_000);
+  await openAt(page, "5.2f");
+  await page.keyboard.press("ArrowRight");
+  // Sampled while it plays: the finished solution's container and the newcomer's, in the same slot.
+  const seen = await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const out: string[] = [];
+        const until = performance.now() + 12000;
+        const opacity = (sel: string) => Number(getComputedStyle(document.querySelector(sel)!).opacity);
+        const tick = () => {
+          const state = `${opacity(".finishing") > 0.9 ? "old" : opacity(".finishing") < 0.1 ? "-" : "~"}${opacity(".container.newcomer") > 0.9 ? "new" : opacity(".container.newcomer") < 0.1 ? "-" : "~"}`;
+          if (out.at(-1) !== state) out.push(state);
+          if (state !== "-new" && performance.now() < until) requestAnimationFrame(tick);
+          else resolve(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  const steps = seen.filter((state) => !state.includes("~"));
+  expect(steps).toEqual(["--", "old-", "--", "-new"]);
+});
+
+test("5.2a–5.4: no label of the figure is left in SVG's default black, and the parts' names are the largest", async ({ page }) => {
+  for (const beat of ["5.2a", "5.2f", "5.3", "5.4"]) {
+    await openAt(page, beat);
+    const labels = await challenger(page).locator(".ch-arch text").evaluateAll((els) => els.map((el) => ({ text: el.textContent, part: el.classList.contains("part"), fill: getComputedStyle(el).fill, size: parseFloat(getComputedStyle(el).fontSize) })));
+    expect(labels.filter((label) => label.fill === "rgb(0, 0, 0)").map((label) => label.text), beat).toEqual([]);
+    const parts = labels.filter((label) => label.part).map((label) => label.size);
+    expect(Math.min(...parts)).toBeGreaterThan(Math.max(...labels.filter((label) => !label.part).map((label) => label.size)));
+  }
+});
+
+const FIXES = ["any HTTP client works", "no migrations", "more participants fit", "deployed from a YAML"];
 
 test("5.3: every part is fixed in place and its tag turns green; fault testing is fixed on 5.4", async ({ page }) => {
   const scene = challenger(page);
@@ -889,11 +930,14 @@ test("5.3: every part is fixed in place and its tag turns green; fault testing i
   await expect(scene.locator(".pain:visible")).toHaveCount(0);
   await expect(scene.locator(".fixed:visible")).toHaveText(FIXES);
   await expect(scene.locator(".untested")).toBeVisible();
-  // All ten developers are in, and all seven teams have a container.
+  // All ten developers are in; the cluster is full, and the finished solution has left it.
   const api = (await scene.locator('.ch-part[data-part="api"] .part-box').boundingBox())!;
   const devs = await Promise.all((await scene.locator(".dev-in").all()).map(async (dev) => (await dev.boundingBox())!));
   expect(devs.filter((dev) => within(dev, api))).toHaveLength(10);
-  await expect(scene.locator(".container-team")).toHaveCount(7);
+  await expect(scene.locator(".container-team")).toHaveCount(8);
+  await expect(scene.locator(".done-label")).toHaveText("finished");
+  const gone = (await scene.locator(".done circle").boundingBox())!;
+  expect(gone.x + gone.width).toBeLessThan((await scene.locator(".ch-frame").boundingBox())!.x);
   await expect(scene.locator(".waiting").first()).toBeHidden();
 
   await openAt(page, "5.4");
@@ -909,7 +953,7 @@ test("5.2–5.4: pressing on mid-animation, and going back, land on the beat's o
   const scene = challenger(page);
   await openAt(page, "5.2a");
   await page.waitForTimeout(300);
-  for (const beat of ["5.2b", "5.2c", "5.2d", "5.2e", "5.3"]) {
+  for (const beat of ["5.2b", "5.2c", "5.2d", "5.2e", "5.2f", "5.3"]) {
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".stage")).toHaveAttribute("data-beat", beat);
     await page.waitForTimeout(250);
@@ -921,7 +965,7 @@ test("5.2–5.4: pressing on mid-animation, and going back, land on the beat's o
   const left = await scene.locator(".ch-arch svg *").evaluateAll((els) => els.filter((el) => /opacity|visibility|transform:|stroke/.test(el.getAttribute("style") ?? "")).length);
   expect(left, "inline styles left over").toBe(0);
   await page.keyboard.press("ArrowLeft");
-  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2e");
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2f");
   await expect(scene.locator(".fixed:visible")).toHaveCount(0);
   await expect(scene.locator(".pain:visible")).toHaveCount(4);
 });
@@ -929,7 +973,7 @@ test("5.2–5.4: pressing on mid-animation, and going back, land on the beat's o
 for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768]]) {
   test(`5.2a–5.4 fit at ${width}×${height}, and no two labels overlap`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const beat of ["5.2a", "5.2b", "5.2c", "5.2d", "5.2e", "5.3", "5.4"]) {
+    for (const beat of ["5.2a", "5.2b", "5.2c", "5.2d", "5.2e", "5.2f", "5.3", "5.4"]) {
       await openAt(page, beat);
       const frame = (await challenger(page).locator(".ch-frame").boundingBox())!;
       expect(within(frame, { x: 0, y: 0, width, height }), beat).toBe(true);

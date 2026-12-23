@@ -179,22 +179,24 @@ Middleware Doctoral Symposium '21, my proposal at the start of the PhD: tune not
 the cost of failures (snapshot interval: short recovery vs fewer writes; RocksDB; disk); RL agent observe →
 configure → reward. Presenter line: maybe an avenue we could explore together.
 
-### 5 · Challenger 2.0 (10 beats)
+### 5 · Challenger 2.0 (11 beats)
 Source: Tahir, Baili, Svaral et al., DEBS '24. 5.1 ACM DEBS Grand Challenge: teams worldwide build stream
 solutions; Challenger benchmarks them: a dotted map of the whole world (`src/data/world-map.json`), Challenger
 a pulsing pin on Munich, twelve teams on every inhabited continent, their arcs carrying packets to it (owner,
 2026-12-23). The team dots illustrate "worldwide"; they are not real teams, so no place is named. 5.2a–5.4 are one figure (owner, 2026-12-23; details in
 `2026-12-23-jku-challenger-pains-design.md`): Challenger is the frame around its API, its storage and our
-infrastructure; participants stand outside. 5.2a "Challenger": we create one VM per team, each team's
-solution moves into its VM, and one benchmark run plays the paper's call sequence (Fig. 2) between a VM and
-the API: create, start, next-batch ⇄ batch and result three times, end; each result goes on to storage as a
-row. Then one part breaks per press, the others dimmed, each leaving a red tag (paper, §4): 5.2b six of ten
-developers bounce off gRPC; 5.2c this year's record has a field the table lacks and migrations pile up;
-5.2d five VMs fill the 50 GB, the next is turned away, and setup ticks by hand, one stalling; 5.2e fault
-tolerance is an empty socket, "never tested". (The paper's VMs were all alike, for fairness, so "uneven
-hardware" is not a pain.) 5.3 "Challenger 2.0", one press, about 9 s: REST lets all ten in; MongoDB takes
-the new field; the job YAML deploys containers on Kubernetes and the waiting teams get in; each red tag turns
-green. 5.4 Chaos Mesh fills the socket ("fault tolerance, tested") and strikes a running container. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
+infrastructure; participants stand outside. 5.2a "Challenger": we create one VM per team, each
+team's solution moves into its VM and is set up by hand (ssh, install, deploy tick off). 5.2b on its own press,
+one benchmark run plays the paper's call sequence (Fig. 2) between a VM and the API: create, start, next-batch ⇄
+batch and result three times, end; each result goes on to storage as a row. Then one part breaks per press, the
+others dimmed, each leaving a red tag (paper, §4): 5.2c six of ten developers bounce off gRPC; 5.2d this year's
+record has a field the table lacks and migrations pile up; 5.2e five VMs fill the "fixed resources" (the paper's
+example is 50 GB), the next is turned away ("VMs cap the number of participants"), and the setup starts over by
+hand, one VM stalling; 5.2f fault tolerance is an empty socket, "never tested". (The paper's VMs were all alike,
+for fairness, so "uneven hardware" is not a pain.) 5.3 "Challenger 2.0", one press, about 10 s: REST lets all ten
+in; MongoDB takes the new field; the job YAML deploys containers on Kubernetes and the waiting teams get in; the
+cluster is full, so a solution that finished its benchmark is removed and the next participant takes its place; each
+red tag turns green. 5.4 Chaos Mesh fills the socket ("fault tolerance, tested") and strikes a running container. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
 68→49, 47→31, 32→27, 26→24 s (deck slide 6). 5.6 Better resource utilisation; more participants
 (no URL). 5.5 and 5.6 build one screen under one heading, "Finish time and what it
 brought": the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.

@@ -2,11 +2,12 @@
 /**
  * Scene 5, Challenger 2.0 (DEBS '24): the Grand Challenge, teams around the world sending to
  * Challenger in Munich (5.1). Challenger is one frame around its
- * API, its storage and our infrastructure, where we create a VM per team; a team's solution calls
- * the API and each result lands in storage (5.2a). Then one part breaks per press, the others
- * dimmed, each leaving a red tag: developers bounce off gRPC (5.2b), a new field does not fit the
- * table (5.2c), the VMs fill the storage and are set up by hand (5.2d), and fault tolerance is an
- * empty socket (5.2e). Challenger 2.0 fixes them in the same places, each tag turning green (5.3),
+ * API, its storage and our infrastructure, where we create a VM per team and each solution is set up by
+ * hand (5.2a); a solution calls the API and each result lands in storage (5.2b). Then one part breaks per press, the others
+ * dimmed, each leaving a red tag: developers bounce off gRPC (5.2c), a new field does not fit the
+ * table (5.2d), the VMs fill the fixed resources and their setup crawls (5.2e), and fault tolerance is an
+ * empty socket (5.2f). Challenger 2.0 fixes them in the same places, each tag turning green, and a
+ * finished solution leaves the cluster to make room for the next participant (5.3),
  * and Chaos Mesh fills the socket and strikes a running solution (5.4). Finish times, VM vs
  * container (5.5), with what it brought rising in a row under them (5.6), one screen.
  */
@@ -42,9 +43,9 @@ const tagsIn = (box: typeof API, pains: { red: string; green: string }[], key: "
 };
 const { pains } = c.old;
 const tagged = [
-  { slot: "api", on: "5.2b", box: API, pains: [pains.api] },
-  { slot: "store", on: "5.2c", box: STORE, pains: [pains.store] },
-  { slot: "runtime", on: "5.2d", box: RUN, pains: pains.runtime },
+  { slot: "api", on: "5.2c", box: API, pains: [pains.api] },
+  { slot: "store", on: "5.2d", box: STORE, pains: [pains.store] },
+  { slot: "runtime", on: "5.2e", box: RUN, pains: pains.runtime },
 ].map((part) => ({ ...part, red: tagsIn(part.box, part.pains, "red"), green: tagsIn(part.box, part.pains, "green") }));
 
 // API: ten developers come from outside; six of them (more than half) bounce off gRPC.
@@ -74,10 +75,16 @@ const SOCKET = { x: 1056, y: 430, w: 294, h: 96 };
 const yaml = { x: RUN.x + 20, y: 414, w: 350, h: 136, lines: c.new.yaml.trimEnd().split("\n") };
 const BOX = { w: 102, h: 62, gap: 12 };
 const boxes = Array.from({ length: 8 }, (_, k) => ({ x: 588 + (k % 4) * (BOX.w + BOX.gap), y: 414 + Math.floor(k / 4) * (BOX.h + BOX.gap) }));
-const teamCount = vms.length + waiting.length;
+// The cluster is full: the VMs' teams, those who waited, and one more. The first one finishes its
+// benchmark and leaves the cluster; that one more, the newcomer, takes its slot.
+const teamAt = (box: { x: number; y: number }) => ({ x: box.x + 28, y: box.y + BOX.h / 2 });
+const slot = boxes[0];
+const DONE = { x: OUTSIDE, y: 480 };
+// Those who come and go pass between the containers and the tags, clear of the YAML.
+const PASS = 566;
 const struck = boxes[3];
 
-// 5.2a: the run's calls ride between the last VM and the API, through the gap between the parts.
+// 5.2b: the run's calls ride between the last VM and the API, through the gap between the parts.
 const LANE = { vm: vms[vms.length - 1].x + VM.w / 2, y: 342, api: API.x + API.w / 2 };
 const callNames = [...c.old.calls, "batch"];
 
@@ -137,13 +144,13 @@ const teams = c.teams.map((at, i) => {
               <>
                 <g class="db-table ch-old" data-on="5.2a" data-off="5.3">
                   {[0, 1, 2].map((col) => <rect class="cell head" {...cell(col, 0)} />)}
-                  {[1, 2, 3].map((row) => <g class="db-row">{[0, 1, 2].map((col) => <rect class="cell" {...cell(col, row)} />)}</g>)}
+                  {[1, 2, 3].map((row) => <g class="db-row" data-on="5.2b">{[0, 1, 2].map((col) => <rect class="cell" {...cell(col, row)} />)}</g>)}
                 </g>
-                <g class="record ch-old" data-on="5.2c" data-off="5.3">
+                <g class="record ch-old" data-on="5.2d" data-off="5.3">
                   {[0, 1, 2].map((col) => <rect class="cell" {...cell(col, 4)} />)}
                   <rect class="cell new-field" {...cell(3, 4)} />
                 </g>
-                <g class="scripts ch-old" data-on="5.2c" data-off="5.3">
+                <g class="scripts ch-old" data-on="5.2d" data-off="5.3">
                   {scripts.map((sheet) => (
                     <g class="script">
                       <rect x={sheet.x} y={sheet.y} width="46" height="58" rx="3" />
@@ -174,12 +181,6 @@ const teams = c.teams.map((at, i) => {
                     </g>
                   ))}
                   {vms.map((vm) => <circle class="vm-team" r="11" cx={vm.x + VM.w / 2} cy={VM.y + 46} />)}
-                </g>
-                <g class="capacity ch-old" data-on="5.2d" data-off="5.3">
-                  <rect class="storage-bar" x={storage.x} y={storage.y} width={storage.w} height={storage.h} rx="10" />
-                  <text class="storage-label" x={storageEnd} y={storage.y + storage.h + 30}>{c.old.capacity.storage}</text>
-                  {/* The next team's VM: it shows only while it tries to get in. */}
-                  <rect class="extra-vm" x={storageEnd + 6} y={VM.y} width={VM.w} height={VM.h} rx="6" />
                   {vms.map((vm, k) => c.old.setup.map((step, j) => (
                     <g class="step">
                       <rect class:list={["tick", { stalled: k === STALLED.vm && j === STALLED.step }]} data-vm={k} data-step={j} x={vm.x + 18} y={VM.y + 65 + j * 22} width="11" height="11" rx="2" />
@@ -187,7 +188,13 @@ const teams = c.teams.map((at, i) => {
                     </g>
                   )))}
                 </g>
-                <g class="untested ch-old" data-on="5.2e" data-off="5.4">
+                <g class="capacity ch-old" data-on="5.2e" data-off="5.3">
+                  <rect class="storage-bar" x={storage.x} y={storage.y} width={storage.w} height={storage.h} rx="10" />
+                  <text class="storage-label" x={storageEnd} y={storage.y + storage.h + 30}>{c.old.capacity.label}</text>
+                  {/* The next team's VM: it shows only while it tries to get in. */}
+                  <rect class="extra-vm" x={storageEnd + 6} y={VM.y} width={VM.w} height={VM.h} rx="6" />
+                </g>
+                <g class="untested ch-old" data-on="5.2f" data-off="5.4">
                   <rect x={SOCKET.x} y={SOCKET.y} width={SOCKET.w} height={SOCKET.h} rx="12" />
                   {pains.faults.untested.map((line, i) => <text x={SOCKET.x + SOCKET.w / 2} y={SOCKET.y + 42 + i * 30}>{line}</text>)}
                 </g>
@@ -196,10 +203,15 @@ const teams = c.teams.map((at, i) => {
                   {yaml.lines.map((line, i) => <text x={yaml.x + 18} y={yaml.y + 42 + i * 32}>{line}</text>)}
                 </g>
                 <g class="containers" data-on="5.3">
-                  {boxes.map((box, k) => <rect class:list={["container", { free: k >= teamCount }]} x={box.x} y={box.y} width={BOX.w} height={BOX.h} rx="8" />)}
-                  {boxes.slice(0, teamCount).map((box, k) => (
-                    <circle class="container-team" r="11" cx={box.x + 28} cy={box.y + BOX.h / 2} data-from={k < vms.length ? undefined : waiting[k - vms.length].x} data-from-y={waiting[0].y} />
-                  ))}
+                  <rect class="container free" x={slot.x} y={slot.y} width={BOX.w} height={BOX.h} rx="8" />
+                  {/* The finished solution's container: it shows only until it is removed. */}
+                  <rect class="container finishing" x={slot.x} y={slot.y} width={BOX.w} height={BOX.h} rx="8" />
+                  {boxes.map((box, k) => <rect class:list={["container", k === 0 ? "newcomer" : "running"]} x={box.x} y={box.y} width={BOX.w} height={BOX.h} rx="8" />)}
+                  {boxes.map((box, k) => {
+                    const team = teamAt(box);
+                    const from = k === 0 ? OUTSIDE : waiting[k - vms.length]?.x;
+                    return <circle class:list={["container-team", { newcomer: k === 0 }]} r="11" cx={team.x} cy={team.y} data-from={from} data-from-y={waiting[0].y} data-pass={PASS} />;
+                  })}
                 </g>
                 <g class="ch-fault" data-on="5.4">
                   <g class="plug">
@@ -218,14 +230,20 @@ const teams = c.teams.map((at, i) => {
         {/* The people outside, and those who got in. */}
         {devs.map((dev) => (
           <>
-            <circle class:list={["dev", "ch-old", { away: dev.away }]} data-on="5.2b" data-off="5.3" r="11" cx={dev.away ? dev.out.x : dev.in.x} cy={dev.away ? dev.out.y : dev.in.y} data-out-x={dev.out.x} data-out-y={dev.out.y} data-in-y={dev.in.y} />
+            <circle class:list={["dev", "ch-old", { away: dev.away }]} data-on="5.2c" data-off="5.3" r="11" cx={dev.away ? dev.out.x : dev.in.x} cy={dev.away ? dev.out.y : dev.in.y} data-out-x={dev.out.x} data-out-y={dev.out.y} data-in-y={dev.in.y} />
             <circle class="dev-in" data-on="5.3" r="11" cx={dev.in.x} cy={dev.in.y} data-out-x={dev.away ? dev.out.x : dev.in.x} data-out-y={dev.away ? dev.out.y : dev.in.y} />
           </>
         ))}
-        {waiting.map((team) => <circle class="waiting ch-old" data-on="5.2d" data-off="5.3" r="11" cx={team.x} cy={team.y} />)}
+        {waiting.map((team) => <circle class="waiting ch-old" data-on="5.2e" data-off="5.3" r="11" cx={team.x} cy={team.y} />)}
 
-        {/* 5.2a: one benchmark run. */}
-        <g data-on="5.2a" data-off="5.2b" data-run data-vm={LANE.vm} data-lane={LANE.y} data-api={LANE.api} data-top={API.y + API.h} data-bottom={VM.y}>
+        <g class="done" data-on="5.3" data-dx={teamAt(slot).x - DONE.x} data-dy={teamAt(slot).y - DONE.y} data-pass={PASS - DONE.y}>
+          <circle r="11" cx={DONE.x} cy={DONE.y} />
+          <path d={`M${DONE.x - 5} ${DONE.y} l4 4 l7 -8`} />
+        </g>
+        <text class="done-label" data-on="5.3" x={DONE.x} y={DONE.y + 34}>{c.new.finished}</text>
+
+        {/* 5.2b: one benchmark run. */}
+        <g data-on="5.2b" data-off="5.2c" data-run data-vm={LANE.vm} data-lane={LANE.y} data-api={LANE.api} data-top={API.y + API.h} data-bottom={VM.y}>
           {callNames.map((name) => <text class="call-name" data-call={name} x={(LANE.vm + LANE.api) / 2} y={LANE.y - 16}>{name}</text>)}
           <circle class="call out" r="8" cx={LANE.vm} cy={VM.y} />
           <circle class="call back" r="8" cx={LANE.api} cy={API.y + API.h} />
@@ -320,7 +338,16 @@ const teams = c.teams.map((at, i) => {
           beat.from(team, { opacity: 0, duration: 0.2, clearProps: "opacity" }, 2.7 + k * 0.12);
           beat.set(team, { attr: { cx: x } }, 3.5 + k * 0.12);
         });
-        // Then one benchmark run: the solution's calls ride to the API, a batch rides back after
+        // Each is set up by hand: ssh, install, deploy.
+        m.fade(q(".step text"), 3.9, 0.4);
+        for (const tick of q(".step .tick")) {
+          const at = 4.3 + Number(tick.getAttribute("data-step")) * 0.45 + Number(tick.getAttribute("data-vm")) * 0.07;
+          beat.from(tick, { opacity: 0, duration: 0.15, clearProps: "opacity" }, at);
+        }
+        break;
+      }
+      case "5.2b": {
+        // One benchmark run: the solution's calls ride to the API, a batch rides back after
         // each next-batch, and each result goes on to storage as a row.
         const run = scene.querySelector<SVGGElement>(".ch-arch [data-run]");
         if (!run) break;
@@ -344,7 +371,7 @@ const teams = c.teams.map((at, i) => {
           }
           return t + TRIP + 0.05;
         };
-        let t = 4.1;
+        let t = 0.4;
         t = ride(out, "create", true, t);
         t = ride(out, "start", true, t);
         const from = Number(store.getAttribute("cx"));
@@ -360,7 +387,8 @@ const teams = c.teams.map((at, i) => {
         ride(out, "end", true, t);
         break;
       }
-      case "5.2b": {
+      case "5.2c": {
+        beat.timeScale(1.4);
         // Ten developers come up to the API; more than half bounce off gRPC and stay outside.
         [...q(".dev")].forEach((dev, k) => {
           const at = 0.6 + k * 0.09;
@@ -381,7 +409,8 @@ const teams = c.teams.map((at, i) => {
         m.enter(q('.pain[data-slot="api"]'), 2.4, 1.2);
         break;
       }
-      case "5.2c":
+      case "5.2d":
+        beat.timeScale(1.4);
         // This year's record slides under the table and jams on its new field; migrations pile up.
         beat.from(q(".record"), { x: -70, opacity: 0, duration: 0.6, ease: "power2.in", clearProps: "opacity,transform" }, 0.3);
         beat.from(q(".record .new-field"), { x: 12, duration: 0.8, ease: "elastic.out(1.4, 0.12)", immediateRender: false, clearProps: "transform" }, 0.9);
@@ -389,8 +418,9 @@ const teams = c.teams.map((at, i) => {
         m.fade(q(".scripts text"), 2.8);
         m.enter(q('.pain[data-slot="store"]'), 3.0, 1.2);
         break;
-      case "5.2d": {
-        // The VMs fill the storage; the next team's VM hits the wall and is turned away.
+      case "5.2e": {
+        beat.timeScale(1.55);
+        // The VMs fill our fixed resources; the next team's VM hits the wall and is turned away.
         m.draw(q(".ch-arch .storage-bar"), 0.2, 0.7);
         m.fade(q(".ch-arch .storage-label"), 0.6);
         m.pop(q(".ch-arch .waiting"), 0.7, 0.15);
@@ -403,21 +433,23 @@ const teams = c.teams.map((at, i) => {
         beat.to(extra, { opacity: 0, duration: 0.3, clearProps: "opacity,transform" }, 2.6);
         const [cap, setup] = [...q('.pain[data-slot="runtime"]')];
         m.enter(cap, 2.7, 1.2);
-        // Then each VM is set up by hand, step by step, at its own pace; one stalls.
-        m.fade(q(".ch-arch .step text"), 3.2);
+        // Then the setup by hand once more: the steps start over, each VM at its own pace; one stalls.
         const paces = [0.5, 0.9, 0.4, 0.8, 0.65];
+        beat.to(q(".ch-arch .tick:not(.stalled)"), { opacity: 0.1, duration: 0.2 }, 3.1);
         for (const tick of q(".ch-arch .tick")) {
           const vm = Number(tick.getAttribute("data-vm"));
-          const step = Number(tick.getAttribute("data-step"));
-          beat.fromTo(tick, { visibility: "hidden" }, { visibility: "visible", duration: 0.01, clearProps: "visibility" }, 3.6 + paces[vm] * (step + 1));
+          const at = 3.6 + paces[vm] * (Number(tick.getAttribute("data-step")) + 1);
+          if (tick.classList.contains("stalled")) beat.fromTo(tick, { visibility: "hidden" }, { visibility: "visible", duration: 0.01, clearProps: "visibility" }, at);
+          else beat.to(tick, { opacity: 1, duration: 0.1, clearProps: "opacity" }, at);
         }
         m.enter(setup, 6.4, 1.2);
         break;
       }
-      case "5.2e":
+      case "5.2f":
         m.pop(q(".ch-arch .untested"), 0.2, 0, 0.8);
         break;
       case "5.3": {
+        beat.timeScale(1.2);
         // One part after another: the old one lifts away, the new one takes its place, the same
         // action now works, and the red tag turns green.
         const swap = (part: string, at: number) => {
@@ -452,14 +484,40 @@ const teams = c.teams.map((at, i) => {
         swap("runtime", 5.5);
         m.leave(q(".vms, .capacity"), 5.5, -1);
         beat.from(q(".job"), { x: -260, opacity: 0, duration: 0.8, ease: "power3.out", clearProps: "opacity,transform" }, 6.0);
-        m.pop(q(".container"), 6.8, 0.09, 0.5);
-        for (const team of q(".container-team")) {
-          const from = team.getAttribute("data-from");
-          if (from) beat.from(team, { attr: { cx: Number(from), cy: Number(team.getAttribute("data-from-y")) }, duration: 0.8, ease: "power2.inOut" }, 7.5);
-          beat.from(team, { opacity: 0, duration: 0.3, clearProps: "opacity" }, 7.3);
+        m.pop(q(".container.free, .container.running"), 6.8, 0.07, 0.5);
+        beat.fromTo(q(".finishing"), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 6.8);
+        // Someone from outside passes under the YAML and up into a container.
+        const comeIn = (team: Element, at: number) => {
+          const [x, y, fromX, fromY, pass] = ["cx", "cy", "data-from", "data-from-y", "data-pass"].map((name) => Number(team.getAttribute(name)));
+          beat.set(team, { attr: { cx: fromX, cy: fromY } }, at);
+          beat.from(team, { opacity: 0, duration: 0.15, clearProps: "opacity" }, at + 0.01);
+          beat.to(team, { attr: { cx: fromX + 60, cy: pass }, duration: 0.25, ease: "power1.in" }, at);
+          beat.to(team, { attr: { cx: x - 30 }, duration: 0.5, ease: "none" }, at + 0.25);
+          beat.to(team, { attr: { cx: x, cy: y }, duration: 0.25, ease: "power1.out" }, at + 0.75);
+        };
+        for (const team of q(".container-team:not(.newcomer)")) {
+          if (team.getAttribute("data-from")) comeIn(team, 7.4);
+          else m.fade(team, 7.2, 0.3);
         }
         m.leave(q(".waiting"), 7.2);
-        turn("runtime", 8.2, 0.25);
+        // The cluster is full. One solution finishes its benchmark, gets its check mark and leaves;
+        // its container is removed, and the next participant takes the slot.
+        const done = scene.querySelector<SVGElement>(".done");
+        if (done) {
+          const [dx, dy, pass] = ["dx", "dy", "pass"].map((key) => Number(done.dataset[key]));
+          beat.fromTo(done, { x: dx, y: dy }, { x: dx - 30, y: pass, duration: 0.25, ease: "power1.in" }, 9.4);
+          beat.to(done, { x: 60, duration: 0.5, ease: "none" }, 9.65);
+          beat.to(done, { x: 0, y: 0, duration: 0.25, ease: "power1.out", clearProps: "transform" }, 10.15);
+          m.fade(done, 7.2, 0.3);
+          beat.from(done.querySelector("circle"), { fill: "#58a6ff", duration: 0.3, clearProps: "fill" }, 8.7);
+          m.fade(done.querySelector("path"), 8.7, 0.3);
+        }
+        beat.to(q(".finishing"), { opacity: 0, duration: 0.4, clearProps: "opacity" }, 9.4);
+        m.fade(q(".done-label"), 10.4, 0.4);
+        const next = scene.querySelector(".container-team.newcomer");
+        if (next) comeIn(next, 10.5);
+        m.pop(q(".container.newcomer"), 10.9, 0, 0.5);
+        turn("runtime", 11.2, 0.15);
         break;
       }
       case "5.4":

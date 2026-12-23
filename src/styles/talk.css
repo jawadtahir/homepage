@@ -1251,9 +1251,9 @@ h2[data-now],
   transition: opacity var(--t-dur) var(--t-ease);
 }
 /* A pain's part stays bright; the others step back. */
-.stage[data-beat="5.2b"] .ch-part:not([data-part="api"]),
-.stage[data-beat="5.2c"] .ch-part:not([data-part="store"]),
-.stage:is([data-beat="5.2d"], [data-beat="5.2e"]) .ch-part:not([data-part="runtime"]) {
+.stage[data-beat="5.2c"] .ch-part:not([data-part="api"]),
+.stage[data-beat="5.2d"] .ch-part:not([data-part="store"]),
+.stage:is([data-beat="5.2e"], [data-beat="5.2f"]) .ch-part:not([data-part="runtime"]) {
   opacity: 0.35;
 }
 .part-box {
@@ -1268,6 +1268,8 @@ h2[data-now],
   filter: drop-shadow(0 0 8px rgb(63 185 80 / 0.45));
 }
 .ch-arch .part {
+  fill: var(--t-ink);
+  font-size: 26px;
   text-anchor: start;
 }
 .slot-name {
@@ -1296,7 +1298,7 @@ h2[data-now],
 .fixed text {
   fill: var(--t-cloud);
 }
-/* 5.2a: one benchmark run. The calls show only while they ride (the scene's hook). */
+/* 5.2b: one benchmark run. The calls show only while they ride (the scene's hook). */
 .ch-arch .wire {
   stroke: var(--t-muted);
 }
@@ -1306,7 +1308,7 @@ h2[data-now],
   stroke-width: 2.5;
   stroke-dasharray: 6 6;
 }
-.ch-arch :is(.call, .call-name, .store-dot, .extra-vm) {
+.ch-arch :is(.call, .call-name, .store-dot, .extra-vm, .finishing) {
   opacity: 0;
 }
 .ch-arch :is(.call.out, .store-dot) {
@@ -1410,8 +1412,8 @@ h2[data-now],
 .ch-arch .tick {
   fill: var(--t-cloud);
 }
-/* The VM whose setup stalls: its last step blinks, never done. */
-.ch-arch .tick.stalled {
+/* From 5.2e, one VM's setup stalls: its last step blinks, never done. */
+.stage:is([data-beat="5.2e"], [data-beat="5.2f"], [data-beat="5.3"]) .tick.stalled {
   fill: var(--t-stream);
   animation: stall 1s steps(2) infinite;
 }
@@ -1427,6 +1429,22 @@ h2[data-now],
   fill: none;
   stroke-dasharray: 5 5;
   stroke-opacity: 0.6;
+}
+/* The solution that finished its benchmark, outside again. */
+.done circle {
+  fill: var(--t-cloud);
+}
+.done path {
+  fill: none;
+  stroke: var(--t-bg);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.done-label {
+  fill: var(--t-cloud);
+  font-size: 17px;
+  text-anchor: middle;
 }
 .ch-arch .job rect {
   fill: var(--t-bg);
