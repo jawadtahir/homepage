@@ -61,8 +61,10 @@ const NEW_MEAN = 470;
 const BASE = 340;
 // Every shape has the same number of points, so one shape can be tweened into the next.
 const POINTS = 120;
+/** The y of a curve's peak. */
+const peakY = (sigma: number) => BASE - (40 + 8400 / sigma);
 function bell(mean: number, sigma: number): string {
-  const peak = 40 + 8400 / sigma;
+  const peak = BASE - peakY(sigma);
   const from = Math.max(20, mean - 4 * sigma);
   const to = Math.min(1080, mean + 4 * sigma);
   const points: string[] = [];
@@ -76,7 +78,8 @@ function bell(mean: number, sigma: number): string {
 const oldShapes = SPREADS.map((sigma) => bell(OLD_MEAN, sigma));
 const newShapes = SPREADS.map((sigma) => bell(NEW_MEAN, sigma));
 const lines = (text: string) => text.trimEnd().split("\n");
-const lastPeak = BASE - (40 + 8400 / SPREADS.at(-1)!);
+// The names ride on the peaks: their baselines, one per shape.
+const nameYs = SPREADS.map((sigma) => peakY(sigma) - 16);
 const nextHeading = (i: number) => headings[i + 1]?.beat;
 // Where the 2.2 runs land on 2.3: spread along the axis under the new build's widest curve.
 const landing = Array.from({ length: RUNS }, (_, i) => (NEW_MEAN + SPREADS[0] * 1.6 * ((2 * i) / (RUNS - 1) - 1)).toFixed(0));
@@ -125,10 +128,9 @@ const landing = Array.from({ length: RUNS }, (_, i) => (NEW_MEAN + SPREADS[0] * 
           <path class="dist old" d={oldShapes[0]} data-shapes={oldShapes.join("|")} data-beats={SPREAD_BEATS.join(" ")} />
           <path class="dist new" d={newShapes[0]} data-shapes={newShapes.join("|")} data-beats={SPREAD_BEATS.join(" ")} />
           <text class="cant-tell" data-on="2.3" data-off="2.4" x={(OLD_MEAN + NEW_MEAN) / 2} y="120" text-anchor="middle">{cantTell}</text>
-          <g class="labels" data-on="2.7">
-            <text class="label-new" x={NEW_MEAN} y={lastPeak - 16} text-anchor="middle">new</text>
-            <text class="label-old" x={OLD_MEAN} y={lastPeak - 16} text-anchor="middle">old</text>
-          </g>
+          {([["old", OLD_MEAN], ["new", NEW_MEAN]] as const).map(([name, x]) => (
+            <text class={`name label-${name}`} x={x} y={nameYs[0]} data-ys={nameYs.join("|")} data-beats={SPREAD_BEATS.join(" ")} text-anchor="middle">{name}</text>
+          ))}
         </svg>
         <p class="dt-note">{note}</p>
       </div>
@@ -366,7 +368,7 @@ const landing = Array.from({ length: RUNS }, (_, i) => (NEW_MEAN + SPREADS[0] * 
   }
 
   /** The curves' shape for a beat: the last isolation step at or before it. */
-  function shapeIndex(path: SVGPathElement, beatId: string): number {
+  function shapeIndex(path: SVGElement, beatId: string): number {
     const ids = (document.querySelector<HTMLElement>(".stage")?.dataset.ids ?? "").split(" ");
     const steps = (path.dataset.beats ?? "").split(" ");
     let index = 0;
@@ -386,6 +388,13 @@ const landing = Array.from({ length: RUNS }, (_, i) => (NEW_MEAN + SPREADS[0] * 
       const target = (curve.dataset.shapes ?? "").split("|")[shapeIndex(curve, beatId)];
       if (beat && curve.getAttribute("d") !== target) beat.to(curve, { attr: { d: target }, duration: 1.2, ease: "power2.inOut" }, 0.1);
       else gsap.set(curve, { attr: { d: target } });
+    }
+    // Their names ride on the peaks, with the same timing.
+    const names = [...scene.querySelectorAll<SVGTextElement>(".noise .name")];
+    for (const name of names) {
+      const y = Number((name.dataset.ys ?? "").split("|")[shapeIndex(name, beatId)]);
+      if (beat && Number(name.getAttribute("y")) !== y) beat.to(name, { attr: { y }, duration: 1.2, ease: "power2.inOut" }, 0.1);
+      else gsap.set(name, { attr: { y } });
     }
 
     // The story plays on a forward 2.2, and the flow starts when it ends; anywhere else in the
@@ -422,11 +431,12 @@ const landing = Array.from({ length: RUNS }, (_, i) => (NEW_MEAN + SPREADS[0] * 
       // The runs from 2.2 fall into the chart first, and the curves rise where they landed.
       runsFall(beat, scene, pipeline);
       beat.from(curves, { scaleY: 0, transformOrigin: "50% 100%", duration: 1.1, stagger: 0.25, ease: "power3.out", clearProps: "transform" }, 1.05);
+      beat.from(names, { opacity: 0, duration: 0.5, stagger: 0.25, clearProps: "opacity" }, 1.7);
       beat.from(scene.querySelector(".cant-tell"), { opacity: 0, duration: 0.6, clearProps: "opacity" }, 2.1);
     }
     if (beatId === "2.7") {
-      // The verdict: each curve is named from above, and the analysis stage lights up.
-      beat.from(scene.querySelector(".noise .labels"), { y: -30, opacity: 0, duration: 0.7, ease: "back.out(1.4)", clearProps: "opacity,transform" }, 0.1);
+      // The verdict: the names stand out, and the analysis stage lights up.
+      beat.from(names, { scale: 1.8, transformOrigin: "50% 100%", duration: 0.7, stagger: 0.15, ease: "back.out(1.4)", clearProps: "transform" }, 0.1);
     }
   });
 </script>

@@ -62,7 +62,10 @@ export interface PgvalContent {
   faults: { beat: string; label: string; effect: string; throughput?: string; latency?: string; cost: string }[];
   reliability: string[];
   failureCost: { system: string; seconds: number }[];
-  cards: string[];
+  /** 3.8: each card is a link to its page. */
+  cards: { text: string; url: string }[];
+  /** 3.4: the note under the run without faults. */
+  baselineNote: string;
   curveNote: string;
 }
 

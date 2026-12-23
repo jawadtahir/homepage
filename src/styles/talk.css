@@ -837,6 +837,13 @@ h2[data-now],
   font: 20px var(--t-mono);
 }
 .legend .throughput { fill: var(--t-bench); }
+/* The two notes share one place: the baseline's, then the faults'. */
+.pg-notes {
+  display: grid;
+}
+.pg-notes > * {
+  grid-area: 1 / 1;
+}
 .pg-note {
   margin: calc(0.4 * var(--u)) 0 0;
   font-size: calc(1 * var(--u));
@@ -945,20 +952,17 @@ h2[data-now],
   gap: calc(2 * var(--u));
   align-content: start;
 }
-/* The cards; a link card (the repo) is an <a>, the whole card clickable. */
+/* The cards; each is an <a>, the whole card clickable. */
 .pg-cards > * {
   padding: calc(2 * var(--u));
-  border: 1px solid var(--t-line);
+  border: 1px solid var(--t-bench);
   border-radius: calc(0.6 * var(--u));
   background: var(--t-panel);
+  color: var(--t-bench);
   font-size: calc(1.6 * var(--u));
 }
 .pg-cards .nobreak {
   white-space: nowrap;
-}
-.pg-cards > :last-child {
-  border-color: var(--t-bench);
-  color: var(--t-bench);
 }
 .pg-cards a {
   text-decoration: none;
@@ -973,6 +977,11 @@ h2[data-now],
 /* A drop in the reliability list, such as "−50 %". */
 .pg-drop {
   color: var(--t-ds);
+}
+/* A percentage in a journey stop's lines, such as "75 %" on 1.4: an improvement. */
+.gain {
+  color: var(--t-cloud);
+  white-space: nowrap;
 }
 
 /* ---- scene 4: config 2.0 callback ---------------------------------------------------- */

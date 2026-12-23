@@ -118,7 +118,7 @@ systems; taught Cloud Databases for five semesters; co-chair, ACM DEBS Grand Cha
 Visiting Researcher: benchmarked Kubernetes schedulers to optimise gang scheduling of ML jobs (same
 three), then back. 1.4 Side trip **University of Toronto**, Visiting Graduate Student: selected for
 U of T's IVGS programme; TA, Distributed Systems; deployed pTA, a Kubernetes-based autograder, staff
-workload cut by at least 75 % (pTA paper, DataEd @ SIGMOD '23, evaluated at TUM and U of T)
+workload cut by at least 75 % (the 75 % in green; pTA paper, DataEd @ SIGMOD '23, evaluated at TUM and U of T)
 (distributed systems + benchmarking), then back. 1.5 **Munich, Pre-PhD**, Software Engineer, Intel:
 MS Computer Science (TUM); PMIC of 5G modems; Intel Invention Discovery Award (distributed systems +
 GenAI / ML). 1.6 **Lahore, early career**, Software Engineer, NETSOL: 4 years in industry; MS in Computer Science, LUMS;
@@ -141,7 +141,7 @@ small histogram in the analysis box, where they stay for the rest of 2.2. After 
 three grey commits keeps the pipeline busy (stepping into a machine in each pool); from 2.3 on it is
 faint (35 %) and slower. Back, jumps and reloads show only the flow and the histogram.
 2.3 Same code, many runs: the histogram's runs fall from the analysis box into the chart (bending around the
-toggles) and land along its axis, where the curves rise: a wide spread; old vs new "can't tell". 2.4–2.6 **Live**: three toggles, *whole GPU*, *clocks locked*,
+toggles) and land along its axis, where the curves rise: a wide spread; "Which is better? Can't tell."; "old" and "new" name their curves from here on and ride on the peaks as they narrow. 2.4–2.6 **Live**: three toggles, *whole GPU*, *clocks locked*,
 *boost off*; each click (or →) narrows the spread. Label: "illustration, not measured data". 2.7 Old and new
 clearly apart; statistical analysis → "regression alert you can trust".
 
@@ -156,7 +156,9 @@ one bus runs under the row from the source to the sink, dashed in the checks' gr
 path), with a dot where each check taps it. Each output carries its input IDs. The fault injector fades
 in last, with its wire, after the events start flowing. 3.3 "Measuring it right": benchmark separated
 from the system under test; each instance on a dedicated node; every experiment ≥ 3 runs; latency from one
-broker's clock; reproducible on AWS or OpenNebula (Terraform + Ansible, in the repo's `Infra/`). 3.4 Control → failure → recovery timeline (T0–T4); throughput line draws itself. Phase
+broker's clock; reproducible on AWS or OpenNebula (Terraform + Ansible, in the repo's `Infra/`). 3.4 "First, a run without faults":
+the timeline and a flat throughput line, marked "schematic", with no failure phase (owner, 2026-12-23: a flat line
+through a failure band was misleading); the band, the phase names, T2 and T3 arrive with the first fault on 3.5a. Phase
 lengths are **not** shown (the paper says 90 s in §3.2.4 and 30 s in §4.1.2). 3.5 **Live**: three buttons
 inject into one Kafka Streams instance. *Crash* and *delay > timeout*: tasks move to healthy nodes,
 throughput −3–7 %, failure cost 2–4 s. *Delay < timeout*: the slow node keeps its tasks, latency up to 11×,
@@ -165,8 +167,8 @@ shaped after the paper's Figures 8–9, not exact data. 3.6–3.8 build **one sc
 "Key Takeaways"; nothing leaves. 3.6 Reliability (left): single stream 100 %; with a join, late
 events are dropped and faults can halve it; 2× producers −50 % (the −50 % in red); best when parallelism = partitions. 3.7
 Failure cost, worst fault (right, Table 4): Kafka Streams 29 s, Flink 81 s, Storm 440 s. 3.8 Cards along
-the bottom: STORM-4000 (late tuples → serialization exception); VLDB vol. 18, artifacts available;
-github.com/jawadtahir/DSPF-BM, the whole card a link to the repo that opens in a new tab.
+the bottom, each a link that opens in a new tab (the Apache bug report, the paper's PDF, the repo): STORM-4000 (late tuples → serialization exception); VLDB vol. 18, artifacts available;
+github.com/jawadtahir/DSPF-BM.
 
 ### 4 · Config 2.0 callback (5 beats)
 Paraphrased, no quote marks. 4.1 Last year, after my talk, you asked me which problems in stream processing

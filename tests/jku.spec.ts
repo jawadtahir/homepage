@@ -673,7 +673,7 @@ for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080]]) {
   });
 }
 
-test("3.8: the halving shows in red, and the repo card opens the repo in a new tab", async ({ page }) => {
+test("3.8: the halving shows in red, and every card opens its page in a new tab", async ({ page }) => {
   await openAt(page, "3.8");
   const scene = page.locator('.scene[data-scene="3"]');
   const line = scene.locator(".pg-rel li").filter({ hasText: "2× producers" });
@@ -681,17 +681,64 @@ test("3.8: the halving shows in red, and the repo card opens the repo in a new t
   await expect(drop).toHaveText("−50 %");
   await expect(drop).toHaveCSS("color", "rgb(255, 123, 114)");
   expect(await line.evaluate((el) => getComputedStyle(el).color)).not.toBe("rgb(255, 123, 114)");
-  const repo = scene.locator(".pg-cards a");
-  await expect(repo).toHaveCount(1);
-  await expect(repo).toHaveText("github.com/jawadtahir/DSPF-BM");
-  await expect(repo).toHaveAttribute("href", "https://github.com/jawadtahir/DSPF-BM");
-  await expect(repo).toHaveAttribute("target", "_blank");
-  await expect(repo).toHaveAttribute("rel", "noopener");
-  // The whole card is the link.
-  const card = (await repo.boundingBox())!;
-  const article = (await scene.locator(".pg-cards > *").last().boundingBox())!;
-  expect(Math.abs(card.width - article.width)).toBeLessThan(2);
-  expect(Math.abs(card.height - article.height)).toBeLessThan(2);
+  const cards = scene.locator(".pg-cards > a");
+  await expect(cards).toHaveCount(3);
+  await expect(scene.locator(".pg-cards > *")).toHaveCount(3);
+  const pages = [
+    ["STORM-4000", "https://issues.apache.org/jira/browse/STORM-4000"],
+    ["VLDB vol. 18", "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf"],
+    ["github.com/jawadtahir/DSPF-BM", "https://github.com/jawadtahir/DSPF-BM"],
+  ];
+  for (const [i, [text, href]] of pages.entries()) {
+    const card = cards.nth(i);
+    await expect(card).toContainText(text);
+    await expect(card).toHaveAttribute("href", href);
+    await expect(card).toHaveAttribute("target", "_blank");
+    await expect(card).toHaveAttribute("rel", "noopener");
+    // All three look like links.
+    await expect(card).toHaveCSS("color", "rgb(88, 166, 255)");
+  }
+});
+
+test("3.4 is a run without faults: no failure phase until the first fault on 3.5a", async ({ page }) => {
+  const scene = page.locator('.scene[data-scene="3"]');
+  await openAt(page, "3.4");
+  await expect(scene.locator("h2:visible")).toHaveText(["First, a run without faults"]);
+  await expect(scene.locator(".failure-band")).toBeHidden();
+  await expect(scene.locator(".phase:visible")).toHaveCount(0);
+  await expect(scene.locator(".mark:visible")).toHaveCount(3);
+  await expect(scene.locator(".pg-note:visible")).toHaveText(["schematic"]);
+  for (const beat of ["3.5a", "3.5b", "3.5c"]) {
+    await openAt(page, beat);
+    await expect(scene.locator(".failure-band")).toBeVisible();
+    await expect(scene.locator(".phase:visible")).toHaveText(["control", "failure", "recovery"]);
+    await expect(scene.locator(".mark:visible")).toHaveCount(5);
+    await expect(scene.locator(".pg-note:visible")).toHaveText(["curves follow the paper's Figures 8–9"]);
+  }
+});
+
+test("2.3–2.7: old and new are named on their curves, and the names ride on the peaks", async ({ page }) => {
+  const scene = page.locator('.scene[data-scene="2"]');
+  /** The gap between each name's baseline and its curve's peak, in the drawing's units. */
+  const gaps = `["old", "new"].map((name) => {
+    const ys = document.querySelector(".noise .dist." + name).getAttribute("d").match(/ -?[\\d.]+(?= L| Z)/g).map(Number);
+    return Math.min(...ys) - Number(document.querySelector(".noise .label-" + name).getAttribute("y"));
+  })`;
+  const read = () => page.evaluate((code) => new Function(`return ${code}`)() as number[], gaps);
+  for (const beat of ["2.3", "2.4", "2.5", "2.6", "2.7"]) {
+    await openAt(page, beat);
+    await expect(scene.locator(".label-old")).toHaveText("old");
+    await expect(scene.locator(".label-new")).toHaveText("new");
+    await expect(scene.locator(".label-new")).toBeVisible();
+    for (const gap of await read()) expect(Math.abs(gap - 16), beat).toBeLessThan(1);
+  }
+  await openAt(page, "2.3");
+  await expect(scene.getByText("Which is better? Can't tell.")).toBeVisible();
+  // While a toggle narrows the curves, the names stay on the peaks.
+  await page.keyboard.press("ArrowRight");
+  const moving = await sample(page, 1000, `Math.max(...${gaps}.map((gap) => Math.abs(gap - 16)))`);
+  // The wide curves' tails are cropped, so a peak dips up to 4.4 below its straight path (of 32).
+  expect(Math.max(...moving)).toBeLessThan(6);
 });
 
 test("the PGVal failure-cost bars scale with the seconds", async ({ page }) => {
@@ -1373,4 +1420,13 @@ test("a leaving journey card fades where it is, without a jump", async ({ page }
   await page.keyboard.press("ArrowRight");
   const tops = await sample(page, 400, `getComputedStyle(${card}).visibility === "visible" ? ${card}.getBoundingClientRect().top : ${rest}`);
   expect(Math.max(...tops.map((t) => Math.abs(t - Number(rest)))), `tops: ${tops.join(" ")}`).toBeLessThan(1);
+});
+
+test("1.4: the workload cut's 75 % shows in green, the rest of its line does not", async ({ page }) => {
+  await openAt(page, "1.4");
+  const line = page.locator('.scene[data-scene="1"] li:visible').filter({ hasText: "staff workload" });
+  await expect(line).toHaveText("Deployed pTA, a Kubernetes-based autograder: staff workload cut by at least 75 %");
+  await expect(line.locator(".gain")).toHaveText("75 %");
+  await expect(line.locator(".gain")).toHaveCSS("color", "rgb(63, 185, 80)");
+  expect(await line.evaluate((el) => getComputedStyle(el).color)).not.toBe("rgb(63, 185, 80)");
 });

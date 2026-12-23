@@ -2,7 +2,8 @@
 /**
  * Scene 3, PGVal (VLDB '25), the main PhD paper, told through Kafka Streams: the question (3.1),
  * the benchmark's architecture built box by box (3.2) and how it measures (3.3), an experiment's
- * timeline (3.4), three live faults, each its own beat (3.5a–c), then one screen that builds up:
+ * timeline without faults (3.4), three live faults, each its own beat, the first bringing in the
+ * failure and recovery phases (3.5a–c), then one screen that builds up:
  * reliability (3.6), failure cost (3.7) and where it led (3.8). Curves are stylised after the paper's Figures 8–9; the phase
  * lengths are not shown.
  */
@@ -124,16 +125,16 @@ const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
             <button class="fault-button" type="button" data-goto={fault.beat} aria-pressed="false">⚡ {fault.label}</button>
           ))}
         </div>
-        <svg viewBox="0 0 1240 440" role="img" aria-label="Throughput over the experiment: control, failure and recovery phases (stylised)">
-          <rect class="failure-band" x={T[2]} y="20" width={T[3] - T[2]} height={BASE - 20} />
+        <svg viewBox="0 0 1240 440" role="img" aria-label="Throughput over the experiment: first without faults, then with a failure and a recovery phase (stylised)">
+          <rect class="failure-band" data-on="3.5a" x={T[2]} y="20" width={T[3] - T[2]} height={BASE - 20} />
           {c.timeline.phases.map((phase, i) => {
             const from = [T[1], T[2], T[3]][i];
             const to = [T[2], T[3], T[4]][i];
-            return <text class="phase" x={(from + to) / 2} y="48">{phase}</text>;
+            return <text class="phase" data-on="3.5a" x={(from + to) / 2} y="48">{phase}</text>;
           })}
           <line class="axis" x1={T[0]} y1={BASE} x2="1200" y2={BASE} />
           {c.timeline.marks.map((mark, i) => (
-            <g class="mark">
+            <g class="mark" data-on={i === 2 || i === 3 ? "3.5a" : "3.4"}>
               <line x1={T[i]} y1={BASE} x2={T[i]} y2={BASE + 12} />
               <text x={T[i]} y={BASE + 40}>{mark.t}</text>
               <text class="mark-label" x={T[i]} y={BASE + 70}>{mark.label}</text>
@@ -146,7 +147,10 @@ const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
             <text class="throughput" x="1200" y="110" text-anchor="end">throughput</text>
           </g>
         </svg>
-        <p class="pg-note">{c.curveNote}</p>
+        <div class="pg-notes">
+          <p class="pg-note" data-on="3.4" data-off="3.5a">{c.baselineNote}</p>
+          <p class="pg-note" data-on="3.5a">{c.curveNote}</p>
+        </div>
       </div>
       <div class="pg-fault-cards">
         {c.faults.map((fault, i) => (
@@ -193,13 +197,11 @@ const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
       </div>
 
       <div class="pg-cards" data-on="3.8">
-        {c.cards.map((card) => {
-          // A link card is a link to its address, opening in a new tab. It wraps only after its
+        {c.cards.map(({ text, url }) => {
+          // Each card is a link to its page, opening in a new tab. An address wraps only after its
           // last "/", so a name like DSPF-BM never splits at its hyphen.
-          if (!/^\S+\/\S+$/.test(card)) return <article>{card}</article>;
-          const cut = card.lastIndexOf("/") + 1;
-          const href = `https://${card}`;
-          return <a href={href} {...linkAttrs(href)}>{card.slice(0, cut)}<wbr /><span class="nobreak">{card.slice(cut)}</span></a>;
+          const cut = /^\S+\/\S+$/.test(text) ? text.lastIndexOf("/") + 1 : 0;
+          return <a href={url} {...linkAttrs(url)}>{cut ? <>{text.slice(0, cut)}<wbr /><span class="nobreak">{text.slice(cut)}</span></> : text}</a>;
         })}
       </div>
     </div>
@@ -238,14 +240,20 @@ const BAR = { x: 250, max: 480, h: 56, gap: 34, width: 860 };
         break;
       case "3.4":
         m.draw(q(".pg-chart .axis"), 0.3, 0.9);
-        m.pop(q(".pg-chart .mark"), 0.6, 0.12, 0.5);
-        m.fade(q(".pg-chart .phase, .pg-chart .failure-band, .pg-chart .legend .throughput"), 1.1);
+        m.pop(q('.pg-chart .mark[data-on="3.4"]'), 0.6, 0.12, 0.5);
+        m.draw(q('.curve[data-on="3.4"]'), 0.8, 1.6);
+        m.fade(q(".pg-chart .legend .throughput"), 1.1);
         m.rise(q(".fault-button"), 0.8, 0.12);
         break;
       case "3.5a":
       case "3.5b":
       case "3.5c": {
         // A fault: the band flashes, the run's curve draws through it, its card slides in.
+        // The first fault brings the failure and recovery phases into the chart.
+        if (beatId === "3.5a") {
+          m.pop(q('.pg-chart .mark[data-on="3.5a"]'), 0.1, 0.12, 0.5);
+          m.fade(q(".pg-chart .phase"), 0.2);
+        }
         const band = scene.querySelector(".failure-band");
         if (band) {
           beat.to(band, { opacity: 0.35, duration: 0.25, repeat: 3, yoyo: true, ease: "power1.inOut" }, 0.1);

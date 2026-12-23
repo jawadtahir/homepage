@@ -120,7 +120,7 @@ test("PGVal numbers are the paper's, and the talk keeps to its own work", () => 
   expect(shortDelay.cost).toBe("27–29 s");
   expect(content.timeline.marks.map((m) => m.t)).toEqual(["T0", "T1", "T2", "T3", "T4"]);
   expect(content.timeline.phases).toEqual(["control", "failure", "recovery"]);
-  expect(content.cards).toContain("github.com/jawadtahir/DSPF-BM");
+  expect(content.cards.map((card) => card.text)).toContain("github.com/jawadtahir/DSPF-BM");
   expect(content.architecture.flow).toEqual(["data generator", "source", "Kafka Streams", "sink"]);
   expect(content.architecture.checks).toEqual(["oracle", "PG validation", "performance calculator"]);
   // The repo's Infra/ folder: Terraform for AWS and OpenNebula, Ansible to set the machines up.

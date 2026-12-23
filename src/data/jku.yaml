@@ -127,7 +127,7 @@ scenes:
         - { beat: "2.4", label: whole GPU }
         - { beat: "2.5", label: clocks locked }
         - { beat: "2.6", label: boost off }
-      cantTell: "old vs new: can't tell"
+      cantTell: "Which is better? Can't tell."
       note: "illustration, not measured data"
       verdict: regression alert you can trust
 
@@ -153,7 +153,7 @@ scenes:
         - { beat: "3.1", text: Do stream processors keep their promises? }
         - { beat: "3.2", text: "PGVal: checking the processing guarantee" }
         - { beat: "3.3", text: Measuring it right }
-        - { beat: "3.4", text: "Control → failure → recovery" }
+        - { beat: "3.4", text: "First, a run without faults" }
         - { beat: "3.5a", text: Faults in one Kafka Streams instance }
         # 3.6–3.8 build one screen under one heading: reliability, failure cost, then the paper.
         - { beat: "3.6", text: Key Takeaways }
@@ -195,9 +195,12 @@ scenes:
         - { system: Flink, seconds: 81 }
         - { system: Storm, seconds: 440 }
       cards:
-        - "STORM-4000: late tuples → serialization exception"
-        - "VLDB vol. 18 · artifacts available"
-        - github.com/jawadtahir/DSPF-BM
+        # Each opens its page in a new tab: the bug report, the paper, the repo.
+        - { text: "STORM-4000: late tuples → serialization exception", url: "https://issues.apache.org/jira/browse/STORM-4000" }
+        - { text: "VLDB vol. 18 · artifacts available", url: "https://www.vldb.org/pvldb/vol18/p585-tahir.pdf" }
+        - { text: github.com/jawadtahir/DSPF-BM, url: "https://github.com/jawadtahir/DSPF-BM" }
+      # 3.4 shows no fault, so its line follows no figure; the faults' curves (3.5) do.
+      baselineNote: schematic
       curveNote: "curves follow the paper's Figures 8–9"
 
   - id: "4"
