@@ -123,6 +123,8 @@ export interface ChallengerContent {
   /** 5.4: the tool that injects the faults. */
   faultTool: string;
   finish: { cores: number; vm: number; container: number }[];
+  /** 5.5: how to read the chart, under its legend. */
+  finishHint: string;
   outcomes: string[];
 }
 

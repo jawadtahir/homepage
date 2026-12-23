@@ -193,7 +193,7 @@ const teams = c.teams.map((at, i) => {
                 </g>
                 <g class="capacity ch-old" data-on="5.2e" data-off="5.3c">
                   <rect class="storage-bar" x={storage.x} y={storage.y} width={storage.w} height={storage.h} rx="10" />
-                  <text class="storage-label" x={storageEnd} y={storage.y + storage.h + 30}>{c.old.capacity.label}</text>
+                  <text class="storage-label" x={storageEnd + 36} y={RUN.y + RUN.h - TAG_H + 11}>{c.old.capacity.label}</text>
                   {/* The next team's VM: it shows only while it tries to get in. */}
                   <rect class="extra-vm" x={storageEnd + 6} y={VM.y} width={VM.w} height={VM.h} rx="6" />
                 </g>
@@ -296,6 +296,7 @@ const teams = c.teams.map((at, i) => {
         <g class="legend">
           <rect class="swatch vm" x="1000" y="10" width="28" height="28" rx="4" /><text x="1040" y="33">VM</text>
           <rect class="swatch container" x="1110" y="10" width="28" height="28" rx="4" /><text x="1150" y="33">container</text>
+          <text class="hint" x="1280" y="74">{c.finishHint}</text>
         </g>
       </svg>
       <ul class="ch-outcomes" data-on="5.6">

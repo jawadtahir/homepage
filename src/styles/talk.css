@@ -1673,6 +1673,11 @@ h2[data-now],
 .ch-finish .legend text {
   text-anchor: start;
 }
+.ch-finish .legend .hint {
+  fill: var(--t-muted);
+  font-size: 18px;
+  text-anchor: end;
+}
 .ch-outcomes {
   display: flex;
   flex-wrap: nowrap;

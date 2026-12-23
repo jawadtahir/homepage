@@ -161,7 +161,7 @@ the timeline and a flat throughput line, marked "schematic", with no failure pha
 through a failure band was misleading); the band, the phase names, T2 and T3 arrive with the first fault on 3.5a. Phase
 lengths are **not** shown (the paper says 90 s in §3.2.4 and 30 s in §4.1.2). 3.5 **Live**: three buttons
 inject into one Kafka Streams instance. *Crash* and *delay > timeout*: tasks move to healthy nodes,
-throughput −3–7 %, failure cost 2–4 s. *Delay < timeout*: the slow node keeps its tasks, latency up to 11×,
+throughput 3–7 % lower, failure cost 2–4 s. *Delay < timeout*: the slow node keeps its tasks, latency up to 11×,
 failure cost 27–29 s (the latency is on the card only; the chart draws throughput alone). Curves are
 shaped after the paper's Figures 8–9, not exact data. 3.6–3.8 build **one screen** under one heading,
 "Key Takeaways"; nothing leaves. 3.6 Reliability (left): single stream 100 %; with a join, late
@@ -205,8 +205,8 @@ ten in; 5.3b MongoDB takes the new field; 5.3c the job YAML deploys containers o
 get in; the cluster is full, so a solution that finished its benchmark is removed and the next participant takes its
 place. 5.4 Chaos Mesh fills the socket ("fault tolerance, tested") and strikes a running container. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
 68→49, 47→31, 32→27, 26→24 s (deck slide 6). 5.6 Better resource utilisation; more participants
-(no URL). 5.5 and 5.6 build one screen under one heading, "Finish time and what it
-brought": the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.
+(no URL). 5.5 and 5.6 build one screen under one heading, "Containers finish faster"
+(with "finish time, lower is better" under the legend): the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.
 
 ### 6 · AIRel (5 beats)
 One agent's work, start to end (owner, 2026-12-23), under the header "Building with GenAI and RAG": where the

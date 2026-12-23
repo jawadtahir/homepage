@@ -1139,7 +1139,7 @@ for (const [width, height] of [[1280, 720], [1024, 768], [1920, 1080], [2560, 10
     const outcomes = scene.locator(".ch-outcomes");
     for (const beat of ["5.5", "5.6"]) {
       await openAt(page, beat);
-      await expect(scene.locator("h2:visible")).toHaveText(["Finish time and what it brought"]);
+      await expect(scene.locator("h2:visible")).toHaveText(["Containers finish faster"]);
       await expect(chart).toBeVisible();
       if (beat === "5.5") await expect(outcomes).toBeHidden();
       else await expect(outcomes).toBeVisible();
@@ -1616,4 +1616,19 @@ test("1.5: the transpiler and the award are sub-bullets of Intel's PMIC line, se
     expect(box.x).toBeGreaterThan(outer.x + 10);
     expect(box.y + box.height).toBeLessThan(720);
   }
+});
+
+test("5.2e–5.3b: the fixed-resources label keeps clear of the tags; 5.5 says that lower is better", async ({ page }) => {
+  const scene = challenger(page);
+  for (const beat of ["5.2e", "5.2f", "5.3a", "5.3b"]) {
+    await openAt(page, beat);
+    const label = (await scene.locator(".storage-label").boundingBox())!;
+    const tag = (await scene.locator('.pain[data-slot="runtime"]').last().locator("rect").boundingBox())!;
+    expect(label.x - (tag.x + tag.width), beat).toBeGreaterThan(15);
+  }
+  await openAt(page, "5.5");
+  const hint = scene.getByText("finish time, lower is better");
+  await expect(hint).toBeVisible();
+  const box = (await hint.boundingBox())!;
+  for (const bar of await scene.locator(".finish-bar, .bar-value").all()) expect(meet(box, (await bar.boundingBox())!)).toBe(false);
 });

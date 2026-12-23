@@ -174,7 +174,7 @@ scenes:
         - every experiment ≥ 3 runs
         - "latency from one broker's clock"
         # The repo's Infra/: Terraform for AWS and OpenNebula, Ansible to set the machines up.
-        - Reproducible on AWS or OpenNebula (Terraform + Ansible)
+        - reproducible on AWS or OpenNebula (Terraform + Ansible)
       timeline:
         marks:
           - { t: T0, label: deploy }
@@ -185,8 +185,8 @@ scenes:
         phases: [control, failure, recovery]
       # Live: each fault is its own beat; → presses the next one.
       faults:
-        - { beat: "3.5a", label: crash, effect: tasks move to healthy nodes, throughput: "−3–7 %", cost: "2–4 s" }
-        - { beat: "3.5b", label: delay > timeout, effect: tasks move to healthy nodes, throughput: "−3–7 %", cost: "2–4 s" }
+        - { beat: "3.5a", label: crash, effect: tasks move to healthy nodes, throughput: "3–7 % lower", cost: "2–4 s" }
+        - { beat: "3.5b", label: delay > timeout, effect: tasks move to healthy nodes, throughput: "3–7 % lower", cost: "2–4 s" }
         - { beat: "3.5c", label: delay < timeout, effect: the slow node keeps its tasks, latency: "up to 11×", cost: "27–29 s" }
       reliability:
         - "single stream: 100 %"
@@ -256,7 +256,7 @@ scenes:
         - { beat: "5.2a", text: Challenger }
         - { beat: "5.3a", text: Challenger 2.0 }
         # 5.5 and 5.6 build one screen: the finish times, then what it brought below them.
-        - { beat: "5.5", text: Finish time and what it brought }
+        - { beat: "5.5", text: Containers finish faster }
       intro: "Teams worldwide build stream processing solutions; Challenger benchmarks them."
       # 5.1: Challenger in Munich. The teams' places only illustrate "worldwide": they are not a
       # list of real teams, so the slide does not name them.
@@ -298,6 +298,7 @@ scenes:
         - { cores: 2, vm: 47, container: 31 }
         - { cores: 4, vm: 32, container: 27 }
         - { cores: 8, vm: 26, container: 24 }
+      finishHint: "finish time, lower is better"
       outcomes: [better resource utilisation, more participants]
 
   - id: "6"

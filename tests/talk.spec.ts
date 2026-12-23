@@ -114,7 +114,7 @@ test("PGVal numbers are the paper's, and the talk keeps to its own work", () => 
   expect(content.faults.map((f) => [f.beat, f.label])).toEqual([["3.5a", "crash"], ["3.5b", "delay > timeout"], ["3.5c", "delay < timeout"]]);
   const [crash, longDelay, shortDelay] = content.faults;
   for (const fault of [crash, longDelay]) {
-    expect(fault.throughput).toBe("−3–7 %");
+    expect(fault.throughput).toBe("3–7 % lower");
     expect(fault.cost).toBe("2–4 s");
   }
   expect(shortDelay.latency).toBe("up to 11×");
@@ -125,7 +125,7 @@ test("PGVal numbers are the paper's, and the talk keeps to its own work", () => 
   expect(content.architecture.flow).toEqual(["data generator", "source", "Kafka Streams", "sink"]);
   expect(content.architecture.checks).toEqual(["oracle", "PG validation", "performance calculator"]);
   // The repo's Infra/ folder: Terraform for AWS and OpenNebula, Ansible to set the machines up.
-  expect(content.rigor.at(-1)).toBe("Reproducible on AWS or OpenNebula (Terraform + Ansible)");
+  expect(content.rigor.at(-1)).toBe("reproducible on AWS or OpenNebula (Terraform + Ansible)");
   expect(JSON.stringify(content)).not.toMatch(/90 s|30 s|Vogel|\[47\]/);
 });
 
