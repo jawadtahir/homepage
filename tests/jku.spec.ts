@@ -1003,9 +1003,9 @@ test("5.2d–5.2e: the new field sticks out of the table; the VMs are full, one 
   }
 });
 
-test("5.3: a solution that finished its benchmark leaves the cluster, and a waiting participant takes its place", async ({ page }) => {
+test("5.3c: a solution that finished its benchmark leaves the cluster, and a waiting participant takes its place", async ({ page }) => {
   test.setTimeout(30_000);
-  await openAt(page, "5.2f");
+  await openAt(page, "5.3b");
   await page.keyboard.press("ArrowRight");
   // Sampled while it plays: the finished solution's container and the newcomer's, in the same slot.
   const seen = await page.evaluate(
@@ -1028,7 +1028,7 @@ test("5.3: a solution that finished its benchmark leaves the cluster, and a wait
 });
 
 test("5.2a–5.4: no label of the figure is left in SVG's default black, and the parts' names are the largest", async ({ page }) => {
-  for (const beat of ["5.2a", "5.2f", "5.3", "5.4"]) {
+  for (const beat of ["5.2a", "5.2f", "5.3a", "5.3b", "5.3c", "5.4"]) {
     await openAt(page, beat);
     const labels = await challenger(page).locator(".ch-arch text").evaluateAll((els) => els.map((el) => ({ text: el.textContent, part: el.classList.contains("part"), fill: getComputedStyle(el).fill, size: parseFloat(getComputedStyle(el).fontSize) })));
     expect(labels.filter((label) => label.fill === "rgb(0, 0, 0)").map((label) => label.text), beat).toEqual([]);
@@ -1039,9 +1039,29 @@ test("5.2a–5.4: no label of the figure is left in SVG's default black, and the
 
 const FIXES = ["any HTTP client works", "no migrations", "more participants fit", "deployed from a YAML"];
 
-test("5.3: every part is fixed in place and its tag turns green; fault testing is fixed on 5.4", async ({ page }) => {
+test("5.3a–5.3c: one solution per press; what is not fixed yet stays old and red", async ({ page }) => {
   const scene = challenger(page);
-  await openAt(page, "5.3");
+  const [oldParts, newParts] = [["gRPC", "PostgreSQL", "our infrastructure: one VM per team"], ["REST", "MongoDB", "our infrastructure: containers on Kubernetes"]];
+  const pains = ["> 50 % don't know gRPC", "schema changes yearly", "VMs cap the number of participants", "manual setup"];
+  for (const [i, beat] of ["5.3a", "5.3b", "5.3c"].entries()) {
+    await openAt(page, beat);
+    const fixed = i === 2 ? 4 : i + 1;
+    await expect(scene.locator("h2:visible")).toHaveText(["Challenger 2.0"]);
+    await expect(scene.locator(".part:visible")).toHaveText([...newParts.slice(0, i + 1), ...oldParts.slice(i + 1)]);
+    await expect(scene.locator(".part-new:visible")).toHaveCount(i + 1);
+    await expect(scene.locator(".fixed:visible")).toHaveText(FIXES.slice(0, fixed));
+    await expect(scene.locator(".pain:visible")).toHaveText(pains.slice(fixed));
+    await expect(scene.locator(".db-table")).toBeVisible({ visible: i < 1 });
+    await expect(scene.locator(".vms")).toBeVisible({ visible: i < 2 });
+    await expect(scene.locator(".waiting").first()).toBeVisible({ visible: i < 2 });
+    await expect(scene.locator(".done")).toBeVisible({ visible: i === 2 });
+    await expect(scene.locator(".untested")).toBeVisible();
+  }
+});
+
+test("5.3c: every part is fixed in place and its tag is green; fault testing is fixed on 5.4", async ({ page }) => {
+  const scene = challenger(page);
+  await openAt(page, "5.3c");
   await expect(scene.locator("h2:visible")).toHaveText(["Challenger 2.0"]);
   for (const text of ["REST", "MongoDB", "our infrastructure: containers on Kubernetes"]) await expect(scene.getByText(text, { exact: true })).toBeVisible();
   await expect(scene.locator(".pain:visible")).toHaveCount(0);
@@ -1070,27 +1090,27 @@ test("5.2–5.4: pressing on mid-animation, and going back, land on the beat's o
   const scene = challenger(page);
   await openAt(page, "5.2a");
   await page.waitForTimeout(300);
-  for (const beat of ["5.2b", "5.2c", "5.2d", "5.2e", "5.2f", "5.3"]) {
+  for (const beat of ["5.2b", "5.2c", "5.2d", "5.2e", "5.2f", "5.3a", "5.3b", "5.3c"]) {
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".stage")).toHaveAttribute("data-beat", beat);
     await page.waitForTimeout(250);
   }
-  // 5.3 plays out: the reds go, the greens come.
+  // 5.3c plays out: the reds go, the greens come.
   await expect(scene.locator(".fixed:visible")).toHaveText(FIXES);
   await expect(scene.locator(".pain:visible")).toHaveCount(0, { timeout: 15_000 });
   await page.waitForTimeout(3000);
   const left = await scene.locator(".ch-arch svg *").evaluateAll((els) => els.filter((el) => /opacity|visibility|transform:|stroke/.test(el.getAttribute("style") ?? "")).length);
   expect(left, "inline styles left over").toBe(0);
   await page.keyboard.press("ArrowLeft");
-  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.2f");
-  await expect(scene.locator(".fixed:visible")).toHaveCount(0);
-  await expect(scene.locator(".pain:visible")).toHaveCount(4);
+  await expect(page.locator(".stage")).toHaveAttribute("data-beat", "5.3b");
+  await expect(scene.locator(".fixed:visible")).toHaveText(FIXES.slice(0, 2));
+  await expect(scene.locator(".pain:visible")).toHaveCount(2);
 });
 
 for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768]]) {
   test(`5.2a–5.4 fit at ${width}×${height}, and no two labels overlap`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const beat of ["5.2a", "5.2b", "5.2c", "5.2d", "5.2e", "5.2f", "5.3", "5.4"]) {
+    for (const beat of ["5.2a", "5.2b", "5.2c", "5.2d", "5.2e", "5.2f", "5.3a", "5.3b", "5.3c", "5.4"]) {
       await openAt(page, beat);
       const frame = (await challenger(page).locator(".ch-frame").boundingBox())!;
       expect(within(frame, { x: 0, y: 0, width, height }), beat).toBe(true);

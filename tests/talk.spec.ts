@@ -41,7 +41,7 @@ test("litThreads uses the beat's threads, else the scene's", () => {
 
 test("the real talk has the agreed scenes and beats", () => {
   expect(talk.scenes.map((s) => s.id)).toEqual(["0", "1", "2", "3", "4", "5", "6", "7"]);
-  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 8, 10, 5, 11, 5, 1]);
+  expect(talk.scenes.map((s) => s.beats.length)).toEqual([2, 7, 8, 10, 5, 13, 5, 1]);
   expect(beatIds(talk.scenes)).toContain("3.5b");
   expect(talk.threads.map((t) => t.label)).toEqual(["distributed systems", "performance benchmarking", "cloud-native systems", "GenAI / ML"]);
 });

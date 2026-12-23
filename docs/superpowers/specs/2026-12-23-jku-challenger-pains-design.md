@@ -6,7 +6,7 @@ Changes beats 5.2–5.4 of `2026-12-21-jku-talk-design.md`; that document's scen
 **Revised later the same day at the owner's request** (the beats below are the first version): the API run is its
 own beat, 5.2b, after the setup on 5.2a (ssh, install, deploy), so the pains are 5.2c–5.2f and play faster; the
 wording is "fixed resources" and "VMs cap the number of participants"; on 5.3 a finished solution leaves the cluster
-to make room. The current beats are in `2026-12-21-jku-talk-design.md`.
+to make room; 5.3 is three presses, one part each (5.3a–5.3c). The current beats are in `2026-12-21-jku-talk-design.md`.
 
 ## Intent
 

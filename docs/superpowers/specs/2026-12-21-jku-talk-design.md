@@ -185,7 +185,7 @@ walks to a point good on both; the trade-off shown is the snapshot interval (sho
 Presenter lines: your paper says fault tolerance matters too, and that those experiments are hard, that is where my
 work comes in; maybe an avenue we could explore together.
 
-### 5 · Challenger 2.0 (11 beats)
+### 5 · Challenger 2.0 (13 beats)
 Source: Tahir, Baili, Svaral et al., DEBS '24. 5.1 ACM DEBS Grand Challenge: teams worldwide build stream
 solutions; Challenger benchmarks them: a dotted map of the whole world (`src/data/world-map.json`), Challenger
 a pulsing pin on Munich, twelve teams on every inhabited continent, their arcs carrying packets to it (owner,
@@ -199,10 +199,11 @@ others dimmed, each leaving a red tag (paper, §4): 5.2c six of ten developers b
 record has a field the table lacks and migrations pile up; 5.2e five VMs fill the "fixed resources" (the paper's
 example is 50 GB), the next is turned away ("VMs cap the number of participants"), and the setup starts over by
 hand, one VM stalling; 5.2f fault tolerance is an empty socket, "never tested". (The paper's VMs were all alike,
-for fairness, so "uneven hardware" is not a pain.) 5.3 "Challenger 2.0", one press, about 10 s: REST lets all ten
-in; MongoDB takes the new field; the job YAML deploys containers on Kubernetes and the waiting teams get in; the
-cluster is full, so a solution that finished its benchmark is removed and the next participant takes its place; each
-red tag turns green. 5.4 Chaos Mesh fills the socket ("fault tolerance, tested") and strikes a running container. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
+for fairness, so "uneven hardware" is not a pain.) "Challenger 2.0" fixes one part per press
+(owner, 2026-12-23), each red tag turning green while the parts not fixed yet stay old and red: 5.3a REST lets all
+ten in; 5.3b MongoDB takes the new field; 5.3c the job YAML deploys containers on Kubernetes and the waiting teams
+get in; the cluster is full, so a solution that finished its benchmark is removed and the next participant takes its
+place. 5.4 Chaos Mesh fills the socket ("fault tolerance, tested") and strikes a running container. 5.5 Finish time, VM vs container, 1/2/4/8 cores:
 68→49, 47→31, 32→27, 26→24 s (deck slide 6). 5.6 Better resource utilisation; more participants
 (no URL). 5.5 and 5.6 build one screen under one heading, "Finish time and what it
 brought": the chart grows on 5.5, and on 5.6 the two outcomes rise in one row under it.

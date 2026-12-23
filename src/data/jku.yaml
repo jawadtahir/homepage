@@ -244,14 +244,14 @@ scenes:
     title: Challenger 2.0
     header: "DEBS Grand Challenge: benchmarking Distributed streaming solutions, fairly"
     threads: [ds, bench, cloud]
-    # 5.2a the first Challenger is set up; 5.2b it runs one benchmark; 5.2c-5.2f one part breaks per press; 5.3 fixes them.
-    beats: [{ id: "5.1" }, { id: "5.2a" }, { id: "5.2b" }, { id: "5.2c" }, { id: "5.2d" }, { id: "5.2e" }, { id: "5.2f" }, { id: "5.3" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
+    # 5.2a the first Challenger is set up; 5.2b it runs one benchmark; 5.2c-5.2f one part breaks per press; 5.3a-5.3c fix one part per press.
+    beats: [{ id: "5.1" }, { id: "5.2a" }, { id: "5.2b" }, { id: "5.2c" }, { id: "5.2d" }, { id: "5.2e" }, { id: "5.2f" }, { id: "5.3a" }, { id: "5.3b" }, { id: "5.3c" }, { id: "5.4" }, { id: "5.5" }, { id: "5.6" }]
     # Source: Tahir, Baili, Svaral et al., DEBS '24; finish times from the intro deck, slide 6.
     content:
       headings:
         - { beat: "5.1", text: ACM DEBS Grand Challenge }
         - { beat: "5.2a", text: Challenger }
-        - { beat: "5.3", text: Challenger 2.0 }
+        - { beat: "5.3a", text: Challenger 2.0 }
         # 5.5 and 5.6 build one screen: the finish times, then what it brought below them.
         - { beat: "5.5", text: Finish time and what it brought }
       intro: "Teams worldwide build stream processing solutions; Challenger benchmarks them."
@@ -268,7 +268,7 @@ scenes:
         # then the result, three times.
         calls: [create, start, next-batch, result, end]
         # The paper's limitations (section 4): the red tag on 5.2c-5.2f, and the green one that
-        # replaces it on 5.3 (on 5.4 for fault tolerance).
+        # replaces it on 5.3a-5.3c (on 5.4 for fault tolerance).
         pains:
           api: { red: "> 50 % don't know gRPC", green: any HTTP client works }
           store: { red: schema changes yearly, green: no migrations }
@@ -281,7 +281,7 @@ scenes:
         capacity: { label: fixed resources, vms: 5, waiting: 2 }
         setup: [ssh, install, deploy]
       new:
-        # 5.3: under the solution that finished its benchmark and left the cluster.
+        # 5.3c: under the solution that finished its benchmark and left the cluster.
         finished: finished
         parts: [REST, MongoDB, "our infrastructure: containers on Kubernetes"]
         yaml: |

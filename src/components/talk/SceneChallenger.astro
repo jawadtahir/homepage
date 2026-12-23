@@ -6,8 +6,9 @@
  * hand (5.2a); a solution calls the API and each result lands in storage (5.2b). Then one part breaks per press, the others
  * dimmed, each leaving a red tag: developers bounce off gRPC (5.2c), a new field does not fit the
  * table (5.2d), the VMs fill the fixed resources and their setup crawls (5.2e), and fault tolerance is an
- * empty socket (5.2f). Challenger 2.0 fixes them in the same places, each tag turning green, and a
- * finished solution leaves the cluster to make room for the next participant (5.3),
+ * empty socket (5.2f). Challenger 2.0 fixes one part per press, in the same places, each tag turning
+ * green: REST (5.3a), MongoDB (5.3b), containers on Kubernetes, where a finished solution leaves the
+ * cluster to make room for the next participant (5.3c),
  * and Chaos Mesh fills the socket and strikes a running solution (5.4). Finish times, VM vs
  * container (5.5), with what it brought rising in a row under them (5.6), one screen.
  */
@@ -23,11 +24,11 @@ const FRAME = { x: 170, y: 8, w: 1230, h: 644 };
 const API = { x: 200, y: 60, w: 480, h: 240 };
 const STORE = { x: 760, y: 60, w: 610, h: 240 };
 const RUN = { x: 200, y: 360, w: 1170, h: 270 };
-const parts = [
+const parts = ([
   { id: "api", box: API },
   { id: "store", box: STORE },
   { id: "runtime", box: RUN },
-].map((part, i) => ({ ...part, name: c.slots[i], old: c.old.parts[i], now: c.new.parts[i] }));
+] as const).map((part, i) => ({ ...part, name: c.slots[i], old: c.old.parts[i], now: c.new.parts[i] }));
 const OUTSIDE = 78;
 
 // The tags sit along the bottom of their part, each as wide as its text (19px): red, then green.
@@ -42,10 +43,12 @@ const tagsIn = (box: typeof API, pains: { red: string; green: string }[], key: "
   });
 };
 const { pains } = c.old;
+/** The press that fixes each part. */
+const FIX = { api: "5.3a", store: "5.3b", runtime: "5.3c" } as const;
 const tagged = [
-  { slot: "api", on: "5.2c", box: API, pains: [pains.api] },
-  { slot: "store", on: "5.2d", box: STORE, pains: [pains.store] },
-  { slot: "runtime", on: "5.2e", box: RUN, pains: pains.runtime },
+  { slot: "api", fix: FIX.api, on: "5.2c", box: API, pains: [pains.api] },
+  { slot: "store", fix: FIX.store, on: "5.2d", box: STORE, pains: [pains.store] },
+  { slot: "runtime", fix: FIX.runtime, on: "5.2e", box: RUN, pains: pains.runtime },
 ].map((part) => ({ ...part, red: tagsIn(part.box, part.pains, "red"), green: tagsIn(part.box, part.pains, "green") }));
 
 // API: ten developers come from outside; six of them (more than half) bounce off gRPC.
@@ -124,8 +127,8 @@ const teams = c.teams.map((at, i) => {
     <div class="ch-panel ch-arch" data-on="5.2a" data-off="5.5">
       <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={`Challenger's parts. Before: ${c.old.parts.join(", ")}. After: ${c.new.parts.join(", ")}.`}>
         <rect class="ch-frame" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} rx="18" />
-        <text class="frame-label" data-on="5.2a" data-off="5.3" x={FRAME.x + 30} y="42">{c.headings[1].text}</text>
-        <text class="frame-label" data-on="5.3" x={FRAME.x + 30} y="42">{c.headings[2].text}</text>
+        <text class="frame-label" data-on="5.2a" data-off="5.3a" x={FRAME.x + 30} y="42">{c.headings[1].text}</text>
+        <text class="frame-label" data-on="5.3a" x={FRAME.x + 30} y="42">{c.headings[2].text}</text>
         <text class="outside-label" x={OUTSIDE} y="96">{c.participants}</text>
 
         {/* The API writes to storage; a solution, in our infrastructure, talks to the API. */}
@@ -135,22 +138,22 @@ const teams = c.teams.map((at, i) => {
         {parts.map((part) => (
           <g class="ch-part" data-part={part.id}>
             <rect class="part-box" x={part.box.x} y={part.box.y} width={part.box.w} height={part.box.h} rx="12" />
-            <rect class="part-new" data-on="5.3" x={part.box.x} y={part.box.y} width={part.box.w} height={part.box.h} rx="12" />
+            <rect class="part-new" data-on={FIX[part.id]} x={part.box.x} y={part.box.y} width={part.box.w} height={part.box.h} rx="12" />
             <text class="slot-name" x={part.box.x + part.box.w - 20} y={part.box.y + 34}>{part.name}</text>
-            <text class="part ch-old" data-on="5.2a" data-off="5.3" x={part.box.x + 20} y={part.box.y + 35}>{part.old}</text>
-            <text class="part ch-new" data-on="5.3" x={part.box.x + 20} y={part.box.y + 35}>{part.now}</text>
+            <text class="part ch-old" data-on="5.2a" data-off={FIX[part.id]} x={part.box.x + 20} y={part.box.y + 35}>{part.old}</text>
+            <text class="part ch-new" data-on={FIX[part.id]} x={part.box.x + 20} y={part.box.y + 35}>{part.now}</text>
 
             {part.id === "store" && (
               <>
-                <g class="db-table ch-old" data-on="5.2a" data-off="5.3">
+                <g class="db-table ch-old" data-on="5.2a" data-off="5.3b">
                   {[0, 1, 2].map((col) => <rect class="cell head" {...cell(col, 0)} />)}
                   {[1, 2, 3].map((row) => <g class="db-row" data-on="5.2b">{[0, 1, 2].map((col) => <rect class="cell" {...cell(col, row)} />)}</g>)}
                 </g>
-                <g class="record ch-old" data-on="5.2d" data-off="5.3">
+                <g class="record ch-old" data-on="5.2d" data-off="5.3b">
                   {[0, 1, 2].map((col) => <rect class="cell" {...cell(col, 4)} />)}
                   <rect class="cell new-field" {...cell(3, 4)} />
                 </g>
-                <g class="scripts ch-old" data-on="5.2d" data-off="5.3">
+                <g class="scripts ch-old" data-on="5.2d" data-off="5.3b">
                   {scripts.map((sheet) => (
                     <g class="script">
                       <rect x={sheet.x} y={sheet.y} width="46" height="58" rx="3" />
@@ -159,7 +162,7 @@ const teams = c.teams.map((at, i) => {
                   ))}
                   <text x="1236" y="208">{c.old.migrations}</text>
                 </g>
-                <g class="docs" data-on="5.3">
+                <g class="docs" data-on="5.3b">
                   {docs.map((doc) => (
                     <g class="doc">
                       <rect x={doc.x} y={doc.y} width="96" height="106" rx="8" />
@@ -172,7 +175,7 @@ const teams = c.teams.map((at, i) => {
 
             {part.id === "runtime" && (
               <>
-                <g class="vms ch-old" data-on="5.2a" data-off="5.3">
+                <g class="vms ch-old" data-on="5.2a" data-off="5.3c">
                   {vms.map((vm) => (
                     <g class="vm-block">
                       <rect class="vm" x={vm.x} y={VM.y} width={VM.w} height={VM.h} rx="6" />
@@ -188,7 +191,7 @@ const teams = c.teams.map((at, i) => {
                     </g>
                   )))}
                 </g>
-                <g class="capacity ch-old" data-on="5.2e" data-off="5.3">
+                <g class="capacity ch-old" data-on="5.2e" data-off="5.3c">
                   <rect class="storage-bar" x={storage.x} y={storage.y} width={storage.w} height={storage.h} rx="10" />
                   <text class="storage-label" x={storageEnd} y={storage.y + storage.h + 30}>{c.old.capacity.label}</text>
                   {/* The next team's VM: it shows only while it tries to get in. */}
@@ -198,11 +201,11 @@ const teams = c.teams.map((at, i) => {
                   <rect x={SOCKET.x} y={SOCKET.y} width={SOCKET.w} height={SOCKET.h} rx="12" />
                   {pains.faults.untested.map((line, i) => <text x={SOCKET.x + SOCKET.w / 2} y={SOCKET.y + 42 + i * 30}>{line}</text>)}
                 </g>
-                <g class="job" data-on="5.3">
+                <g class="job" data-on="5.3c">
                   <rect x={yaml.x} y={yaml.y} width={yaml.w} height={yaml.h} rx="8" />
                   {yaml.lines.map((line, i) => <text x={yaml.x + 18} y={yaml.y + 42 + i * 32}>{line}</text>)}
                 </g>
-                <g class="containers" data-on="5.3">
+                <g class="containers" data-on="5.3c">
                   <rect class="container free" x={slot.x} y={slot.y} width={BOX.w} height={BOX.h} rx="8" />
                   {/* The finished solution's container: it shows only until it is removed. */}
                   <rect class="container finishing" x={slot.x} y={slot.y} width={BOX.w} height={BOX.h} rx="8" />
@@ -230,17 +233,17 @@ const teams = c.teams.map((at, i) => {
         {/* The people outside, and those who got in. */}
         {devs.map((dev) => (
           <>
-            <circle class:list={["dev", "ch-old", { away: dev.away }]} data-on="5.2c" data-off="5.3" r="11" cx={dev.away ? dev.out.x : dev.in.x} cy={dev.away ? dev.out.y : dev.in.y} data-out-x={dev.out.x} data-out-y={dev.out.y} data-in-y={dev.in.y} />
-            <circle class="dev-in" data-on="5.3" r="11" cx={dev.in.x} cy={dev.in.y} data-out-x={dev.away ? dev.out.x : dev.in.x} data-out-y={dev.away ? dev.out.y : dev.in.y} />
+            <circle class:list={["dev", "ch-old", { away: dev.away }]} data-on="5.2c" data-off="5.3a" r="11" cx={dev.away ? dev.out.x : dev.in.x} cy={dev.away ? dev.out.y : dev.in.y} data-out-x={dev.out.x} data-out-y={dev.out.y} data-in-y={dev.in.y} />
+            <circle class="dev-in" data-on="5.3a" r="11" cx={dev.in.x} cy={dev.in.y} data-out-x={dev.away ? dev.out.x : dev.in.x} data-out-y={dev.away ? dev.out.y : dev.in.y} />
           </>
         ))}
-        {waiting.map((team) => <circle class="waiting ch-old" data-on="5.2e" data-off="5.3" r="11" cx={team.x} cy={team.y} />)}
+        {waiting.map((team) => <circle class="waiting ch-old" data-on="5.2e" data-off="5.3c" r="11" cx={team.x} cy={team.y} />)}
 
-        <g class="done" data-on="5.3" data-dx={teamAt(slot).x - DONE.x} data-dy={teamAt(slot).y - DONE.y} data-pass={PASS - DONE.y}>
+        <g class="done" data-on="5.3c" data-dx={teamAt(slot).x - DONE.x} data-dy={teamAt(slot).y - DONE.y} data-pass={PASS - DONE.y}>
           <circle r="11" cx={DONE.x} cy={DONE.y} />
           <path d={`M${DONE.x - 5} ${DONE.y} l4 4 l7 -8`} />
         </g>
-        <text class="done-label" data-on="5.3" x={DONE.x} y={DONE.y + 34}>{c.new.finished}</text>
+        <text class="done-label" data-on="5.3c" x={DONE.x} y={DONE.y + 34}>{c.new.finished}</text>
 
         {/* 5.2b: one benchmark run. */}
         <g data-on="5.2b" data-off="5.2c" data-run data-vm={LANE.vm} data-lane={LANE.y} data-api={LANE.api} data-top={API.y + API.h} data-bottom={VM.y}>
@@ -253,13 +256,13 @@ const teams = c.teams.map((at, i) => {
         {/* The tags stay bright while their part is dimmed. */}
         {tagged.flatMap((part) => [
           ...part.red.map((tag) => (
-            <g class="pain tag ch-old" data-slot={part.slot} data-on={part.on} data-off="5.3">
+            <g class="pain tag ch-old" data-slot={part.slot} data-on={part.on} data-off={part.fix}>
               <rect x={tag.x} y={tag.y} width={tag.w} height={TAG_H} rx="18" />
               <text x={tag.x + tag.w / 2} y={tag.y + 25}>{tag.text}</text>
             </g>
           )),
           ...part.green.map((tag) => (
-            <g class="fixed tag" data-slot={part.slot} data-on="5.3">
+            <g class="fixed tag" data-slot={part.slot} data-on={part.fix}>
               <rect x={tag.x} y={tag.y} width={tag.w} height={TAG_H} rx="18" />
               <text x={tag.x + tag.w / 2} y={tag.y + 25}>{tag.text}</text>
             </g>
@@ -310,6 +313,18 @@ const teams = c.teams.map((at, i) => {
     if (!beat) return;
     const m = moves(beat, unit(scene.closest(".stage")!));
     const q = (selector: string) => scene.querySelectorAll(selector);
+    // Shared by 5.3a–5.3c, one part per press: the old one lifts away, the new one takes its place, the same
+    // action now works, and the red tag turns green.
+    const swap = (part: string, at: number) => {
+      const inPart = (selector: string) => q(`.ch-part[data-part="${part}"] ${selector}`);
+      m.leave(inPart(".part.ch-old"), at, -1);
+      m.fade(inPart(".part-new"), at + 0.2);
+      m.enter(inPart(".part.ch-new"), at + 0.4, 1);
+    };
+    const turn = (slot: string, at: number, stagger = 0) => {
+      m.leave(q(`.pain[data-slot="${slot}"]`), at, 0, stagger);
+      m.pop(q(`.fixed[data-slot="${slot}"]`), at + 0.35, stagger, 0.8);
+    };
     switch (beatId) {
       case "5.1":
         // The world, then Challenger in Munich; teams appear around it, west to east, and their
@@ -448,20 +463,8 @@ const teams = c.teams.map((at, i) => {
       case "5.2f":
         m.pop(q(".ch-arch .untested"), 0.2, 0, 0.8);
         break;
-      case "5.3": {
+      case "5.3a":
         beat.timeScale(1.2);
-        // One part after another: the old one lifts away, the new one takes its place, the same
-        // action now works, and the red tag turns green.
-        const swap = (part: string, at: number) => {
-          const inPart = (selector: string) => q(`.ch-part[data-part="${part}"] ${selector}`);
-          m.leave(inPart(".part.ch-old"), at, -1);
-          m.fade(inPart(".part-new"), at + 0.2);
-          m.enter(inPart(".part.ch-new"), at + 0.4, 1);
-        };
-        const turn = (slot: string, at: number, stagger = 0) => {
-          m.leave(q(`.pain[data-slot="${slot}"]`), at, 0, stagger);
-          m.pop(q(`.fixed[data-slot="${slot}"]`), at + 0.35, stagger, 0.8);
-        };
         m.leave(q(".frame-label.ch-old, .frame-label[data-off]"), 0, -1);
         m.fade(q(".frame-label:not([data-off])"), 0.3);
         // REST: all ten developers get in.
@@ -474,18 +477,24 @@ const teams = c.teams.map((at, i) => {
         });
         m.leave(q(".dev"), 0, 0, 0);
         turn("api", 2.0);
+        break;
+      case "5.3b":
+        beat.timeScale(1.2);
         // MongoDB: the record with the new field is just one more document.
-        swap("store", 2.9);
-        m.leave(q(".db-table, .record, .scripts"), 2.9, -1);
-        m.pop(q(".doc"), 3.5, 0.18, 0.7);
-        beat.from(q(".doc .new-line"), { opacity: 0, x: -30, duration: 0.5, clearProps: "opacity,transform" }, 4.4);
-        turn("store", 4.7);
+        swap("store", 0.1);
+        m.leave(q(".db-table, .record, .scripts"), 0.1, -1);
+        m.pop(q(".doc"), 0.7, 0.18, 0.7);
+        beat.from(q(".doc .new-line"), { opacity: 0, x: -30, duration: 0.5, clearProps: "opacity,transform" }, 1.6);
+        turn("store", 1.9);
+        break;
+      case "5.3c": {
+        beat.timeScale(1.2);
         // Kubernetes: the YAML arrives from outside, containers start, and the waiting teams get in.
-        swap("runtime", 5.5);
-        m.leave(q(".vms, .capacity"), 5.5, -1);
-        beat.from(q(".job"), { x: -260, opacity: 0, duration: 0.8, ease: "power3.out", clearProps: "opacity,transform" }, 6.0);
-        m.pop(q(".container.free, .container.running"), 6.8, 0.07, 0.5);
-        beat.fromTo(q(".finishing"), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 6.8);
+        swap("runtime", 0.1);
+        m.leave(q(".vms, .capacity"), 0.1, -1);
+        beat.from(q(".job"), { x: -260, opacity: 0, duration: 0.8, ease: "power3.out", clearProps: "opacity,transform" }, 0.6);
+        m.pop(q(".container.free, .container.running"), 1.4, 0.07, 0.5);
+        beat.fromTo(q(".finishing"), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.4);
         // Someone from outside passes under the YAML and up into a container.
         const comeIn = (team: Element, at: number) => {
           const [x, y, fromX, fromY, pass] = ["cx", "cy", "data-from", "data-from-y", "data-pass"].map((name) => Number(team.getAttribute(name)));
@@ -496,28 +505,28 @@ const teams = c.teams.map((at, i) => {
           beat.to(team, { attr: { cx: x, cy: y }, duration: 0.25, ease: "power1.out" }, at + 0.75);
         };
         for (const team of q(".container-team:not(.newcomer)")) {
-          if (team.getAttribute("data-from")) comeIn(team, 7.4);
-          else m.fade(team, 7.2, 0.3);
+          if (team.getAttribute("data-from")) comeIn(team, 2);
+          else m.fade(team, 1.8, 0.3);
         }
-        m.leave(q(".waiting"), 7.2);
+        m.leave(q(".waiting"), 1.8);
         // The cluster is full. One solution finishes its benchmark, gets its check mark and leaves;
         // its container is removed, and the next participant takes the slot.
         const done = scene.querySelector<SVGElement>(".done");
         if (done) {
           const [dx, dy, pass] = ["dx", "dy", "pass"].map((key) => Number(done.dataset[key]));
-          beat.fromTo(done, { x: dx, y: dy }, { x: dx - 30, y: pass, duration: 0.25, ease: "power1.in" }, 9.4);
-          beat.to(done, { x: 60, duration: 0.5, ease: "none" }, 9.65);
-          beat.to(done, { x: 0, y: 0, duration: 0.25, ease: "power1.out", clearProps: "transform" }, 10.15);
-          m.fade(done, 7.2, 0.3);
-          beat.from(done.querySelector("circle"), { fill: "#58a6ff", duration: 0.3, clearProps: "fill" }, 8.7);
-          m.fade(done.querySelector("path"), 8.7, 0.3);
+          beat.fromTo(done, { x: dx, y: dy }, { x: dx - 30, y: pass, duration: 0.25, ease: "power1.in" }, 4);
+          beat.to(done, { x: 60, duration: 0.5, ease: "none" }, 4.25);
+          beat.to(done, { x: 0, y: 0, duration: 0.25, ease: "power1.out", clearProps: "transform" }, 4.75);
+          m.fade(done, 1.8, 0.3);
+          beat.from(done.querySelector("circle"), { fill: "#58a6ff", duration: 0.3, clearProps: "fill" }, 3.3);
+          m.fade(done.querySelector("path"), 3.3, 0.3);
         }
-        beat.to(q(".finishing"), { opacity: 0, duration: 0.4, clearProps: "opacity" }, 9.4);
-        m.fade(q(".done-label"), 10.4, 0.4);
+        beat.to(q(".finishing"), { opacity: 0, duration: 0.4, clearProps: "opacity" }, 4);
+        m.fade(q(".done-label"), 5, 0.4);
         const next = scene.querySelector(".container-team.newcomer");
-        if (next) comeIn(next, 10.5);
-        m.pop(q(".container.newcomer"), 10.9, 0, 0.5);
-        turn("runtime", 11.2, 0.15);
+        if (next) comeIn(next, 5.1);
+        m.pop(q(".container.newcomer"), 5.5, 0, 0.5);
+        turn("runtime", 5.8, 0.15);
         break;
       }
       case "5.4":

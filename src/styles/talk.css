@@ -1544,7 +1544,7 @@ h2[data-now],
   fill: var(--t-cloud);
 }
 /* From 5.2e, one VM's setup stalls: its last step blinks, never done. */
-.stage:is([data-beat="5.2e"], [data-beat="5.2f"], [data-beat="5.3"]) .tick.stalled {
+.stage:is([data-beat="5.2e"], [data-beat="5.2f"], [data-beat="5.3a"], [data-beat="5.3b"], [data-beat="5.3c"]) .tick.stalled {
   fill: var(--t-stream);
   animation: stall 1s steps(2) infinite;
 }
